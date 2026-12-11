@@ -12,6 +12,8 @@
 
 [在线阅读目录](SUMMARY.md) · [下载全书 Markdown 和插图（ZIP）](https://github.com/yeasy/hyperledger_code_fabric/archive/refs/heads/master.zip)
 
+<img src="_images/cover.png" alt="《Hyperledger 源码分析之 Fabric》封面" width="210">
+
 Hyperledger Fabric 自身仍在快速发展中，生态环境也在蓬勃成长。欢迎 [参与维护项目](contribute.md)。
 
 * [修订记录](revision.md)
