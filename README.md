@@ -19,14 +19,18 @@ Hyperledger Fabric 自身仍在快速发展中，生态环境也在蓬勃成长�
 * [修订记录](revision.md)
 * [贡献者名单](https://github.com/yeasy/hyperledger_code_fabric/graphs/contributors)
 
-## 进阶学习
-![区块链原理、设计与应用](_images/blockchain_book.png)
+<a name="jin-jie-xue-xi"></a>
+<a name="jin-jie-yue-du"></a>
 
-《[区块链原理、设计与应用](https://item.jd.com/12159265.html)》已经正式出版，详细介绍了区块链相关技术，特别超级账本项目的设计、架构和应用，欢迎大家阅读使用并反馈建议。
+## 进阶阅读
 
-* [京东图书](https://item.jd.com/12159265.html)
-* [China-Pub](http://product.china-pub.com/6479750)
-* [当当图书](http://product.dangdang.com/25159352.html)
+**《区块链原理、设计与应用》第 2 版**
+
+正式出版，深入讲解 Fabric 的设计与实现。
+
+[京东图书](https://item.jd.com/12935394.html) · [豆瓣电子书](https://read.douban.com/ebook/156307759/) · [第 2 版勘误](https://github.com/yeasy/blockchain_guide/wiki/%E3%80%8A%E5%8C%BA%E5%9D%97%E9%93%BE%E5%8E%9F%E7%90%86%E3%80%81%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%BA%94%E7%94%A8%E3%80%8B2%E7%89%88%E5%8B%98%E8%AF%AF%E8%A1%A8)
+
+<img src="_images/blockchain_book2.png" width="165" alt="《区块链原理、设计与应用》第 2 版封面">
 
 ## 鼓励项目
 
