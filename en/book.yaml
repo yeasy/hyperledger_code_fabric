@@ -1,0 +1,8 @@
+book:
+  title: Hyperledger Fabric Source Code Analysis
+  author: Baohua Yang
+  language: en-US
+
+output:
+  section_numbers: "off"
+  toc_chapter_numbers: false

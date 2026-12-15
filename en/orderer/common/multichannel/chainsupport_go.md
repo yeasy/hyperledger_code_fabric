@@ -1,0 +1,15 @@
+#### chainsupport.go
+
+The ChainSupport struct provides a handle for managing a single channel.
+
+```
+// ChainSupport holds the resources for a particular channel.
+type ChainSupport struct {
+	*ledgerResources
+	msgprocessor.Processor
+	*BlockWriter
+	consensus.Chain
+	cutter blockcutter.Receiver
+	crypto.LocalSigner
+}
+```

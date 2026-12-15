@@ -1,0 +1,11 @@
+## ccenv
+
+Builds the chaincode runtime image.
+
+The Dockerfile.in file contains the following:
+
+```sh
+FROM hyperledger/fabric-baseimage:_BASE_TAG_
+COPY payload/chaintool payload/protoc-gen-go /usr/local/bin/
+ADD payload/goshim.tar.bz2 $GOPATH/src/
+```

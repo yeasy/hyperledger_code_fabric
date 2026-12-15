@@ -1,0 +1,35 @@
+## Revision History
+* 0.7.0: 2019-XX-YY
+
+  * Added an analysis of core processes.
+  * Updated the analysis to reflect the latest release, 1.4.0.
+
+* 0.6.0: 2017-10-01
+
+  * Added the configtxgen module.
+  * Added the cryptogen module.
+  * Revised the structure for Fabric 1.0.
+  * Revised the structure for Fabric 1.0.1.
+
+* 0.5.0: 2017-05-08
+
+  * Completed the peer module.
+  * Updated the book to reflect the latest code structure.
+  * Completed part of the analysis of the orderer module.
+
+* 0.4.0: 2016-12-12
+
+  * Completed coverage of the 0.6 branch.
+  * Began examining the code for the new architecture on the 1.0 branch.
+
+* 0.3.0: 2016-08-04
+
+  * Completed coverage of the main modules.
+
+* 0.2.0: 2016-07-01
+
+  * Analyzed basic functionality.
+
+* 0.1.0: 2016-06-08
+
+  * Completed the basic framework.

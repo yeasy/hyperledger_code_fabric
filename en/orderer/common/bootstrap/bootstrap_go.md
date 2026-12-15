@@ -1,0 +1,11 @@
+#### bootstrap.go
+
+```
+type Helper interface {
+	// GenesisBlock should return the genesis block required to bootstrap
+	// the ledger (be it reading from the filesystem, generating it, etc.)
+	GenesisBlock() *ab.Block
+}
+```
+
+The Helper interface defines a single method, GenesisBlock. It returns the genesis block needed to bootstrap the distributed ledger, usually by reading it from a file.

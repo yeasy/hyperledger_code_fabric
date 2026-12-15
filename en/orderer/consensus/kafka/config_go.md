@@ -1,0 +1,2 @@
+#### config.go
+Kafka configuration.
