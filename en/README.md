@@ -4,7 +4,7 @@ This book traces transactions through Hyperledger Fabric, from the client’s fi
 
 **[Read online](https://baohua.ai/books/hyperledger_code_fabric/en/)** · [Chinese edition](https://baohua.ai/books/hyperledger_code_fabric/) · [Download the Markdown and illustrations (ZIP)](https://github.com/yeasy/hyperledger_code_fabric/archive/refs/heads/master.zip)
 
-<img src="../_images/cover.png" alt="Cover of the Chinese edition of Hyperledger Fabric Source Code Analysis" width="210">
+<img src="cover.png" alt="Cover of Hyperledger Fabric Source Code Analysis" width="210">
 
 Blockchain technology draws on computer science and finance to provide a foundation for distributed ledgers. For an introduction, see the [Blockchain Guide](https://github.com/yeasy/blockchain_guide).
 
