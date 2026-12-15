@@ -16,7 +16,7 @@ The endorsement process consists of three main steps:
 
 The following diagram shows the main steps.
 
-![Endorser ProcessProposal flow](_images/endorser_ProcessProposal.png)
+![Endorser ProcessProposal flow](_images/endorser_ProcessProposal.svg)
 
 * Validate the proposal, primarily in `core/endorser/endorser.go#Endorser.preProcess()`.
     * Call ValidateProposalMessage() to check the format of the signed proposal. The main checks are as follows:

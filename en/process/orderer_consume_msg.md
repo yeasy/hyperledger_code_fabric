@@ -8,7 +8,7 @@ In Kafka mode, once the orderer starts, it calls the `processMessagesToBlocks() 
 
 The following diagram shows the main processing logic.
 
-![Orderer processMessagesToBlocks()](_images/orderer_processMessagesToBlocks.png)
+![Orderer processMessagesToBlocks()](_images/orderer_processMessagesToBlocks.svg)
 
 The following code shows the main implementation.
 
@@ -52,7 +52,7 @@ The orderer calls the `processRegular(regularMessage *ab.KafkaMessageRegular, re
 
 The following diagram shows the main steps.
 
-![Orderer processRegular()](_images/orderer_processRegular.png)
+![Orderer processRegular()](_images/orderer_processRegular.svg)
 
 The core of the method is shown below.
 

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="878" viewBox="0 0 1100 878" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title">
+  <title id="title">Endorser ProcessProposal flow</title>
+  <rect x="0" y="0" width="1100" height="878" rx="0" fill="#fff" stroke="none" stroke-width="1.6"/>
+  <text x="550" y="47.3" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">Peer · Endorser.ProcessProposal()</text>
+  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff" stroke="none" stroke-width="1.6"/>
+  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5" stroke="none" stroke-width="1.6"/>
+  <text x="41" y="115.6" font-size="22" font-weight="700" fill="#245aa5" text-anchor="start">1   Validate the signed proposal</text>
+  <text x="41" y="152.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">Check the header format, signature, transaction</text>
+  <text x="41" y="178.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">ID, proposal type and chaincode extension.</text>
+  <path d="M275 195 L275 207.6" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M0 0 L-12.5 5.625 V-5.625 Z" transform="translate(275 217) rotate(90.00)" fill="#475e76"/>
+  <rect x="20" y="219" width="510" height="113" rx="11" fill="#edf4ff" stroke="none" stroke-width="1.6"/>
+  <rect x="20" y="219" width="5" height="113" rx="2" fill="#245aa5" stroke="none" stroke-width="1.6"/>
+  <text x="41" y="254.6" font-size="22" font-weight="700" fill="#245aa5" text-anchor="start">2   Read the headers</text>
+  <text x="41" y="291.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">Decode the channel header and the signature</text>
+  <text x="41" y="317.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">header. Reject malformed headers.</text>
+  <path d="M275 334 L275 346.6" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M0 0 L-12.5 5.625 V-5.625 Z" transform="translate(275 356) rotate(90.00)" fill="#475e76"/>
+  <rect x="20" y="358" width="510" height="113" rx="11" fill="#fff4df" stroke="none" stroke-width="1.6"/>
+  <rect x="20" y="358" width="5" height="113" rx="2" fill="#984f0e" stroke="none" stroke-width="1.6"/>
+  <text x="41" y="393.6" font-size="22" font-weight="700" fill="#984f0e" text-anchor="start">3   Check chaincode access</text>
+  <text x="41" y="430.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">For system chaincode, verify that external</text>
+  <text x="41" y="456.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">calls are allowed. Reject restricted calls.</text>
+  <path d="M275 473 L275 485.6" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M0 0 L-12.5 5.625 V-5.625 Z" transform="translate(275 495) rotate(90.00)" fill="#475e76"/>
+  <rect x="20" y="497" width="510" height="139" rx="11" fill="#edf4ff" stroke="none" stroke-width="1.6"/>
+  <rect x="20" y="497" width="5" height="139" rx="2" fill="#245aa5" stroke="none" stroke-width="1.6"/>
+  <text x="41" y="532.6" font-size="22" font-weight="700" fill="#245aa5" text-anchor="start">4   Check the channel</text>
+  <text x="41" y="569.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">For a nonempty channel ID, reject a duplicate</text>
+  <text x="41" y="595.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">transaction ID and verify the writer’s access</text>
+  <text x="41" y="621.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">against the channel ACL.</text>
+  <path d="M275 638 L275 650.6" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M0 0 L-12.5 5.625 V-5.625 Z" transform="translate(275 660) rotate(90.00)" fill="#475e76"/>
+  <rect x="20" y="662" width="510" height="113" rx="11" fill="#edf4ff" stroke="none" stroke-width="1.6"/>
+  <rect x="20" y="662" width="5" height="113" rx="2" fill="#245aa5" stroke="none" stroke-width="1.6"/>
+  <text x="41" y="697.6" font-size="22" font-weight="700" fill="#245aa5" text-anchor="start">5   Set up simulation</text>
+  <text x="41" y="734.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">For a channel request, obtain a transaction</text>
+  <text x="41" y="760.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">simulator and a history query executor.</text>
+  <rect x="567" y="80" width="510" height="113" rx="11" fill="#e7f7f3" stroke="none" stroke-width="1.6"/>
+  <rect x="567" y="80" width="5" height="113" rx="2" fill="#08786f" stroke="none" stroke-width="1.6"/>
+  <text x="588" y="115.6" font-size="22" font-weight="700" fill="#08786f" text-anchor="start">6   Decode the invocation</text>
+  <text x="588" y="152.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">Extract the ChaincodeInvocationSpec from</text>
+  <text x="588" y="178.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">the proposal payload.</text>
+  <path d="M822 195 L822 207.6" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M0 0 L-12.5 5.625 V-5.625 Z" transform="translate(822 217) rotate(90.00)" fill="#475e76"/>
+  <rect x="567" y="219" width="510" height="113" rx="11" fill="#fff4df" stroke="none" stroke-width="1.6"/>
+  <rect x="567" y="219" width="5" height="113" rx="2" fill="#984f0e" stroke="none" stroke-width="1.6"/>
+  <text x="588" y="254.6" font-size="22" font-weight="700" fill="#984f0e" text-anchor="start">7   Check the instantiation policy</text>
+  <text x="588" y="291.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">Check the policy for application chaincode.</text>
+  <text x="588" y="317.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">Skip this check for system chaincode.</text>
+  <path d="M822 334 L822 346.6" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M0 0 L-12.5 5.625 V-5.625 Z" transform="translate(822 356) rotate(90.00)" fill="#475e76"/>
+  <rect x="567" y="358" width="510" height="139" rx="11" fill="#e7f7f3" stroke="none" stroke-width="1.6"/>
+  <rect x="567" y="358" width="5" height="139" rx="2" fill="#08786f" stroke="none" stroke-width="1.6"/>
+  <text x="588" y="393.6" font-size="22" font-weight="700" fill="#08786f" text-anchor="start">8   Run the chaincode</text>
+  <text x="588" y="430.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">Execute the requested operation. For a deploy</text>
+  <text x="588" y="456.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">or upgrade request, also run the application</text>
+  <text x="588" y="482.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">chaincode initialization.</text>
+  <path d="M822 499 L822 511.6" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M0 0 L-12.5 5.625 V-5.625 Z" transform="translate(822 521) rotate(90.00)" fill="#475e76"/>
+  <rect x="567" y="523" width="510" height="113" rx="11" fill="#e7f7f3" stroke="none" stroke-width="1.6"/>
+  <rect x="567" y="523" width="5" height="113" rx="2" fill="#08786f" stroke="none" stroke-width="1.6"/>
+  <text x="588" y="558.6" font-size="22" font-weight="700" fill="#08786f" text-anchor="start">9   Collect the simulation results</text>
+  <text x="588" y="595.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">Obtain the chaincode definition, response,</text>
+  <text x="588" y="621.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">read/write sets and events.</text>
+  <path d="M822 638 L822 650.6" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M0 0 L-12.5 5.625 V-5.625 Z" transform="translate(822 660) rotate(90.00)" fill="#475e76"/>
+  <rect x="567" y="662" width="510" height="113" rx="11" fill="#e7f7f3" stroke="none" stroke-width="1.6"/>
+  <rect x="567" y="662" width="5" height="113" rx="2" fill="#08786f" stroke="none" stroke-width="1.6"/>
+  <text x="588" y="697.6" font-size="22" font-weight="700" fill="#08786f" text-anchor="start">10   Return the proposal response</text>
+  <text x="588" y="734.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">Sign the endorsement and send the response</text>
+  <text x="588" y="760.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">back to the client.</text>
+  <path d="M20 808 L1077 808" stroke="#ccc" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="550" y="845.2" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">A failed check returns an error. Simulation does not commit changes to the ledger.</text>
+</svg>

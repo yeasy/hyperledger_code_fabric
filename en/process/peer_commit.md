@@ -61,7 +61,7 @@ for {
 
 s.commitBlock(rawBlock, p) implements the core logic for processing and committing a block. It runs in three stages, as shown in the following figure: preparation, commit, and post-commit processing.
 
-![How a peer commits a block](_images/peer_commit.png)
+![How a peer commits a block](_images/peer_commit.svg)
 
 The following sections describe how each stage works.
 
