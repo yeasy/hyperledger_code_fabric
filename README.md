@@ -2,7 +2,7 @@
 
 0.6.8 [![Build Status](https://travis-ci.org/yeasy/hyperledger_code_fabric.svg?branch=master)](https://travis-ci.org/yeasy/hyperledger_code_fabric) 
 
-区块链技术是计算机与金融技术成功交融的一大创新，被认为是极具潜力的分布式账本平台的核心技术。如果你还不了解区块链，可以阅读 [区块链技术指南](https://github.com/yeasy/blockchain_guide)。
+区块链技术是计算机与金融技术成功交融的一大创新，被认为是极具潜力的分布式账本平台的核心技术。如果你还不了解区块链，可以阅读 [区块链技术指南](https://baohua.ai/books/blockchain_guide/)。
 
 作为 Linux 基金会支持的开源分布式账本平台，[Hyperledger](https://hyperledger.org) 受到了众多企业的参与支持和应用。本书将试图剖析 Hyperledger Fabric 项目相关源码，帮助大家深入理解其实现原理。
 

@@ -6,7 +6,7 @@ This book traces transactions through Hyperledger Fabric, from the client’s fi
 
 <img src="cover.png" alt="Cover of Hyperledger Fabric Source Code Analysis" width="210">
 
-Blockchain technology draws on computer science and finance to provide a foundation for distributed ledgers. For an introduction, see the [Blockchain Guide](https://github.com/yeasy/blockchain_guide).
+Blockchain technology draws on computer science and finance to provide a foundation for distributed ledgers. For an introduction, see the [Blockchain Guide](https://baohua.ai/books/blockchain_guide/en/).
 
 Hyperledger is an open source initiative hosted by the Linux Foundation. Many companies contribute to its projects and use them in production. This book examines the Fabric source code for readers who have worked with blockchains and Fabric and want to understand how the software works.
 
