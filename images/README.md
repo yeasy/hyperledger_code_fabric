@@ -1,5 +1,7 @@
 # images
 
+> 源码版本：Fabric 1.4 及更早版本，待更新
+
 一些跟 Docker 镜像生成相关的配置和脚本。主要包括各个镜像的 Dockerfile.in 文件。这些文件是生成 Dockerfile 的模板。
 
 主要包括如下镜像的 Dockerfile 的模板和生成相关脚本：

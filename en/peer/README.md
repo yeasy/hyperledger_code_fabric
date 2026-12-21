@@ -1,4 +1,7 @@
 # peer
+
+> Source version: Fabric 1.4 and earlier, update pending
+
 The main command module.
 
 In server mode, it supports the node subcommand. In command-line mode, it supports subcommands such as chaincode and channel.

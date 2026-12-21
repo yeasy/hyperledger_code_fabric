@@ -1,5 +1,7 @@
 ## Creating a Channel
 
+> Source version: Fabric 1.4 and earlier, update pending
+
 The main steps are:
 
 * The client calls sendCreateChainTransaction() to check the specified configuration transaction file or use the default configuration. It constructs a configuration transaction to create an application channel, wraps it in an Envelope, and sets the channel header type to CONFIG_UPDATE.

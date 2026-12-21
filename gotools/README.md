@@ -1,4 +1,7 @@
 # gotools
+
+> 源码版本：Fabric 1.4 及更早版本，待更新
+
 go 相关的开发工具的安装脚本：golint、govendor、goimports、protoc-gen-go、ginkgo、gocov、gocov-xml 等。
 
 * golint：支持 golang 的静态语法和格式检查；

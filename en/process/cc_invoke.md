@@ -1,5 +1,7 @@
 ## Chaincode Invocation
 
+> Source version: Fabric 1.4 and earlier, update pending
+
 The implementation follows these basic steps:
 
 * First, create a SignedProposal message. Use the supplied parameters to generate a ChaincodeSpec, with Input set to the invocation arguments. Then use the ChaincodeSpec, chainID, signer's identity, and other information to generate a ChaincodeInvocationSpec. Wrap it in a Proposal with the channel header type set to ENDORSER_TRANSACTION and sign the Proposal.

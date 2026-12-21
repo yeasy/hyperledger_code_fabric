@@ -1,5 +1,7 @@
 ## How an Orderer Processes Ordered Messages
 
+> Source version: Fabric 1.4 and earlier, update pending
+
 Once Kafka has ordered the messages, the network has reached consensus on their order, and the messages are ready to commit. The orderer continuously retrieves ordered messages from Kafka and commits them. This includes assembling messages into blocks and updating the local ledger.
 
 ### Main Processing Loop

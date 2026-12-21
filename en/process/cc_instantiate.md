@@ -1,5 +1,7 @@
 ## Chaincode Instantiation
 
+> Source version: Fabric 1.4 and earlier, update pending
+
 The main steps are as follows:
 
 * First, create a SignedProposal message, much as the chaincode installation command does. Note that instantiate and upgrade support parameters such as policy, escc, and vscc. In the LSCC ChaincodeSpec, Input includes the operation type (“deploy”), channel ID, ChaincodeDeploymentSpec, endorsement policy, escc, and vscc.

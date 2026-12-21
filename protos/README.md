@@ -1,4 +1,7 @@
 # protos
+
+> 源码版本：Fabric 1.4 及更早版本，待更新
+
 Protobuf 格式的数据结构和消息协议。都在同一个 protos 包内。
 
 这里面是所有基本的数据结构（message）定义和 GRPC 的服务（service）接口声明。

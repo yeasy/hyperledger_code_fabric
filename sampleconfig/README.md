@@ -1,5 +1,7 @@
 ## sampleconfig
 
+> 源码版本：Fabric 1.4 及更早版本，待更新
+
 提供了一些样例证书文件和配置文件。
 
 pem （Privacy Enhanced Mail，属于 X.509 证书标准格式）格式，内容是 BASE64 编码，可以通过 openssl 来查看内容。

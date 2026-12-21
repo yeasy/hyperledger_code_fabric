@@ -1,5 +1,7 @@
 ## How a Peer Commits a Block
 
+> Source version: Fabric 1.4 and earlier, update pending
+
 When a peer starts, it runs the gossip service in the background using several goroutines. The implementation is in `gossip/state/state.go#NewGossipStateProvider(chainID string, services *ServicesMediator, ledger ledgerResources) GossipStateProvider`.
 
 One goroutine handles incoming blocks.

@@ -1,4 +1,7 @@
 # gotools
+
+> Source version: Fabric 1.4 and earlier, update pending
+
 Installation scripts for Go development tools, including golint, govendor, goimports, protoc-gen-go, ginkgo, gocov, and gocov-xml.
 
 * golint performs static checks on Go syntax and formatting.

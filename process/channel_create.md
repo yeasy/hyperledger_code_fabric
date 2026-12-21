@@ -1,5 +1,7 @@
 ## 通道创建
 
+> 源码版本：Fabric 1.4 及更早版本，待更新
+
 主要步骤包括：
 
 * 客户端调用 sendCreateChainTransaction()，检查指定的配置交易文件，或者利用默认配置，构造一个创建应用通道的配置交易结构，封装为 Envelope，指定 channel 头部类型为 CONFIG_UPDATE。

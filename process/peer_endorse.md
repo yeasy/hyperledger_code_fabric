@@ -1,56 +1,110 @@
 ## Peer 提案背书过程
 
-客户端将交易预提案（Transaction Proposal)通过 gRPC 发送给支持 Endorser 角色的 Peer 进行背书。
+> 源码版本：Fabric v3.1.5
 
-这些交易提案可能包括链码的安装、实例化、升级、调用、查询；以及 Peer 节点加入和列出通道操作。
+客户端把签名后的交易提案（Transaction Proposal）发给背书节点。背书节点模拟执行提案，对结果签名，再返回给客户端。**背书不会修改账本**，交易经过排序并通过验证后，世界状态才会更新。
 
-Peer 接收到请求后，会调用 `core/endorser/endorser.go#Endorser.ProcessProposal(ctx context.Context, signedProp *pb.SignedProposal) (*pb.ProposalResponse, error)` 方法，进行具体的背书处理。
+背书的入口是 `core/endorser/endorser.go#Endorser.ProcessProposal()`，整体过程如下图所示。
 
-背书过程主要完成如下操作：
+![Peer 提案背书过程](_images/endorser_ProcessProposal.svg)
 
-* 检查提案消息的合法性，以及相关的权限；
-* 模拟执行提案：启动链码容器，对世界状态的最新版本进行临时快照，基于它执行链码，将结果记录在读写集中；
-* 对提案内容和读写集合进行签名，并返回提案响应消息。
+### 接收请求
 
-### 整体过程
+Peer 启动时，`internal/peer/node/start.go` 用 `core/handlers/auth/auth.go#ChainFilters()` 把认证过滤器和 `Endorser` 依次串联，再注册为 gRPC 服务。请求通过全部过滤器后，才会到达 `Endorser`。
 
-主要过程如下图所示。
+示例配置 `core.yaml` 启用了三个过滤器：
 
-![Endorser ProcessProposal 过程](_images/endorser_ProcessProposal.png)
+* `DefaultAuth`：直接转发请求，不做检查；
+* `ExpirationCheck`：拒绝证书已过期的客户端；
+* `TimeWindowCheck`：拒绝时间戳与节点时间相差过大的提案，允许的偏差由 `peer.authentication.timewindow` 指定，示例值为 15 分钟。
 
-* 检查提案合法性，主要由 `core/endorser/endorser.go#Endorser.preProcess()` 方法完成；
-    * 调用 ValidateProposalMessage() 方法对签名的提案进行格式检查，主要包括：
-        * Channel 头部格式：是否合法头部类型，由 validateCommonHeader() 完成；
-        * 校验签名头：是否包括了 nonce 和creators 数据，签名是否正确。由 checkSignatureFromCreator() 完成；
-        * 计算交易 ID：是否等于 SHA256（nonce+creator），为后面探测交易冲突做准备；
-        * 通道头类型：检查提案类型为 CONFIG 或 ENDORSER_TRANSACTION；
-        * 检测链码格式：检查 chaincode 扩展域格式是否正确。
-    * 获取通道头（ChannelHeader）和签名头（SignatureHeader）；
-    * 如果是系统链码调用（SCC），检查是否是允许从外部调用的三种 SCC 之一：cscc、lscc 或 qscc；
-    * 如果提案中 chainID 不为空（对于大部分需要访问账本的交易）：
-        * 检查交易 ID 在本地账本结构中不存在（避免重复提交攻击）；
-        * 对于用户链码调用，需要检查 ACL：资源类型为 `PROPOSE`，对应默认策略在通道上拥有写权限（`CHANNELWRITERS`）。
-* 模拟执行提案，主要由 `core/endorser/endorser.go#Endorser.SimulateProposal()` 方法实现。
-    * 如果 chainID 不为空，获取对应账本的交易模拟器（TxSimulator）和历史查询器（HistoryQueryExecutor），这两个结构将在后续执行链码时被使用。
-    * 调用 `SimulateProposal()` 方法获取模拟执行的结果，检查返回的响应 response 的状态，若不小于错误 500 则创建并返回一个失败的 ProposalResponse。
-* 对提案内容和结果中读写集合进行签名，主要由 `core/endorser/endorser.go#Endorser.endorseProposal()` 方法实现。
-    * 该方法主要调用 `core/endorser/plugin_endorser.go#PluginEndorser.EndorseWithPlugin()` 方法，利用用户指定或系统默认的 ESCC 对模拟的结果进行背书处理，返回 ProposalResponse。ProposalResponse 消息中包括版本、时间戳、模拟结果、载荷和背书信息。
-    * 返回响应消息 ProposalResponse。
+### 检查提案
 
+`ProcessProposal()` 先调用 `core/endorser/msgvalidation.go#UnpackProposal()`，逐层解析提案，取出通道头、签名头、链码名称和调用参数，并计算提案哈希。临时数据（transient data）不会写入交易，因此不参与哈希计算。
 
-#### SimulateProposal 方法
+提案指定了通道时，节点使用该通道的 MSP 验证身份；没有指定通道时，使用本地 MSP。
 
-该方法会通过执行链码来获取对世界状态的修改结果，并存放到读写集中。主要过程如下：
+随后，`core/endorser/endorser.go#Endorser.preProcess()` 完成以下检查：
 
-* 从提案结构的载荷中提取 ChaincodeInvocationSpec 结构（Proposal.Payload.Input），其中包含了所调用链码（系统链码或用户链码）的路径、名称和版本，以及调用参数列表；
-* 对于用户链码，调用之前肯定已经安装实例化过。通过 LSCC.getccdata 方法获取账本上已安装的该链码对应的 ChaincodeData 结构（包括名称、版本、Escc、Vscc、背书策略、数据、ID、实例化策略），获取其版本和实例化策略信息；
-* 对于用户链码，检查提案中的实例化策略跟账本上记录的对应实例化策略（安装链码时指定）是否一致，防止有人通过伪造调用请求中的实例化权限，让安装了该链码的节点在其他通道内实例化（具体可参考 FAB-3156）。
-* 调用 callChaincode() 方法执行链码提案，返回 Response 和 ChaincodeEvent。
-    * 调用 `core/endorser/support.go#SupportImpl.Execute()` 方法，该方法主要进一步调用 `core/chaincode/chaincode_support.go#ExecuteChaincode()` 方法。该过程中会把交易模拟器和历史查询器通过上下文结构体进行传递。
-    * `Execute()` 方法会调用 `ChaincodeSupport.Launch()` 方法创建并启动链码运行环境（对于用户链码为容器）。启动成功后创建链码 gRPC 消息，通过 `ChaincodeSupport.Execute()` 方法发送消息给链码环境，执行相关的合约，并返回执行响应（ChaincodeMessage 结构）。此过程中会将读写集记录到交易模拟器结构体中。
-    * 对于通过 LSCC 来部署或升级用户链码的操作，还需要再次通过 `Execute()` 方法来初始化或升级用户链码实例。
-* 对于 chainID 非空情况，执行 GetTxSimulationResults() 拿到执行结果 `TxSimulationResults` 结构，从中可以解析出读写集数据。
-* 最终返回链码标准数据结构 ChaincodeDefinition、响应 pb.Response、交易读写集 PubSimulationResults、链码事件 ChaincodeEvent。
+* 调用 `core/endorser/msgvalidation.go#UnpackedProposal.Validate()` 检查提案本身：
+    * 通道头类型为 `ENDORSER_TRANSACTION` 或 `CONFIG`，epoch 为 0；
+    * nonce 和创建者（creator）不为空；
+    * 交易 ID 等于 SHA256(nonce + creator)；
+    * 创建者的证书有效，对提案的签名正确。
+* 提案指定了通道时，继续检查：
+    * 交易 ID 在账本中不存在，防止重复提交；
+    * 调用用户链码时，创建者满足 `peer/Propose` 资源的访问控制策略，默认要求具有通道的写权限。系统链码的权限在别处检查。
 
+### 模拟执行
 
+通过检查后，`core/endorser/endorser.go#Endorser.ProcessProposalSuccessfullyOrError()` 负责模拟执行和签名。
 
+#### 获取交易模拟器
+
+提案指定了通道时，节点获取交易模拟器（TxSimulator）和历史查询器（HistoryQueryExecutor）。链码对状态的读写都经过交易模拟器，写入的内容只记录在读写集中。
+
+创建模拟器时，`core/ledger/kvledger/txmgmt/txmgr/lockbased_txmgr.go#LockBasedTxMgr.NewTxSimulator()` 会获取 `commitRWLock` 的读锁。提交区块时，更新状态数据库需要同一把锁的写锁。因此，**模拟执行的时间过长，会推迟区块提交**。
+
+系统链码 `qscc` 和 `cscc` 不使用模拟器，以免造成死锁。
+
+#### 查询链码定义
+
+`core/chaincode/lifecycle/endorsement_info.go#ChaincodeEndorsementInfoSource.ChaincodeEndorsementInfo()` 返回背书所需的链码信息，包括版本、链码包 ID、背书插件，以及是否必须先初始化。
+
+通道启用 `V2_0` 或更高的应用能力后，节点优先查询新生命周期 `_lifecycle` 中的定义，并确认：
+
+* 本地缓存的定义序号与账本一致；
+* 本组织已批准该定义；
+* 本节点已安装对应的链码包。
+
+`_lifecycle` 中没有该链码的定义，或者通道没有启用上述能力时，节点改用旧生命周期 `lscc` 中的定义。
+
+#### 运行链码
+
+`core/endorser/endorser.go#Endorser.simulateProposal()` 经 `callChaincode()` 调用 `core/endorser/support.go#SupportImpl.Execute()`。后者先用装饰器处理链码输入，再交给 `core/chaincode/chaincode_support.go#ChaincodeSupport.Execute()` 执行：
+
+1. `CheckInvocation()` 确定要运行的链码包。链码定义要求初始化时，还会检查当前版本是否已经初始化。
+2. `Launch()` 确保链码可用。链码尚未运行时，`core/chaincode/runtime_launcher.go#RuntimeLauncher.Launch()` 会先构建链码。链码作为外部服务运行时，由节点主动连接；其他情况下，节点启动链码，等待它注册。
+3. `core/chaincode/handler.go#Handler.Execute()` 把交易发给链码，等待结果。执行期间，链码通过同一个 gRPC 流读写状态。等待时间由 `chaincode.executetimeout` 限定，示例值为 30 秒。
+
+通过 `lscc` 部署或升级链码时，`callChaincode()` 还会调用 `ExecuteLegacyInit()` 初始化用户链码。
+
+#### 收集结果
+
+链码执行完成后，`simulateProposal()` 从模拟器取出结果。
+
+如果交易写入了私有数据，节点先释放模拟器，再通过 `gossip/service/gossip_service.go#GossipService.DistributePrivateData()` 把私有数据发给集合策略允许的节点，并存入本地的临时存储（transient store）。这一步失败时，节点不会背书。公开的读写集只包含私有数据的哈希。
+
+最后，`buildChaincodeInterest()` 汇总交易涉及的链码、私有数据集合和键级背书策略，写入响应的 `Interest` 字段。Gateway 根据该字段确定还需要哪些组织背书。
+
+### 签名
+
+节点把提案哈希、链码响应、读写集、链码事件和链码版本组成提案响应载荷（ProposalResponsePayload），再调用 `core/endorser/plugin_endorser.go#PluginEndorser.EndorseWithPlugin()` 签名。
+
+背书插件由链码定义指定，默认为 `escc`，对应 `core/handlers/endorsement/builtin/default_endorsement.go#DefaultEndorsement.Endorse()`。它把响应载荷与背书节点的身份拼接后签名。
+
+各背书节点的响应载荷必须一致，客户端才能用它们组装交易。因此，链码的执行结果应当是确定的。
+
+### 返回结果
+
+**gRPC 调用成功，不代表背书成功。** 客户端还应检查响应中的状态码和背书签名。
+
+| 情况 | gRPC 错误 | 提案响应 |
+|---|---|---|
+| 被过滤器拒绝，提案解析或检查失败 | 有 | 无 |
+| 通道不存在，模拟执行或签名出错 | 无 | 状态码 500 和错误信息 |
+| 链码返回的状态码不低于 500 | 无 | 链码响应和响应载荷，没有背书签名 |
+| 链码返回的状态码为 400 至 499 | 无 | 只有链码响应，没有背书签名 |
+| 未指定通道，链码返回的状态码低于 500 | 无 | 只有链码响应，没有背书签名 |
+| 指定了通道，链码返回的状态码低于 400 | 无 | 链码响应、响应载荷和背书签名 |
+
+### 与早期版本的差异
+
+* **v2.5：** 以 v2.5.17 为例，背书主流程与 v3.1.5 相同，但没有 `TimeWindowCheck` 过滤器。
+* **v1.4：**
+    * 链码定义只来自 `lscc`，没有 `_lifecycle`；
+    * 检查提案时，会拒绝不允许外部调用的系统链码；
+    * 模拟执行前，会比对用户链码的实例化策略；
+    * 响应中没有 `Interest` 字段。
+
+v1.4 的完整分析见 [`v1.4` 分支](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/process/peer_endorse.md)。

@@ -1,5 +1,7 @@
 ## Orderer 节点 Broadcast 请求的处理
 
+> 源码版本：Fabric 1.4 及更早版本，待更新
+
 Broadcast，意味着客户端将请求消息（例如完成背书后的交易）通过 gRPC 接口发送给 Ordering 服务。Orderer 进行本地验证处理后，会转化为入队消息发给后端共识模块（如 Kafka）。
 
 发给 Orderer 的 Broadcast 请求消息包括链码的实例化、调用；通道的创建、更新。

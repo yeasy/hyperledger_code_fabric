@@ -1,5 +1,7 @@
 ## Chaincode Startup
 
+> Source version: Fabric 1.4 and earlier, update pending
+
 ### Introduction
 
 This section covers user chaincode (UCC), a key component for application developers. It implements the logic for managing state in a distributed blockchain ledger. Developers can use it to build a wide range of complex applications.

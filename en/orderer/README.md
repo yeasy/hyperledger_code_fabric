@@ -1,5 +1,7 @@
 # orderer
 
+> Source version: Fabric 1.4 and earlier, update pending
+
 The Fabric 1.x architecture separates consensus into a dedicated fabric-orderer module that performs ordering. Its primary responsibilities are handling broadcast requests from clients and implementing the deliver interface through which the orderer sends blocks to peers. The orderer must also maintain multiple channels.
 
 The orderer module currently supports three ordering types:

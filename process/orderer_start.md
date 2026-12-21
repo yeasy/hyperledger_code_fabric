@@ -1,5 +1,7 @@
 ## Orderer 节点启动过程
 
+> 源码版本：Fabric 1.4 及更早版本，待更新
+
 Orderer 节点启动通过 `orderer` 包下的 main() 方法实现，会进一步调用到 `orderer/common/server` 包中的 `Main()` 方法。
 
 核心代码如下所示。

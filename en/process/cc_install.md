@@ -1,5 +1,7 @@
 ## Chaincode Installation Process
 
+> Source version: Fabric 1.4 and earlier, update pending
+
 Chaincode installation consists of two main parts:
 
 * The client packages the installation message.

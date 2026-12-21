@@ -1,5 +1,7 @@
 ## Ordering Service Fundamentals and Workflow
 
+> Source version: Fabric 1.4 and earlier, update pending
+
 In Hyperledger Fabric, the ordering service establishes a common transaction order for each channel. Committing peers then validate the transactions and update their ledgers.
 
 The `fabric-orderer` module implements the ordering service. Most of its code resides in the `fabric/orderer` directory.

@@ -1,4 +1,7 @@
 # protos
+
+> Source version: Fabric 1.4 and earlier, update pending
+
 The protos package contains all Protocol Buffers data structures and message protocols.
 
 It defines all the basic data structures (message) and declares the gRPC service interfaces (service).

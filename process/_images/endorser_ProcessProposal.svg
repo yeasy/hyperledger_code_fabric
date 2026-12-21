@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="713" viewBox="0 0 1100 713" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif' role="img" aria-labelledby="title">
+  <title id="title">Peer 提案背书过程</title>
+  <rect width="1100" height="713" fill="#fff"/>
+  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">Peer · Endorser.ProcessProposal()</text>
+  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   通过认证过滤器</text>
+  <text x="41" y="152" font-size="21" fill="#162f49">检查客户端证书是否过期，</text>
+  <text x="41" y="178" font-size="21" fill="#162f49">提案时间戳是否在允许范围内。</text>
+  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="20" y="219" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="20" y="219" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="41" y="255" font-size="22" font-weight="700" fill="#245aa5">2   解析提案</text>
+  <text x="41" y="291" font-size="21" fill="#162f49">取出通道头、签名头、链码名称</text>
+  <text x="41" y="317" font-size="21" fill="#162f49">和调用参数，计算提案哈希。</text>
+  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="20" y="358" width="510" height="113" rx="11" fill="#fff4df"/>
+  <rect x="20" y="358" width="5" height="113" rx="2" fill="#984f0e"/>
+  <text x="41" y="394" font-size="22" font-weight="700" fill="#984f0e">3   检查提案</text>
+  <text x="41" y="430" font-size="21" fill="#162f49">检查格式、交易 ID、身份和签名。</text>
+  <text x="41" y="456" font-size="21" fill="#162f49">指定通道时，再检查重复交易和 ACL。</text>
+  <path d="M275 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M275 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="20" y="497" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="20" y="497" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="41" y="533" font-size="22" font-weight="700" fill="#245aa5">4   获取交易模拟器</text>
+  <text x="41" y="569" font-size="21" fill="#162f49">指定通道时，获取交易模拟器</text>
+  <text x="41" y="595" font-size="21" fill="#162f49">和历史查询器。</text>
+  <rect x="570" y="80" width="510" height="113" rx="11" fill="#e7f7f3"/>
+  <rect x="570" y="80" width="5" height="113" rx="2" fill="#08786f"/>
+  <text x="591" y="116" font-size="22" font-weight="700" fill="#08786f">5   查询链码定义</text>
+  <text x="591" y="152" font-size="21" fill="#162f49">优先查询 _lifecycle，</text>
+  <text x="591" y="178" font-size="21" fill="#162f49">没有定义时查询 lscc。</text>
+  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="570" y="219" width="510" height="113" rx="11" fill="#e7f7f3"/>
+  <rect x="570" y="219" width="5" height="113" rx="2" fill="#08786f"/>
+  <text x="591" y="255" font-size="22" font-weight="700" fill="#08786f">6   运行链码</text>
+  <text x="591" y="291" font-size="21" fill="#162f49">必要时启动链码，发送交易，</text>
+  <text x="591" y="317" font-size="21" fill="#162f49">由模拟器记录读写集。</text>
+  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="570" y="358" width="510" height="113" rx="11" fill="#e7f7f3"/>
+  <rect x="570" y="358" width="5" height="113" rx="2" fill="#08786f"/>
+  <text x="591" y="394" font-size="22" font-weight="700" fill="#08786f">7   收集结果</text>
+  <text x="591" y="430" font-size="21" fill="#162f49">取出读写集。写入私有数据时，</text>
+  <text x="591" y="456" font-size="21" fill="#162f49">先分发给有权限的节点。</text>
+  <path d="M825 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M825 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="570" y="497" width="510" height="113" rx="11" fill="#e7f7f3"/>
+  <rect x="570" y="497" width="5" height="113" rx="2" fill="#08786f"/>
+  <text x="591" y="533" font-size="22" font-weight="700" fill="#08786f">8   签名并返回</text>
+  <text x="591" y="569" font-size="21" fill="#162f49">由背书插件对结果签名，</text>
+  <text x="591" y="595" font-size="21" fill="#162f49">把提案响应返回给客户端。</text>
+  <path d="M532 553.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
+  <path d="M20 643 H1080" stroke="#ccc"/>
+  <text x="550" y="680" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">链码返回的状态码不低于 400，或提案未指定通道时，响应不含背书签名。背书不修改账本。</text>
+</svg>

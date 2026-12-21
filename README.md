@@ -8,7 +8,17 @@
 
 本书适用于对区块链技术和超级账本 Fabric 项目有一定实践经验，并对其实现感兴趣的读者。
 
-本书以 Fabric 0.6 至 1.4 的历史源码为主。建议先跟着[一笔交易](process/README.md)读懂核心流程，再按包名查阅实现。[整体结构](overview.md)另列了 v2.5.2 的代码规模。各版分析范围见[修订记录](revision.md)。
+本书正在按 Fabric v3.1.5 逐章更新，目前已完成 [Peer 节点提案背书过程](process/peer_endorse.md)。其余章节分析的是 1.4 及更早版本，各章开头注明了所依据的源码版本。建议先跟着[一笔交易](process/README.md)读懂核心流程，再按包名查阅实现。
+
+各分支对应的 Fabric 版本如下：
+
+| 分支 | Fabric 版本 | 维护方式 |
+|---|---|---|
+| [`master`](https://github.com/yeasy/hyperledger_code_fabric/tree/master) | v3.1.5，逐章更新中 | 跟踪 Fabric 最新正式版 |
+| [`v1.4`](https://github.com/yeasy/hyperledger_code_fabric/tree/v1.4) | 0.6 至 1.4 | 只修正错误 |
+| [`v0.6`](https://github.com/yeasy/hyperledger_code_fabric/tree/v0.6) | 0.6 | 不再更新 |
+
+分支按 Fabric 版本命名，标签 `0.3` 至 `0.6` 则是本书的版本号，见[修订记录](revision.md)。
 
 [在线阅读](https://baohua.ai/books/hyperledger_code_fabric/) · [English edition](https://baohua.ai/books/hyperledger_code_fabric/en/) · [全书目录](SUMMARY.md) · [下载全书 Markdown 和插图（ZIP）](https://github.com/yeasy/hyperledger_code_fabric/archive/refs/heads/master.zip)
 

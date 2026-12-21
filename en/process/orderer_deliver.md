@@ -1,5 +1,7 @@
 ## How an Orderer Handles Deliver Requests
 
+> Source version: Fabric 1.4 and earlier, update pending
+
 With Deliver, a client retrieves data (such as the contents of a specific block) from the ordering service over gRPC.
 
 When an orderer receives a request, the `Deliver(srv ab.AtomicBroadcast_DeliverServer) error` method of the server struct in the `orderer.common.server` package handles it first. This method then calls the `Handle(srv ab.AtomicBroadcast_DeliverServer) error` method of the deliverServer struct in the `orderer.common.deliver` package.

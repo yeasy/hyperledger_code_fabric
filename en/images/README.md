@@ -1,5 +1,7 @@
 # images
 
+> Source version: Fabric 1.4 and earlier, update pending
+
 This directory contains configuration files and scripts for building Docker images. Most are Dockerfile.in files that serve as templates for generating a Dockerfile for each image.
 
 The directory contains Dockerfile templates and build scripts for the following images:

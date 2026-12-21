@@ -1,5 +1,7 @@
 # Overall Structure
 
+> Source version: Fabric 1.x, code size measured on v2.5.2, update pending
+
 Starting with version 1.0.0, Hyperledger Fabric decoupled its architecture into three main components:
 
 * fabric-peer: Acts as a peer and supports two roles, endorser and committer.

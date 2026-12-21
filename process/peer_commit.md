@@ -1,5 +1,7 @@
 ## Peer 提交区块过程
 
+> 源码版本：Fabric 1.4 及更早版本，待更新
+
 Peer 启动后会在后台执行 gossip 服务，包括若干 goroutine，实现位于 `gossip/state/state.go#NewGossipStateProvider(chainID string, services *ServicesMediator, ledger ledgerResources) GossipStateProvider` 方法。
 
 其中一个协程专门负责处理收到的区块信息。

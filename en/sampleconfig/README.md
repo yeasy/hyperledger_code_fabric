@@ -1,5 +1,7 @@
 ## sampleconfig
 
+> Source version: Fabric 1.4 and earlier, update pending
+
 This directory contains sample certificates and configuration files.
 
 PEM (Privacy Enhanced Mail) is a standard format for X.509 certificates. The contents are Base64-encoded and can be viewed with openssl.

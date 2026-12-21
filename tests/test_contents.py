@@ -23,3 +23,13 @@ class ContentsTest(unittest.TestCase):
                 self.assertTrue(body.strip(), f"Empty page: {path}")
             editions.append(pages)
         self.assertEqual(*editions)
+
+    def test_chapters_state_their_source_version(self):
+        for root, label in ((ROOT, "> 源码版本：Fabric "), (ROOT / "en", "> Source version: Fabric ")):
+            summary = (root / "SUMMARY.md").read_text(encoding="utf-8")
+            chapters = re.findall(r"(?m)^\* \[[^\]]+\]\(([\w-]+/README\.md|overview\.md)\)", summary)
+            chapters += re.findall(r"\]\((process/[^)]+\.md)\)", summary)
+            self.assertIn("process/peer_endorse.md", chapters)
+            for page in set(chapters) - {"process/README.md"}:
+                opening = (root / page).read_text(encoding="utf-8").strip().split("\n")[:3]
+                self.assertTrue(any(line.startswith(label) for line in opening), root / page)

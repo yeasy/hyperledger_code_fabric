@@ -1,5 +1,7 @@
 #### The callChaincode Method
 
+> Source version: Fabric 1.4 and earlier, update pending
+
 The main steps are as follows:
 
 * If the transaction simulator is non-nil, add it to the key-value store in Context.

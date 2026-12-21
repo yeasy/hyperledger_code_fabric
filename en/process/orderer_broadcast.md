@@ -1,5 +1,7 @@
 ## How an Orderer Handles Broadcast Requests
 
+> Source version: Fabric 1.4 and earlier, update pending
+
 With Broadcast, a client sends a request message (such as an endorsed transaction) to the ordering service over gRPC. The orderer validates the message locally, converts it into a message for queuing, and sends it to the consensus backend (such as Kafka).
 
 Broadcast requests to an orderer include requests to instantiate or invoke chaincode and to create or update a channel.

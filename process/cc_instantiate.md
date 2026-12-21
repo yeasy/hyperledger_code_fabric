@@ -1,5 +1,7 @@
 ## 链码实例化
 
+> 源码版本：Fabric 1.4 及更早版本，待更新
+
 主要步骤包括：
 
 * 首先，类似链码安装命令，需要创建一个 SignedProposal 消息。注意 instantiate 和 upgrade 支持 policy、escc、vscc 等参数。LSCC 的 ChaincodeSpec 结构中，Input 中包括类型（“deploy”）、通道 ID、ChaincodeDeploymentSpec 结构、背书策略、escc 和 vscc 等。

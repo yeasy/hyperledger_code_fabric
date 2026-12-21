@@ -1,5 +1,7 @@
 ## 链码调用
 
+> 源码版本：Fabric 1.4 及更早版本，待更新
+
 实现上，基本过程如下：
 
 * 首先，也是要创建一个 SignedProposal 消息。根据传入的各种参数，生成 ChaincodeSpec 结构（其中，Input 为传入的调用参数）。然后，根据 ChaincodeSpec、chainID、签名实体等，生成 ChaincodeInvocationSpec 结构。进而封装生成 Proposal 结构（通道头部中类型为 ENDORSER_TRANSACTION），并进行签名。

@@ -1,5 +1,7 @@
 ## Joining a Channel
 
+> Source version: Fabric 1.4 and earlier, update pending
+
 The main steps are:
 
 * The client first creates a ChaincodeSpec struct. The first element of Args in its input is CSCC.JoinChain, which specifies the operation to invoke on the configuration chaincode. The second is the genesis block of the channel to join.

@@ -1,5 +1,7 @@
 # 整体结构
 
+> 源码版本：Fabric 1.x，代码规模按 v2.5.2 统计，待更新
+
 Hyperledger Fabric 从 1.0.0 开始，架构已经解耦为三个主要部分：
 
 * fabric-peer：主要起到 peer 作用，包括 endorser、committer 两种角色；

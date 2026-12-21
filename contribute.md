@@ -14,6 +14,12 @@ $ git config user.name "yourname"
 $ git config user.email "your email"
 ```
 
+每章标题下方注明所依据的源码版本。按新版本重写章节时，请写明具体版本，例如 `> 源码版本：Fabric v3.1.5`，并检查文中引用的文件和函数是否存在。`--fabric` 指定本地的 Fabric 仓库，其中应包含对应版本的标签。
+
+```sh
+$ python3 tests/check_fabric_refs.py --fabric ../fabric
+```
+
 更新内容后提交，并推送到自己的仓库。
 
 ```sh

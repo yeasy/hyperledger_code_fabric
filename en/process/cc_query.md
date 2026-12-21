@@ -1,5 +1,7 @@
 ## Chaincode Queries
 
+> Source version: Fabric 1.4 and earlier, update pending
+
 The main steps are as follows.
 
 * Use the supplied parameters to construct a signed proposal and send it to the specified peer through endorserClient.

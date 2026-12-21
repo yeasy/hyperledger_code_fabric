@@ -14,6 +14,12 @@ $ git config user.name "yourname"
 $ git config user.email "your email"
 ```
 
+Each chapter states its source version below the title. When you rewrite a chapter for a newer release, name the exact version, for example `> Source version: Fabric v3.1.5`, and check that the files and functions it cites exist. `--fabric` points to a local Fabric repository that contains the tag for that version.
+
+```sh
+$ python3 tests/check_fabric_refs.py --fabric ../fabric
+```
+
 Commit your changes and push them to your repository.
 
 ```sh

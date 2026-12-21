@@ -1,5 +1,7 @@
 ## Orderer Startup
 
+> Source version: Fabric 1.4 and earlier, update pending
+
 The `main()` function in the `orderer` package starts the orderer by calling `Main()` in the `orderer/common/server` package.
 
 The key code follows.
