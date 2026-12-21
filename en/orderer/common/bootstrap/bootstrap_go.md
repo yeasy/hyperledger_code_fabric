@@ -1,6 +1,6 @@
 #### bootstrap.go
 
-```
+```go
 type Helper interface {
 	// GenesisBlock should return the genesis block required to bootstrap
 	// the ledger (be it reading from the filesystem, generating it, etc.)

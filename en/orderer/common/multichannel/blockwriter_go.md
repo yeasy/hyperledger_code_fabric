@@ -2,7 +2,7 @@
 
 Creates block files and writes them to the local ledger.
 
-```
+```go
 type BlockWriter struct {
     support            blockWriterSupport
     registrar          *Registrar

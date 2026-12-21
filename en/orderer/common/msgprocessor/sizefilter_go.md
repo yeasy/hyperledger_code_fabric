@@ -2,7 +2,7 @@
 
 Implements the message size filter.
 
-```
+```go
 // Support defines the subset of the channel support required to create this filter
 type Support interface {
 	BatchSize() *ab.BatchSize

@@ -7,4 +7,4 @@
 * 根据 Peer 返回的 ProposalResponse 消息，创建一个 SignedTX（Envelop 结构的交易，带有签名）。
 * 使用 BroadcastClient 将交易消息通过 gRPC 通道发给 Orderer 进行全网排序并广播给 Peer 进行确认提交。
 
-注意 invoke 是异步操作，invoke 成功只能保证交易已经进入 Orderer 进行排序，但无法保证最终写到账本中（例如交易未通过 Committer 验证而被拒绝）。需要通过 eventHub 或查询方式来进行确认交易是否最终写入到账本上。
+排序服务收到交易后，客户端还要根据交易 ID 查询[验证结果](peer_commit.md)。未通过验证的交易也会记录在区块中，但不会更新世界状态。

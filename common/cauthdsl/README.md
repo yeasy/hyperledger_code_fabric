@@ -4,7 +4,7 @@
 
 fabric 中，策略主要分为签名策略（SignaturePolicy）和隐式策略（ImplicitMetaPolicy）两种。
 
-最常见的签名策略采用 SignaturePolicyEnvelope 结构来表达。定义在 [protos/common/policies.go](protos/common/policies.go)中。
+最常见的签名策略采用 SignaturePolicyEnvelope 结构来表达。定义在 [protos/common/policies.pb.go](https://github.com/hyperledger/fabric/blob/v1.0.0/protos/common/policies.pb.go#L94-L98) 中。
 
 ```go
 type SignaturePolicyEnvelope struct {

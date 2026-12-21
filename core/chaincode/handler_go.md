@@ -57,7 +57,7 @@ Peer 侧维护一个到 cc 的双向流，循环处理消息。主要在 `func (
 
 主循环过程代码如下：
 
-```
+```go
     for {
 		in = nil
 		err = nil
@@ -165,4 +165,3 @@ Peer 侧维护一个到 cc 的双向流，循环处理消息。主要在 `func (
 一般对应 GET\_STATE、GET\_STATE\_BY\_RANGE 等简单事件，调用 handleXXX 方法。
 
 PUT\_STATE、DEL\_STATE、INVOKE\_CHAINCODE 三个事件，则会触发 enterBusyState\(\) 方法。
-

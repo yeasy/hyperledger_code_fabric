@@ -8,9 +8,9 @@
 
 本书适用于对区块链技术和超级账本 Fabric 项目有一定实践经验，并对其实现感兴趣的读者。
 
-本文记录了 Fabric 0.6 至 1.4 的部分实现，参见[修订记录](revision.md)。
+本书以 Fabric 0.6 至 1.4 的历史源码为主。建议先跟着[一笔交易](process/README.md)读懂核心流程，再按包名查阅实现。[整体结构](overview.md)另列了 v2.5.2 的代码规模。各版分析范围见[修订记录](revision.md)。
 
-[在线阅读目录](SUMMARY.md) · [下载全书 Markdown 和插图（ZIP）](https://github.com/yeasy/hyperledger_code_fabric/archive/refs/heads/master.zip)
+[在线阅读](https://baohua.ai/books/hyperledger_code_fabric/) · [English edition](https://baohua.ai/books/hyperledger_code_fabric/en/) · [全书目录](SUMMARY.md) · [下载全书 Markdown 和插图（ZIP）](https://github.com/yeasy/hyperledger_code_fabric/archive/refs/heads/master.zip)
 
 <img src="_images/cover.png" alt="《Hyperledger 源码分析之 Fabric》封面" width="210">
 
@@ -48,4 +48,3 @@ Hyperledger Fabric 自身仍在快速发展中，生态环境也在蓬勃成长�
 * QQ 群  IV：364824846（可加）
 
 *本书结构由 [gitbook_gen](https://github.com/yeasy/code_snippet/blob/master/python/gitbook_gen.py) 维护*。
-

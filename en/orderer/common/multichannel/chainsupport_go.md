@@ -2,7 +2,7 @@
 
 The ChainSupport struct provides a handle for managing a single channel.
 
-```
+```go
 // ChainSupport holds the resources for a particular channel.
 type ChainSupport struct {
 	*ledgerResources

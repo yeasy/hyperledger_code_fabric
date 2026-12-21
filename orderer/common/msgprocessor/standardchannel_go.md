@@ -2,7 +2,7 @@
 
 标准通道消息处理器实现。
 
-```
+```go
 // StandardChannelSupport includes the resources needed for the StandardChannel processor.
 type StandardChannelSupport interface {
     // Sequence should return the current configSeq
@@ -45,4 +45,3 @@ CreateStandardChannelFilters为普通区块链（非系统区块链）创建一�
 #### ProcessConfigMsg
 
 执行过程同ProcessConfigUpdateMsg。
-

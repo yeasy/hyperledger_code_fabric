@@ -25,3 +25,5 @@
 下图给出了链码安装过程中最为重要的 SignedProposal 数据结构，该结构对于大部分链码操作命令都是类似的，其中最重要的是 ChannelHeader 结构和 ChaincodeSpec 结构中参数的差异。
 
 ![链码安装过程中所涉及的数据结构](_images/chaincode_install_structure.png)
+
+*图片来源：[《区块链技术指南》](https://github.com/yeasy/blockchain_guide/blob/master/10_fabric_op/_images/chaincode_install_structure.png)，yeasy，[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。*

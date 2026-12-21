@@ -7,4 +7,4 @@ The implementation follows these basic steps:
 * Use the ProposalResponse message from the peer to create a SignedTX (a signed transaction in an Envelop structure).
 * Use BroadcastClient to send the transaction message over a gRPC channel to the orderer for network-wide ordering and broadcast to peers for validation and commitment.
 
-Note that invoke is asynchronous. A successful invoke guarantees only that the orderer has received the transaction for ordering. It does not guarantee that the transaction will ultimately be written to the ledger. For example, the committer may reject the transaction if it fails validation. Use eventHub or a query to confirm whether the transaction was written to the ledger.
+A successful submission to the orderer does not tell you whether the transaction changed the world state. An invalid transaction still appears in the block. Check its [validation result](peer_commit.md) using the transaction ID.

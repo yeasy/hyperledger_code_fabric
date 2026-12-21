@@ -2,7 +2,7 @@
 
 Implements the signature filter.
 
-```
+```go
 // SigFilterSupport provides the resources required for the signature filter
 type SigFilterSupport interface {
 	// PolicyManager returns a reference to the current policy manager

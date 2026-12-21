@@ -2,7 +2,7 @@
 
 This file implements message filters.
 
-```
+```go
 type Rule interface {
 	// Apply applies the rule to the given Envelope, either successfully or returns error
 	Apply(message *ab.Envelope) error

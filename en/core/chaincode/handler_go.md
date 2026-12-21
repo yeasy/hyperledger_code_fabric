@@ -57,7 +57,7 @@ The peer maintains a bidirectional stream to the chaincode (CC) and processes me
 
 The main loop is as follows:
 
-```
+```go
     for {
 		in = nil
 		err = nil

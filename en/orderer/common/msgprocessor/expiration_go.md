@@ -2,7 +2,7 @@
 
 This filter checks whether a message has expired.
 
-```
+```go
 type expirationRejectRule struct {
     filterSupport resources
 }

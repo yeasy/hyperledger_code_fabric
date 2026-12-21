@@ -1,4 +1,5 @@
 # orderer
+
 The Fabric 1.x architecture separates consensus into a dedicated fabric-orderer module that performs ordering. Its primary responsibilities are handling broadcast requests from clients and implementing the deliver interface through which the orderer sends blocks to peers. The orderer must also maintain multiple channels.
 
 The orderer module currently supports three ordering types:
@@ -12,4 +13,4 @@ Two ledger storage types are available:
 * Ram keeps a configurable number of recent blocks in memory (1,000 by default).
 * File stores block records in the file system. By default, it uses the `hyperledger-fabric-ordererledger` file in the temporary directory.
 
-The [sampleconfig](../sampleconfig/README.md) directory contains a sample configuration file, [orderer.yaml](../sampleconfig/orderer_yaml.md).
+The [sampleconfig](../sampleconfig/README.md) directory contains a sample configuration file, `orderer.yaml`.

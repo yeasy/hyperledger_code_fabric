@@ -2,7 +2,7 @@
 
 系统通道消息处理器实现。
 
-```
+```go
 // ChannelConfigTemplator can be used to generate config templates.
 type ChannelConfigTemplator interface {
     // NewChannelConfig creates a new template configuration manager.
@@ -36,6 +36,3 @@ CreateSystemChannelFilters为普通区块链（非系统区块链）创建一组
 * HeaderType\_CONFIG类型，系统通道本身是配置的目标，解析出ConfigUpdate信息，调用底层标准通道函数s.StandardChannel.ProcessConfigUpdateMsg\(configEnvelope.LastUpdate\)处理。
 
 * HeaderType\_ORDERER\_TRANSACTION类型，是一个创建通道的消息，解析出ConfigUpdate信息，调用s.ProcessConfigUpdateMsg\(configEnvelope.LastUpdate\)处理。
-
-
-

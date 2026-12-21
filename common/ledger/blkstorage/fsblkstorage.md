@@ -78,7 +78,7 @@ type blockIndex struct {
 
 检查点信息包含：
 
-```
+```go
 {
 	latestFileChunkSuffixNum int //文件的最大编号
 	latestFileChunksize      int //文件中最后一个block的偏移位置
@@ -113,4 +113,3 @@ type blockfileStream struct {
 ```
 
 blockStream对象是对blockfileStream的扩展，支持从多个blockfile文件中依次读取出block内容。
-

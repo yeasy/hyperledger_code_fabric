@@ -2,7 +2,7 @@
 
 Implements the system channel filter.
 
-```
+```go
 // ChainCreator defines the methods necessary to simulate channel creation.
 type ChainCreator interface {
 	// NewChannelConfig returns a template config for a new channel.

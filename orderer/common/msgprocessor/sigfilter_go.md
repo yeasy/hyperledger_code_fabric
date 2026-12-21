@@ -2,7 +2,7 @@
 
 签名过滤器的实现
 
-```
+```go
 // SigFilterSupport provides the resources required for the signature filter
 type SigFilterSupport interface {
 	// PolicyManager returns a reference to the current policy manager
@@ -23,6 +23,3 @@ NewSigFilter创建一个签名过滤器实例。
 
 * 取出过滤器的过滤策略policy
 * 使用策略来评估消息是否符合策略，返回拒绝、转发、永不接收。
-
-
-

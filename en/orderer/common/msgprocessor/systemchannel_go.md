@@ -2,7 +2,7 @@
 
 Implements the message processor for the system channel.
 
-```
+```go
 // ChannelConfigTemplator can be used to generate config templates.
 type ChannelConfigTemplator interface {
     // NewChannelConfig creates a new template configuration manager.

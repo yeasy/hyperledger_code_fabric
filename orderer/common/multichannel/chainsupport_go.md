@@ -2,7 +2,7 @@
 
 ChainSupport 结构是单个通道的管理句柄。
 
-```
+```go
 // ChainSupport holds the resources for a particular channel.
 type ChainSupport struct {
 	*ledgerResources
@@ -13,6 +13,3 @@ type ChainSupport struct {
 	crypto.LocalSigner
 }
 ```
-
-
-

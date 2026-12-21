@@ -2,7 +2,7 @@
 
 Registrar 结构是网络中所有channel的管理句柄。
 
-```
+```go
 // Registrar serves as a point of access and control for the individual channel resources.
 type Registrar struct {
 	chains          map[string]*ChainSupport
@@ -15,6 +15,3 @@ type Registrar struct {
 	callbacks       []func(bundle *channelconfig.Bundle)
 }
 ```
-
-
-

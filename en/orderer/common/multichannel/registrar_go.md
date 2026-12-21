@@ -2,7 +2,7 @@
 
 The Registrar struct provides a handle for managing all channels in the network.
 
-```
+```go
 // Registrar serves as a point of access and control for the individual channel resources.
 type Registrar struct {
 	chains          map[string]*ChainSupport

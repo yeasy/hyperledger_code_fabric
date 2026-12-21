@@ -2,7 +2,7 @@
 
 Implements the message processor for standard channels.
 
-```
+```go
 // StandardChannelSupport includes the resources needed for the StandardChannel processor.
 type StandardChannelSupport interface {
     // Sequence should return the current configSeq

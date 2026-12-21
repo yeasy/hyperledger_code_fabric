@@ -2,7 +2,7 @@
 
 创建区块文件，写入本地账本。
 
-```
+```go
 type BlockWriter struct {
     support            blockWriterSupport
     registrar          *Registrar
@@ -36,4 +36,3 @@ BlockWriter会使用一个锁和在写入文件时创建出一个committer协程
 #### commitBlock
 
 只有获得bw.committingBlock互斥锁的线程才能调用此函数。将最新的区块进行签名，然后加到区块链上。
-

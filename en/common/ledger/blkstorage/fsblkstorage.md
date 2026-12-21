@@ -79,7 +79,7 @@ Core operation: Indexing a block
 
 A checkpoint contains the following information:
 
-```
+```go
 {
 	latestFileChunkSuffixNum int // Highest file number
 	latestFileChunksize      int // Offset of the last block in the file
