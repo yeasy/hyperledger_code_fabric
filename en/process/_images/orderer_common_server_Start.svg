@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="713" viewBox="0 0 1100 713" font-family='Arial, Helvetica, sans-serif' role="img" aria-labelledby="title">
+  <title id="title">Orderer startup</title>
+  <rect width="1100" height="713" fill="#fff"/>
+  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">Orderer · Main()</text>
+  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   Read the configuration</text>
+  <text x="41" y="152" font-size="21" fill="#162f49">Parse the command line, load orderer.yaml</text>
+  <text x="41" y="178" font-size="21" fill="#162f49">and set up logging.</text>
+  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="20" y="219" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="20" y="219" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="41" y="255" font-size="22" font-weight="700" fill="#245aa5">2   Load the node identity</text>
+  <text x="41" y="291" font-size="21" fill="#162f49">Get the default signing identity from the</text>
+  <text x="41" y="317" font-size="21" fill="#162f49">local MSP.</text>
+  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="20" y="358" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="20" y="358" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="41" y="394" font-size="22" font-weight="700" fill="#245aa5">3   Start the operations service</text>
+  <text x="41" y="430" font-size="21" fill="#162f49">Serve metrics, health checks and</text>
+  <text x="41" y="456" font-size="21" fill="#162f49">log levels.</text>
+  <path d="M275 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M275 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="20" y="497" width="510" height="113" rx="11" fill="#fff4df"/>
+  <rect x="20" y="497" width="5" height="113" rx="2" fill="#984f0e"/>
+  <text x="41" y="533" font-size="22" font-weight="700" fill="#984f0e">4   Open the ledgers</text>
+  <text x="41" y="569" font-size="21" fill="#162f49">Create the ledger factory and confirm</text>
+  <text x="41" y="595" font-size="21" fill="#162f49">that there is no system channel.</text>
+  <rect x="570" y="80" width="510" height="113" rx="11" fill="#e7f7f3"/>
+  <rect x="570" y="80" width="5" height="113" rx="2" fill="#08786f"/>
+  <text x="591" y="116" font-size="22" font-weight="700" fill="#08786f">5   Prepare cluster communication</text>
+  <text x="591" y="152" font-size="21" fill="#162f49">Choose the cluster listener and create a</text>
+  <text x="591" y="178" font-size="21" fill="#162f49">dialer for the other orderers.</text>
+  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="570" y="219" width="510" height="113" rx="11" fill="#e7f7f3"/>
+  <rect x="570" y="219" width="5" height="113" rx="2" fill="#08786f"/>
+  <text x="591" y="255" font-size="22" font-weight="700" fill="#08786f">6   Restore the channels</text>
+  <text x="591" y="291" font-size="21" fill="#162f49">Create the Registrar and the consenters,</text>
+  <text x="591" y="317" font-size="21" fill="#162f49">and start the channels already joined.</text>
+  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="570" y="358" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="570" y="358" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="591" y="394" font-size="22" font-weight="700" fill="#245aa5">7   Start the admin service</text>
+  <text x="591" y="430" font-size="21" fill="#162f49">Serve the channel participation API, which</text>
+  <text x="591" y="456" font-size="21" fill="#162f49">joins and removes channels.</text>
+  <path d="M825 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M825 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="570" y="497" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="570" y="497" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="591" y="533" font-size="22" font-weight="700" fill="#245aa5">8   Serve ordering requests</text>
+  <text x="591" y="569" font-size="21" fill="#162f49">Register AtomicBroadcast and handle</text>
+  <text x="591" y="595" font-size="21" fill="#162f49">Broadcast and Deliver.</text>
+  <path d="M532 553.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
+  <path d="M20 643 H1080" stroke="#ccc"/>
+  <text x="550" y="680" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">An orderer can start without any channels and join them later through the admin service.</text>
+</svg>

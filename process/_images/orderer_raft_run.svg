@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="713" viewBox="0 0 1100 713" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif' role="img" aria-labelledby="title">
+  <title id="title">Raft 排序节点处理消息的过程</title>
+  <rect width="1100" height="713" fill="#fff"/>
+  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">Raft · Chain.run()</text>
+  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   接收消息</text>
+  <text x="41" y="152" font-size="21" fill="#162f49">消息进入 submitC。非领导者</text>
+  <text x="41" y="178" font-size="21" fill="#162f49">把消息转发给领导者。</text>
+  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="20" y="219" width="510" height="113" rx="11" fill="#fff4df"/>
+  <rect x="20" y="219" width="5" height="113" rx="2" fill="#984f0e"/>
+  <text x="41" y="255" font-size="22" font-weight="700" fill="#984f0e">2   复查消息</text>
+  <text x="41" y="291" font-size="21" fill="#162f49">通道配置已变化时，</text>
+  <text x="41" y="317" font-size="21" fill="#162f49">重新检查消息。</text>
+  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="20" y="358" width="510" height="113" rx="11" fill="#e7f7f3"/>
+  <rect x="20" y="358" width="5" height="113" rx="2" fill="#08786f"/>
+  <text x="41" y="394" font-size="22" font-weight="700" fill="#08786f">3   切割消息</text>
+  <text x="41" y="430" font-size="21" fill="#162f49">按条数和大小切割。未满一批时，</text>
+  <text x="41" y="456" font-size="21" fill="#162f49">等待定时器到期。</text>
+  <path d="M275 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M275 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="20" y="497" width="510" height="113" rx="11" fill="#e7f7f3"/>
+  <rect x="20" y="497" width="5" height="113" rx="2" fill="#08786f"/>
+  <text x="41" y="533" font-size="22" font-weight="700" fill="#08786f">4   创建并提议区块</text>
+  <text x="41" y="569" font-size="21" fill="#162f49">由 blockCreator 生成区块，</text>
+  <text x="41" y="595" font-size="21" fill="#162f49">交给 Raft 节点复制。</text>
+  <rect x="570" y="80" width="510" height="113" rx="11" fill="#e7f7f3"/>
+  <rect x="570" y="80" width="5" height="113" rx="2" fill="#08786f"/>
+  <text x="591" y="116" font-size="22" font-weight="700" fill="#08786f">5   持久化并复制</text>
+  <text x="591" y="152" font-size="21" fill="#162f49">各节点先把日志写入 WAL，</text>
+  <text x="591" y="178" font-size="21" fill="#162f49">再发送消息。</text>
+  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="570" y="219" width="510" height="113" rx="11" fill="#e7f7f3"/>
+  <rect x="570" y="219" width="5" height="113" rx="2" fill="#08786f"/>
+  <text x="591" y="255" font-size="22" font-weight="700" fill="#08786f">6   应用已提交的日志</text>
+  <text x="591" y="291" font-size="21" fill="#162f49">多数节点保存后，</text>
+  <text x="591" y="317" font-size="21" fill="#162f49">从 applyC 取出区块。</text>
+  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="570" y="358" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="570" y="358" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="591" y="394" font-size="22" font-weight="700" fill="#245aa5">7   写入账本</text>
+  <text x="591" y="430" font-size="21" fill="#162f49">各节点对区块签名，</text>
+  <text x="591" y="456" font-size="21" fill="#162f49">追加到本地账本。</text>
+  <path d="M825 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M825 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="570" y="497" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="570" y="497" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="591" y="533" font-size="22" font-weight="700" fill="#245aa5">8   更新快照</text>
+  <text x="591" y="569" font-size="21" fill="#162f49">累计数据超过阈值时，</text>
+  <text x="591" y="595" font-size="21" fill="#162f49">生成快照并清理日志。</text>
+  <path d="M532 553.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
+  <path d="M20 643 H1080" stroke="#ccc"/>
+  <text x="550" y="680" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">前四步由领导者完成，后四步由每个节点完成。</text>
+</svg>

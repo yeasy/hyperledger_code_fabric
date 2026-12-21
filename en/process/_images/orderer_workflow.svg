@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="713" viewBox="0 0 1100 713" font-family='Arial, Helvetica, sans-serif' role="img" aria-labelledby="title">
+  <title id="title">How the ordering service works</title>
+  <rect width="1100" height="713" fill="#fff"/>
+  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">From Broadcast to Deliver</text>
+  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   Receive the transaction</text>
+  <text x="41" y="152" font-size="21" fill="#162f49">A client submits a transaction or a</text>
+  <text x="41" y="178" font-size="21" fill="#162f49">config update through Broadcast.</text>
+  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="20" y="219" width="510" height="113" rx="11" fill="#fff4df"/>
+  <rect x="20" y="219" width="5" height="113" rx="2" fill="#984f0e"/>
+  <text x="41" y="255" font-size="22" font-weight="700" fill="#984f0e">2   Check the message</text>
+  <text x="41" y="291" font-size="21" fill="#162f49">Check its size, the signer’s certificate</text>
+  <text x="41" y="317" font-size="21" fill="#162f49">and the write policy of the channel.</text>
+  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="20" y="358" width="510" height="113" rx="11" fill="#e7f7f3"/>
+  <rect x="20" y="358" width="5" height="113" rx="2" fill="#08786f"/>
+  <text x="41" y="394" font-size="22" font-weight="700" fill="#08786f">3   Submit it for consensus</text>
+  <text x="41" y="430" font-size="21" fill="#162f49">Raft forwards the message to the leader.</text>
+  <text x="41" y="456" font-size="21" fill="#162f49">SmartBFT adds it to a request pool.</text>
+  <path d="M275 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M275 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="20" y="497" width="510" height="113" rx="11" fill="#e7f7f3"/>
+  <rect x="20" y="497" width="5" height="113" rx="2" fill="#08786f"/>
+  <text x="41" y="533" font-size="22" font-weight="700" fill="#08786f">4   Form a block</text>
+  <text x="41" y="569" font-size="21" fill="#162f49">The leader cuts a block by message count,</text>
+  <text x="41" y="595" font-size="21" fill="#162f49">size or waiting time.</text>
+  <rect x="570" y="80" width="510" height="113" rx="11" fill="#e7f7f3"/>
+  <rect x="570" y="80" width="5" height="113" rx="2" fill="#08786f"/>
+  <text x="591" y="116" font-size="22" font-weight="700" fill="#08786f">5   Replicate and agree</text>
+  <text x="591" y="152" font-size="21" fill="#162f49">Raft needs a majority to store the block.</text>
+  <text x="591" y="178" font-size="21" fill="#162f49">SmartBFT needs a quorum of signatures.</text>
+  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="570" y="219" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="570" y="219" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="591" y="255" font-size="22" font-weight="700" fill="#245aa5">6   Write to the ledger</text>
+  <text x="591" y="291" font-size="21" fill="#162f49">Each orderer appends the block to</text>
+  <text x="591" y="317" font-size="21" fill="#162f49">its own ledger.</text>
+  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="570" y="358" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="570" y="358" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="591" y="394" font-size="22" font-weight="700" fill="#245aa5">7   Deliver the block</text>
+  <text x="591" y="430" font-size="21" fill="#162f49">Peers pull blocks through Deliver, then</text>
+  <text x="591" y="456" font-size="21" fill="#162f49">validate and commit them.</text>
+  <path d="M532 553.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
+  <path d="M20 643 H1080" stroke="#ccc"/>
+  <text x="550" y="680" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">The ordering service fixes the order. It neither runs chaincode nor checks endorsement policies.</text>
+</svg>

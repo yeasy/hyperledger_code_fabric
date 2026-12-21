@@ -1,117 +1,58 @@
 ## Orderer 节点 Deliver 请求的处理
 
-> 源码版本：Fabric 1.4 及更早版本，待更新
+> 源码版本：Fabric v3.1.5
 
-Deliver，意味着客户端通过 gRPC 接口从 Ordering 服务获取数据（例如指定区块的数据）。
+Peer 和客户端通过 `Deliver` 接口拉取区块。请求中的 `SeekInfo` 指定起止位置，排序节点按顺序返回区块。终点可以设为尚未产生的区块，这样**一次请求就能持续接收新区块**。
 
-Orderer 节点收到请求消息，会首先交给 `orderer.common.server` 包中 server 结构体的 `Deliver(srv ab.AtomicBroadcast_DeliverServer) error` 方法处理。该方法进一步调用 `orderer.common.deliver` 包中 deliverServer 结构的 `Handle(srv ab.AtomicBroadcast_DeliverServer) error` 方法进行处理。
+`orderer/common/server/server.go` 中的 `server.Deliver()` 设置权限检查方式，再把流交给 `common/deliver/deliver.go#Handler.Handle()`。后者逐个读取请求，由 `Handler.deliverBlocks()` 处理，如下图所示。Peer 的事件服务也使用这套代码。
 
-deliverServer 结构体十分重要，完成对 Deliver 请求的处理过程。
+![Deliver 请求的处理过程](_images/orderer_common_deliver.svg)
 
-```go
-type deliverServer struct {
-	sm SupportManager
-}
+### 检查请求
 
-func (ds *deliverServer) Handle(srv ab.AtomicBroadcast_DeliverServer) error
-```
+`parseEnvelope()` 解析请求，`validateChannelHeader()` 检查通道头：
 
-### 整体过程
+* 时间戳与节点时间的偏差不超过 `General.Authentication.TimeWindow`，示例值为 15 分钟；
+* 启用双向 TLS 时，通道头中的证书哈希与客户端的 TLS 证书一致，防止他人截取请求后重放。
 
-整体处理过程如下图所示。
+随后，节点查找通道并解析 `SeekInfo`。共识模块异常时拒绝请求，例如 Raft 集群没有领导者；`ErrorResponse` 设为 `BEST_EFFORT` 的请求不受此限制，可以继续读取已有的区块。
 
-![Orderer 节点 Deliver 处理过程](_images/orderer_common_deliver.png)
+### 检查权限
 
-`Handle(srv ab.AtomicBroadcast_DeliverServer) error` 方法会开启一个循环来从 srv 中不断读取请求消息并进行处理，直到结束。
+`NewSessionAC()` 为请求创建访问控制对象，`Evaluate()` 检查签名者是否满足 `/Channel/Readers` 策略。通道处于维护模式时，改为检查 `/Channel/Orderer/Readers` 策略，此时普通 Peer 不能拉取区块。
 
-核心代码如下所示，包括提取消息和对消息进行处理两个步骤。
-
-```go
-for {
-	envelope, err := srv.Recv() // 从请求中提取一个 Envelope 消息
-	ds.deliverBlocks(srv, envelope) // 对消息进行处理并答复，核心过程
-}
-```
-
-可见，对单个请求的处理都在 `deliverBlocks(srv ab.AtomicBroadcast_DeliverServer, envelope *cb.Envelope)` 方法中。该方法的处理过程包括解析消息、检查合法性、发送区块以及返回响应四个步骤。
-
-下面具体对其进行具体分析。
-
-### 解析消息
-
-首先，从请求的 Envelope 结构中提取载荷（Payload），进一步从载荷中提取通道头部信息。利用通道头部信息获取对应的本地链结构，并获取当前最新的配置序列号。
-
-```go
-// 提取载荷
-payload, err := utils.UnmarshalPayload(envelope.Payload)
-
-// 提取通道头
-chdr, err := utils.UnmarshalChannelHeader(payload.Header.ChannelHeader)
-
-// 获取链结构，映射到 orderer.common.multichannel 包中 Registrar 结构体中对应方法
-chain, ok := ds.sm.GetChain(chdr.ChannelId)
-
-// 获取当前配置序列号
-lastConfigSequence := chain.Sequence()
-```
-
-### 检查合法性
-
-包括对权限和 seekInfo 数据进行检查。
-
-首先，检查请求方是否对通道拥有读权限。
-
-```go
-sf := msgprocessor.NewSigFilter(policies.ChannelReaders, chain.PolicyManager())
-if err := sf.Apply(envelope); err != nil {
-	logger.Warningf("[channel: %s] Received unauthorized deliver request from %s: %s", chdr.ChannelId, addr, err)
-	return sendStatusReply(srv, cb.Status_FORBIDDEN)
-}
-```
-
-接下来，从 Envelope 结构的 payload.data 域中解析出 seekInfo 结构，并检查其合法性。
-
-```go
-proto.Unmarshal(payload.Data, seekInfo)
-chain.Reader().Iterator(seekInfo.Start)
-
-// 检查 seekInfo 的
-cursor, number := chain.Reader().Iterator(seekInfo.Start)
-switch stop := seekInfo.Stop.Type.(type) {
-case *ab.SeekPosition_Oldest: // 截止到最早的区块
-	stopNum = number
-case *ab.SeekPosition_Newest: // 截止到最新的区块
-	stopNum = chain.Reader().Height() - 1
-case *ab.SeekPosition_Specified: // 截止到特定的区块
-	stopNum = stop.Specified.Number
-	if stopNum < number {
-		logger.Warningf("[channel: %s] Received invalid seekInfo message from %s: start number %d greater than stop number %d", chdr.ChannelId, addr, number, stopNum)
-		return sendStatusReply(srv, cb.Status_BAD_REQUEST)
-	}
-}
-```
+**发送每个区块之前，都会再次调用 `Evaluate()`。** 签名者的证书到期，或者通道配置更新后策略不再允许访问时，节点立即停止发送。
 
 ### 发送区块
 
-在指定的起始和截止范围内，逐个从本地账本读取区块，并发送对应的区块数据，
+节点根据 `SeekInfo` 中的起点创建账本迭代器，并确定终点。`SeekInfo` 的主要字段如下。
 
-核心代码如下所示。
+| 字段 | 可选值 | 作用 |
+|---|---|---|
+| `Start`、`Stop` | `Oldest`、`Newest`、`Specified` | 区块范围，两者都必须指定 |
+| `Behavior` | `BLOCK_UNTIL_READY`、`FAIL_IF_NOT_READY` | 区块不存在时，等待或返回 `NOT_FOUND` |
+| `ErrorResponse` | `STRICT`、`BEST_EFFORT` | 共识模块异常时，中止或继续发送 |
+| `ContentType` | `BLOCK`、`HEADER_WITH_SIG` | 发送完整区块，或只发送区块头和元数据 |
 
-```go
-for {
-	block, status := cursor.Next() // 获取区块
-	sendBlockReply(srv, block) // 发送区块
-	if stopNum == block.Header.Number {
-		break
-	}
-}
-```
+此后逐个读取并发送区块，直到终点。
 
+`HEADER_WITH_SIG` 用于 SmartBFT 通道。Peer 从一个排序节点接收完整区块，同时从其他节点接收区块头和签名，由此发现前者是否扣留了区块。配置区块总是完整发送，因为接收方需要用它更新验证规则。
 
-### 返回响应
+### 返回结果
 
-如果处理成功，则返回成功响应消息。
+请求的区块全部发送后，节点返回 `SUCCESS`，继续等待流中的下一个请求。返回其他状态码后，流随即结束。
 
-```go
-sendStatusReply(srv, cb.Status_SUCCESS)
-```
+| 状态码 | 原因 |
+|---|---|
+| `SUCCESS` | 已发送全部区块 |
+| `BAD_REQUEST` | 请求格式错误、时间戳超出范围、证书哈希不符，或起止位置无效 |
+| `FORBIDDEN` | 签名者没有读权限，或者权限在发送期间失效 |
+| `NOT_FOUND` | 通道不存在、本节点只是跟随者，或者区块尚未产生 |
+| `SERVICE_UNAVAILABLE` | 共识模块异常 |
+
+### 与早期版本的差异
+
+* **v2.5：** 没有 `HEADER_WITH_SIG`，只能发送完整区块。
+* **v1.4：** 处理流程基本相同，区别在于通道来自 Kafka 等早期共识模块。
+
+v1.4 的完整分析见 [`v1.4` 分支](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/process/orderer_deliver.md)。

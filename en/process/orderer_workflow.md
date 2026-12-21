@@ -1,33 +1,67 @@
 ## Ordering Service Fundamentals and Workflow
 
-> Source version: Fabric 1.4 and earlier, update pending
+> Source version: Fabric v3.1.5
 
-In Hyperledger Fabric, the ordering service establishes a common transaction order for each channel. Committing peers then validate the transactions and update their ledgers.
+The ordering service receives transactions from clients, fixes their order on each channel, groups them into blocks and delivers the blocks to peers. **It only orders transactions. It does not run chaincode or decide whether a transaction is valid.** Peers do that.
 
-The `fabric-orderer` module implements the ordering service. Most of its code resides in the `fabric/orderer` directory.
+The diagram shows the overall workflow.
 
-This example uses the Kafka consensus plugin.
+![How the ordering service works](_images/orderer_workflow.svg)
 
-### How It Works
+### External Interfaces
 
-An ordering service node (OSN), or orderer, acts as a proxy in the network. Multiple orderers connect to a Kafka cluster and use Kafka's consensus mechanism to order transactions and group them into blocks.
+An ordering node (orderer) implements the `AtomicBroadcast` gRPC service, which has two bidirectional streaming methods:
 
+* `Broadcast`: clients submit transactions or config updates. See [How an Orderer Handles Broadcast Requests](orderer_broadcast.md).
+* `Deliver`: peers or clients pull a range of blocks. See [How an Orderer Handles Deliver Requests](orderer_deliver.md).
 
-Each orderer maps each channel to a topic in the Kafka cluster. The topic name matches the channelID. Because orderers do not currently use Kafka's load balancing across topic partitions, each topic has only one partition by default (partition 0).
+A separate admin service handles joining, removing and listing channels.
 
-Each orderer also maintains a local ledger (blockchain) for each channel. The orderer divides the ordered transaction messages into distinct blocks, each containing a batch of messages.
+### Channels and Consenters
 
-### Core Workflow
+Each orderer manages its channels through `orderer/common/multichannel/registrar.go#Registrar`. On a channel, an orderer has one of two roles:
 
-![Core orderer workflow](_images/orderer_workflow.png)
+* **Consenter:** It takes part in consensus and has an `orderer/common/multichannel/chainsupport.go#ChainSupport` object. This object holds the channel configuration, ledger, message processor, block cutter, block writer and consensus module.
+* **Follower:** It does not take part in consensus. It only pulls blocks from other orderers, through `orderer/common/follower/follower_chain.go#Chain`.
 
-* The client sends transaction information to the orderer's `Broadcast()` interface over a gRPC connection.
-* When the orderer receives a request, it extracts, parses, and checks the message. If the message passes the checks, the orderer wraps it in a Kafka message and sends it through the Produce interface to the corresponding topic partition in the Kafka cluster.
-* When the timer reaches BatchTimeout, the orderer sends a TTC-X block-cutting message to Kafka. No other condition triggers the TTC-X signal.
+A follower does not serve `Broadcast` or `Deliver` requests. When a config block shows that the follower has become a consenter, it calls `orderer/common/multichannel/registrar.go#Registrar.SwitchFollowerToChain()` to change roles. A Raft consenter that is removed from a channel becomes a follower through `Registrar.SwitchChainToFollower()`.
 
-* The Kafka cluster maintains multiple topic partitions. Kafka uses a consensus algorithm to keep messages consistent once they are written to a partition. All orderers see the same message queue for that partition.
-* By default, once an orderer starts, it also monitors the Kafka partitions corresponding to its local ledgers. It continuously pulls (Consume) new transaction messages from Kafka and processes them. Under certain conditions (receipt of a time-to-cut message or configuration message), it also groups messages into blocks.
+Consensus modules are plugins that implement the `orderer/consensus/consensus.go#Chain` interface. `ConsensusType` in the channel configuration selects the plugin:
 
-### When to Cut a Block
+| | Raft | SmartBFT |
+|---|---|---|
+| Configuration value | `etcdraft` | `BFT` |
+| Source directory | `orderer/consensus/etcdraft` | `orderer/consensus/smartbft` |
+| Faults tolerated | Crashes | Crashes and malicious behavior |
+| Faulty nodes tolerated | Fewer than half | Fewer than one third |
+| Signatures on a block | The node that wrote the block | A quorum of nodes |
+| Channel capability | No special requirement | `V3_0` |
 
-When the orderer receives a TTC-X block-cutting message or a configuration transaction, it cuts the messages previously received from Kafka into blocks and writes them to the local ledger.
+### The Path of a Transaction
+
+1. The client sends the endorsed transaction to the ordering service. With Fabric Gateway, a peer submits it for the client.
+    * On a Raft channel, it goes to one orderer. If that orderer is unavailable, the gateway tries another.
+    * On a SmartBFT channel, `internal/pkg/gateway/submit.go` sends it to every orderer and returns once a quorum has accepted it. A single node might drop the transaction, so relying on one node is not enough.
+2. The orderer checks the message size, the signer's certificate and the write policy of the channel, then passes the message to the consensus module.
+3. The consensus module orders the messages and creates blocks. See [How an Orderer Processes Ordered Messages](orderer_consume_msg.md).
+4. Each consenter appends the block to its own ledger.
+5. Peers pull the block through `Deliver`. See [Committing Transactions on a Peer](peer_commit.md).
+
+### Cutting Blocks
+
+A config transaction always has a block of its own. The leader groups normal transactions and cuts a block when any of these limits is reached.
+
+| Limit | Setting used by Raft | Setting used by SmartBFT |
+|---|---|---|
+| Number of messages | `BatchSize.MaxMessageCount` | `BatchSize.MaxMessageCount` |
+| Number of bytes | `BatchSize.PreferredMaxBytes` | `BatchSize.AbsoluteMaxBytes` |
+| Waiting time | `BatchTimeout` | `SmartBFT.RequestBatchMaxInterval` |
+
+**After a migration from Raft to SmartBFT, `PreferredMaxBytes` and `BatchTimeout` no longer control block cutting.** Review the corresponding SmartBFT settings.
+
+### Differences from Earlier Versions
+
+* **v2.5:** The source still contains the deprecated Solo and Kafka modules. There is no SmartBFT. The system channel is still supported.
+* **v1.4:** Early 1.4 releases mainly used Kafka, and 1.4.1 introduced Raft. With Kafka, each orderer reads messages from a Kafka partition and cuts blocks on its own. TTC messages make all orderers cut at the same position on a timeout.
+
+For the full v1.4 analysis, see the [`v1.4` branch](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/en/process/orderer_workflow.md).

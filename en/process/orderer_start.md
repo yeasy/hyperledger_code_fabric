@@ -1,203 +1,67 @@
 ## Orderer Startup
 
-> Source version: Fabric 1.4 and earlier, update pending
+> Source version: Fabric v3.1.5
 
-The `main()` function in the `orderer` package starts the orderer by calling `Main()` in the `orderer/common/server` package.
+The `orderer` command starts in `cmd/orderer/main.go`, which only calls `orderer/common/server/main.go#Main()`. The diagram shows the overall process.
 
-The key code follows.
+![Orderer startup](_images/orderer_common_server_Start.svg)
 
-```go
-// Main is the entry point of orderer process
-func Main() {
-	fullCmd := kingpin.MustParse(app.Parse(os.Args[1:]))
+The command has two subcommands. `start` starts the node and is the default. `version` prints version information.
 
-	// "version" command
-	if fullCmd == version.FullCommand() {
-		fmt.Println(metadata.GetVersionInfo())
-		return
-	}
+### Preparing the Node
 
-	conf := config.Load()
-	initializeLoggingLevel(conf)
-	initializeLocalMsp(conf)
+1. `orderer/common/localconfig/config.go#Load()` reads `orderer.yaml` and applies overrides from environment variables that start with `ORDERER_`. `initializeLogging()` then sets up logging.
+2. `loadLocalMSP()` loads the local MSP and provides the default signing identity. The node signs blocks with it.
+3. `newOperationsSystem()` creates the operations service, which provides metrics, health checks, log levels and version information.
+4. `initializeServerConfig()` collects the TLS, keepalive and message size settings. `initializeGrpcServer()` creates the gRPC server for client requests, which does not accept requests yet.
 
-	Start(fullCmd, conf)
-}
-```
+### Opening the Ledgers
 
-Startup consists of two phases, configuration initialization and the main startup sequence.
+`createLedgerFactory()` creates the factory that opens the ledger of each channel.
 
-* config.Load() reads configuration settings from the local configuration file and environment variables and builds a configuration tree.
-* initializeLoggingLevel(conf) sets the logging level.
-* initializeLocalMsp(conf) configures the MSP structure.
-* Start() performs the main startup tasks.
+**Fabric v3.x no longer supports the system channel.** The next action depends on `General.BootstrapMethod`:
 
-### Overview
+* `none`: `verifyNoSystemChannel()` and `verifyNoSystemChannelJoinBlock()` confirm that neither the ledgers nor the pending joins contain a system channel. If one does, startup stops.
+* `file`: startup fails immediately. Earlier versions used this method to create the system channel from a genesis block.
 
-The Start() function in the `orderer/common/server` package handles the main startup sequence, as shown below.
+A network that still has a system channel must therefore remove it before upgrading to v3.x.
 
-![Orderer startup overview](_images/orderer_common_server_Start.png)
+### Preparing Cluster Communication
 
-Start() initializes the structures the gRPC service needs, then starts the service.
+Orderers also talk to each other over gRPC and require mutual TLS. `reuseListener()` chooses the listener:
 
-The key code follows.
+* If `General.Cluster` has no listener settings, the cluster shares the listener for client requests. TLS must then be enabled.
+* Otherwise, `configureClusterListener()` creates a separate server. The address, port, server certificate and private key must all be set.
 
-```go
-func Start(cmd string, conf *config.TopLevel) {
-	logger.Debugf("Start()")
-	signer := localmsp.NewSigner()
-	manager := initializeMultichannelRegistrar(conf, signer)
-	server := NewServer(manager, signer, &conf.Debug)
+`common/crypto/expiration.go#TrackExpiration()` then checks when each certificate expires and logs a warning in advance.
 
-	switch cmd {
-	case start.FullCommand(): // "start" command
-		logger.Infof("Starting %s", metadata.GetVersionInfo())
-		initializeProfilingService(conf)
-		grpcServer := initializeGrpcServer(conf)
-		ab.RegisterAtomicBroadcastServer(grpcServer.Server(), server)
-		logger.Info("Beginning to serve requests")
-		grpcServer.Start()
-	case benchmark.FullCommand(): // "benchmark" command
-		logger.Info("Starting orderer in benchmark mode")
-		benchmarkServer := performance.GetBenchmarkServer()
-		benchmarkServer.RegisterService(server)
-		benchmarkServer.Start()
-	}
-}
-```
+### Restoring the Channels
 
-The sequence has two main steps.
+`initializeMultichannelRegistrar()` creates the `Registrar`, which manages channels, and registers two consensus plugins:
 
-* Initialize the gRPC service structures.
-* Start the gRPC service.
+* `etcdraft`, created by `orderer/consensus/etcdraft/consenter.go#New()`
+* `BFT`, created by `orderer/consensus/smartbft/consenter.go#New()`
 
+`orderer/common/multichannel/registrar.go#Registrar.Initialize()` then restores the channels that the node has joined:
 
-### Initializing the gRPC Service Structures
+1. `loadJoinBlocks()` reads unfinished join requests. When a node joins a channel, it saves the join block first and deletes it once the join is complete. A node that stops in between can therefore resume.
+2. `discoverLedgers()` finds the existing ledgers and removes empty ones that have no join block.
+3. `initAppChannels()` checks the config block of each channel. If this node is in the consenter list, it creates a `ChainSupport`. Otherwise, it creates a follower.
+4. `startChannels()` starts all the channels.
 
-Initialization creates an MSP signer, initializes a Registrar to manage the ledgers, starts the consensus process, and creates the gRPC server structure.
+**There may be no channels at this point.** This is normal for a new node, which joins channels later through the admin service. See [Creating a Channel](channel_create.md).
 
-The key steps follow.
+### Serving Requests
 
-```go
-signer := localmsp.NewSigner() // Initialize the signer
-manager := initializeMultichannelRegistrar(conf, signer, tlsCallback) // Initialize the ledger manager (Registrar)
-```
+1. `newAdminServer()` creates the admin service and registers the channel participation API (`/participation/v1/`). It listens on `127.0.0.1:9443` by default. The `osnadmin` command calls this API.
+2. `NewServer()` creates the object that handles `Broadcast` and `Deliver` requests.
+3. If the cluster has its own listener, the cluster server starts.
+4. If `General.Throttling.Rate` is greater than 0, `ThrottlingAtomicBroadcast` limits the submission rate per client and per organization. It identifies clients by certificate, so it only applies to mutual TLS connections.
+5. The node registers the `AtomicBroadcast` service, starts the gRPC server and begins to handle requests.
 
-The most important function is `initializeMultichannelRegistrar(conf, signer)`. Its key code follows.
+### Differences from Earlier Versions
 
-```go
-func initializeMultichannelRegistrar(conf *config.TopLevel, signer crypto.LocalSigner, callbacks ...func(bundle *channelconfig.Bundle)) *multichannel.Registrar {
-	// Create a factory for ledger operations
-	lf, _ := createLedgerFactory(conf)
+* **v2.5:** It supports the `file` method and the system channel, registers the `etcdraft`, `solo` and `kafka` plugins, and has no submission throttling.
+* **v1.4:** It requires a system channel at startup and has no admin service or channel participation API.
 
-	// On first startup, create the local ledger for the system channel by default
-	if len(lf.ChainIDs()) == 0 {
-		logger.Debugf("There is no chain, hence we must be in bootstrapping")
-		initializeBootstrapChannel(conf, lf)
-	} else {
-		logger.Info("Not bootstrapping because of existing chains")
-	}
-	// Initialize the consensus plugins, which interact with the backend queue
-	consenters := make(map[string]consensus.Consenter)
-	consenters["solo"] = solo.New()
-	consenters["kafka"] = kafka.New(conf.Kafka.TLS, conf.Kafka.Retry, conf.Kafka.Version, conf.Kafka.Verbose)
-
-	// Create the ledger manager (Registrar) and start the consensus process
-	return multichannel.NewRegistrar(lf, consenters, signer, callbacks...)
-}
-```
-
-The function uses the supplied configuration and signer to perform the following steps.
-
-* Create a factory for ledger operations.
-* On first startup, initialize the system channel structures from the specified system genesis block file.
-* Initialize both consensus plugins, `solo` and `kafka`.
-* `multichannel.NewRegistrar(lf, consenters, signer)`
-scans the local ledger data, creates a Registrar, and starts a consensus process (such as Kafka ordering) for each ledger. At this point, at least the system channel exists.
-
-*Note: The Registrar, defined in the `orderer.common.multichannel` package, is the central data structure in the orderer. It manages all of the orderer's ledgers, consensus plugins, and related data structures.*
-
-
-#### Creating the Registrar and Starting Consensus
-
-The `NewRegistrar(lf, consenters, signer)` function in the `orderer.common.multichannel` package initializes key data structures, including chain support and message processors, and starts the consensus process for each ledger.
-
-The key code follows.
-
-```go
-existingChains := ledgerFactory.ChainIDs()
-for _, chainID := range existingChains { // Start consensus for all local ledgers
-	if _, ok := ledgerResources.ConsortiumsConfig(); ok { // System ledger (created automatically on first startup by default)
-		chain := newChainSupport(r, ledgerResources, consenters, signer)
-		chain.Processor = msgprocessor.NewSystemChannel(chain, r.templator, msgprocessor.CreateSystemChannelFilters(r, chain))
-		r.chains[chainID] = chain
-		r.systemChannelID = chainID
-		r.systemChannel = chain
-		defer chain.start() // Start consensus
-	else // Application ledger
-		chain := newChainSupport(r, ledgerResources, consenters, signer)
-		r.chains[chainID] = chain
-		chain.start()  // Start consensus
-	}
-```
-
-The `chain.start()` method starts the consensus process. With the Kafka consensus plugin, it ultimately launches `startThread()` from the `orderer.consensus.kafka` package in a goroutine that runs continuously in the background.
-
-```go
-func (chain *chainImpl) Start() {
-	go startThread(chain)
-}
-```
-
-The `startThread()` function configures and starts the consensus service for the specified ledger. The key code follows.
-
-```go
-// Create a Producer
-chain.producer, err = setupProducerForChannel(chain.consenter.retryOptions(), chain.haltChan, chain.SharedConfig().KafkaBrokers(), chain.consenter.brokerConfig(), chain.channel)
-// Send a CONNECT message to Kafka and exit if the operation fails
-sendConnectMessage(chain.consenter.retryOptions(), chain.haltChan, chain.producer, chain.channel)
-
-// Create a Consumer for the corresponding Kafka topic
-chain.parentConsumer, err = setupParentConsumerForChannel(chain.consenter.retryOptions(), chain.haltChan, chain.SharedConfig().KafkaBrokers(), chain.consenter.brokerConfig(), chain.channel)
-// Configure a PartitionConsumer to read messages from the specified partition
-chain.channelConsumer, err = setupChannelConsumerForChannel(chain.consenter.retryOptions(), chain.haltChan, chain.parentConsumer, chain.channel, chain.lastOffsetPersisted+1)
-
-// Continuously read and process messages from the chain's Kafka partition
-chain.processMessagesToBlocks()
-```
-
-The main steps are as follows.
-
-* Create a Producer that connects to the Kafka cluster and send a CONNECT message.
-* Create a Consumer for the corresponding topic and configure a PartitionConsumer to read messages from the specified partition.
-* Process messages from the chain's Kafka partition in a loop. For details, see [How an Orderer Processes Ordered Messages](https://github.com/yeasy/hyperledger_code_fabric/blob/master/process/orderer_consume_msg.md).
-
-### Starting the gRPC Service
-
-The orderer initializes the gRPC service structures, registers the service, and starts listening for requests.
-
-```go
-// Initialize the gRPC server structure
-server := NewServer(manager, signer, &conf.Debug)
-
-// Create the gRPC service connection
-grpcServer := initializeGrpcServer(conf)
-
-// Register and start the gRPC service
-ab.RegisterAtomicBroadcastServer(grpcServer.Server(), server)
-grpcServer.Start()
-```
-
-The key function, `NewServer(manager, signer, &conf.Debug)`, resides in the `orderer.common.server` package. It initializes the gRPC service structures and associates them with the handlers for the two gRPC calls, [Deliver()](https://github.com/yeasy/hyperledger_code_fabric/blob/master/process/orderer_deliver.md) and [Broadcast()](https://github.com/yeasy/hyperledger_code_fabric/blob/master/process/orderer_broadcast.md).
-
-```go
-// NewServer creates an ab.AtomicBroadcastServer based on the broadcast target and ledger Reader
-func NewServer(r *multichannel.Registrar, _ crypto.LocalSigner, debug *localconfig.Debug) ab.AtomicBroadcastServer {
-	s := &server{
-		dh:    deliver.NewHandlerImpl(deliverSupport{Registrar: r}),
-		bh:    broadcast.NewHandlerImpl(broadcastSupport{Registrar: r}),
-		debug: debug,
-	}
-	return s
-}
-```
+For the full v1.4 analysis, see the [`v1.4` branch](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/en/process/orderer_start.md).

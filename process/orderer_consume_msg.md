@@ -1,345 +1,114 @@
 ## Orderer 节点对排序后消息的处理
 
-> 源码版本：Fabric 1.4 及更早版本，待更新
-
-经过 Kafka 排序后的消息，在网络中已经达成了对顺序的共识，后面可以执行提交动作。Orderer 会不断从 Kafka 获取排序后消息，进行提交处理（包括打包为区块，更新本地账本结构等）。
-
-### 主要过程
-
-仍以 Kafka 模式为例，Orderer 节点启动后，会为每个账本结构调用 `orderer/consensus/kafka.chainImpl` 结构体的 `processMessagesToBlocks() ([]uint64, error)` 方法，持续获取 Kafka 对应分区中的消息并进行处理。该方法内是一个 for 循环，不断从对应 Kafka 分区中提取（Consume）消息，满足分块条件（超时或消息的个数或大小满足预设条件）时，还会发送 TimeToCut（TTC） 消息到 Kakfa 对应分区中。
-
-主要逻辑如下图所示。
-
-![Orderer processMessagesToBlocks()](_images/orderer_processMessagesToBlocks.png)
-
-主要实现代码如下所示。
-
-```go
-// orderer/consensus/kafka/chain.go#chainImpl.processMessagesToBlocks()
-for {
-	select {
-		case <-chain.haltChan: // 链故障了，退出
-		case kafkaErr := <-chain.channelConsumer.Errors(): //获取 Kakfa 消息发生错误
-			select {
-				case <-chain.errorChan: // 连接已关闭，不进行任何操作
-				default: //其它错误，如 OffsetOutofRange，则关闭 errorChan；否则进行超时重连
-			}
-			select {
-				case <-chain.errorChan: // 连接仍然关闭，尝试后台发送 Connect 消息进行重连
-			}
-		case <-topicPartitionSubscriptionResumed: // 停止重连计时器，继续提取消息
-		case <-deliverSessionTimedOut: // 计时器超时，尝试后台进行重连
-		case in, ok := <-chain.channelConsumer.Messages(): // 核心过程：成功读取到正常 Kafka 消息，进行处理
-			switch msg.Type.(type) {
-			case *ab.KafkaMessage_Connect: // Kafka 连接消息，忽略
-			case *ab.KafkaMessage_TimeToCut: // TTC，打包现有的一批消息为区块
-			case *ab.KafkaMessage_Regular: // 核心处理：Fabric 相关消息，包括应用通道普通交易、配置更新等
-				chain.processRegular(msg.GetRegular(), in.Offset)
-		case <-chain.timer: //定期发出 TimeToCut 消息到 Kafka
-	}
-}
-```
-
-其中，除了出错和超时外，最核心过程为处理从 Kakfa 收到的正常消息，主要包括三种类型：
-
-* Connect 消息：Producer 启动后发出，刷新与 Kafka 的连接。目前为忽略该消息。
-* Fabric 交易消息（即 Regular 消息）：根据消息内容进行进一步处理，包括普通交易消息和配置消息。
-* TimeToCut 消息：收到该消息意味着当前可以进行分块。
-
-对于不同消息，分别调用对应方法进行处理。
-
-### Fabric 交易消息的处理
-
-对于 Fabric 相关消息（包括普通交易消息和配置消息），具体会调用 chainImpl 结构体的 `processRegular(regularMessage *ab.KafkaMessageRegular, receivedOffset int64) error` 方法进行处理。
-
-主要过程如下所示：
-
-![Orderer processRegular()](_images/orderer_processRegular.png)
-
-该方法的核心代码如下：
-
-```go
-// orderer/consensus/kafka/chain.go#chainImpl.processRegular()
-func (chain *chainImpl) processRegular(regularMessage *ab.KafkaMessageRegular, receivedOffset int64) error {
-	seq := chain.Sequence() // 当前最新的配置版本
-	env := &cb.Envelope{}
-	proto.Unmarshal(regularMessage.Payload, env) // 从载荷中解析出交易信封结构
-	
-	// 当前为兼容模式
-	if regularMessage.Class == ab.KafkaMessageRegular_UNKNOWN || !chain.SharedConfig().Capabilities().Resubmission() {
-		chdr, err := utils.ChannelHeader(env) // 提取通道头
-		class := chain.ClassifyMsg(chdr)
-		switch class {
-			case msgprocessor.ConfigMsg: // 配置消息
-				chain.ProcessConfigMsg(env, chain.lastOriginalOffsetProcessed) //检查消息合法性，分应用链和系统链两种情况
-				commitConfigMsg(env, chain.lastOriginalOffsetProcessed) // 切块，写入账本。如果是 ORDERER_TRANSACTION 消息，创建新的应用通道账本；如果是 CONFIG 消息，更新配置。
-			case msgprocessor.NormalMsg: // 普通消息
-				chain.ProcessNormalMsg(env) // 检查消息合法性，分应用链和系统链两种情况
-				commitNormalMsg(env, chain.lastOriginalOffsetProcessed) // 处理交易消息，满足条件则切块，并写入本地账本
-			case msgprocessor.ConfigUpdateMsg: // 配置更新消息，报错
-		}
-		return nil
-	}
-	
-	// 非兼容模式
-	switch regularMessage.Class {
-		case ab.KafkaMessageRegular_NORMAL: // 普通交易消息
-			// 如果是二次提交的消息，并且之前已经被处理过，则直接返回
-			if regularMessage.OriginalOffset != 0 {
-				if regularMessage.OriginalOffset <= chain.lastOriginalOffsetProcessed {
-					return nil
-				}
-			}
-			
-			if regularMessage.ConfigSeq < seq { // 消息带的配置版本过旧
-				chain.ProcessNormalMsg(env) // 检查消息合法性，分应用链和系统链两种情况
-				chain.order(env, configSeq, receivedOffset) // 用新的配置版本和新的 offset，重新提交消息进行排序
-				return nil
-			}
-			offset := regularMessage.OriginalOffset
-			if offset == 0 {
-				offset = chain.lastOriginalOffsetProcessed
-			}
-			commitNormalMsg(env, offset) // 处理交易消息，满足条件则切块，并写入本地账本
-
-		case ab.KafkaMessageRegular_CONFIG: // 配置消息，包括通道头部类型为 CONFIG、CONFIG_UPDATE、ORDERER_TRANSACTION 三种
-			// 如果是二次提交的消息
-			if regularMessage.OriginalOffset != 0 {
-				if regularMessage.OriginalOffset <= chain.lastOriginalOffsetProcessed { // 之前已经被处理过，则直接返回
-					return nil
-				}
-				if regularMessage.OriginalOffset == chain.lastResubmittedConfigOffset && regularMessage.ConfigSeq == seq {
-					// 刚重新提交的消息，无需再次提交，解除对接收消息的阻塞
-					close(chain.doneReprocessingMsgInFlight)
-				}
-				// 更新最新二次提交消息的偏移量
-				if chain.lastResubmittedConfigOffset < regularMessage.OriginalOffset {
-					chain.lastResubmittedConfigOffset = regularMessage.OriginalOffset
-				}
-			}
-
-			if regularMessage.ConfigSeq < seq { // 消息带的配置版本过旧
-				chain.ProcessConfigMsg(env) //检查消息合法性，分应用链和系统链两种情况
-				chain.configure(configEnv, configSeq, receivedOffset) // 用新的配置版本和新的 offset，重新提交消息进行排序
-				chain.lastResubmittedConfigOffset = receivedOffset //更新最新的偏移量
-				chain.doneReprocessingMsgInFlight = make(chan struct{}) // 阻塞消息接收，等待当前二次提交消息的处理完成
-				return nil
-			}
-
-			commitConfigMsg(env, chain.lastOriginalOffsetProcessed) // 切块，写入账本。如果是 ORDERER_TRANSACTION 消息，创建新的应用通道账本；如果是 CONFIG 消息，更新配置。
-	}
-}
-```
-
-#### 普通交易消息
-
-普通交易消息，会检查是否合法（offset、配置版本号是否匹配），通过检查则扔给内部的 `commitNormalMsg(env)` 方法来处理。
-
-`commitNormalMsg(env)` 将消息扔给本地缓冲，并检查是否需要进行切块：batches, pending := chain.BlockCutter().Ordered(message)。
-
-如果不需要切块，则更新 lastOriginalOffsetProcessed 后返回；否则尝试重置 BatchTimeout 计时器，进行切块处理。
-
-切块处理主要调用 `orderer/common/multichannel.BlockWriter` 结构体的 `CreateNextBlock(messages []*cb.Envelope) *cb.Block`、`WriteBlock(block *cb.Block, encodedMetadataValue []byte)` 两个方法。
-
-`CreateNextBlock(messages []*cb.Envelope) *cb.Block` 方法基本过程十分简单，创建新的区块，将传入的交易信封结构直接序列化到 `block.Data.Data[]` 数组中，并创建区块头信息（包括配置序列号、前导区块头 Hash、本区块数据内容的 Hash）。
-
-```go
-// orderer/common/multichannel/blockwriter.go
-func (bw *BlockWriter) CreateNextBlock(messages []*cb.Envelope) *cb.Block {
-	previousBlockHash := bw.lastBlock.Header.Hash()
-
-	data := &cb.BlockData{
-		Data: make([][]byte, len(messages)),
-	}
-
-	var err error
-	for i, msg := range messages {
-		data.Data[i], err = proto.Marshal(msg)
-		if err != nil {
-			logger.Panicf("Could not marshal envelope: %s", err)
-		}
-	}
-
-	block := cb.NewBlock(bw.lastBlock.Header.Number+1, previousBlockHash)
-	block.Header.DataHash = data.Hash()
-	block.Data = data
-
-	return block
-}
-```
-
-`WriteBlock(block *cb.Block, encodedMetadataValue []byte)` 方法则进一步调用 `commitBlock(encodedMetadataValue []byte)` 方法，填写 ORDERER、SIGNATURES、LAST_CONFIG 三个元数据域的内容。最终，调用 `common/ledger/blkstorage/fsblkstorage/blockfileMgr.addBlock(block *common.Block) error` 方法将区块写入到本地的账本文件中，并更新索引数据库中内容（包括区块号、区块 Hash、区块所在文件指针、交易的偏移量和区块元数据。
-
-```go
-// orderer/common/multichannel/blockwriter.go
-func (bw *BlockWriter) WriteBlock(block *cb.Block, encodedMetadataValue []byte) {
-	bw.committingBlock.Lock()
-	bw.lastBlock = block
-
-	go func() {
-		defer bw.committingBlock.Unlock()
-		bw.commitBlock(encodedMetadataValue)
-	}()
-}
-
-// orderer/common/multichannel/blockwriter.go
-func (bw *BlockWriter) commitBlock(encodedMetadataValue []byte) {
-	// Set the orderer-related metadata field
-	if encodedMetadataValue != nil {
-		bw.lastBlock.Metadata.Metadata[cb.BlockMetadataIndex_ORDERER] = utils.MarshalOrPanic(&cb.Metadata{Value: encodedMetadataValue})
-	}
-	bw.addBlockSignature(bw.lastBlock)
-	bw.addLastConfigSignature(bw.lastBlock)
-
-	err := bw.support.Append(bw.lastBlock)
-	if err != nil {
-		logger.Panicf("[channel: %s] Could not append block: %s", bw.support.ChainID(), err)
-	}
-	logger.Debugf("[channel: %s] Wrote block %d", bw.support.ChainID(), bw.lastBlock.GetHeader().Number)
-}
-```
-
-ORDERER 相关的元数据包括：
-
-* LastOffsetPersisted：上次消息的偏移量；
-* LastOriginalOffsetProcessed：本条消息被重复处理时，最新的偏移量；
-* LastResubmittedConfigOffset：上次提交的配置消息的偏移量。
-
-#### 配置交易消息
-
-首先会检查消息中配置版本号是否跟当前链上的配置版本号一致。
-
-如果不一致，则会更新后生成新的配置信封消息，扔回到后端的共识模块（如 Kafka），并且阻塞新的 Broadcast 消息直到重新提交的消息得到处理。代码片段如下：
-
-```go
-// orderer/consensus/kafka/chain.go
-if regularMessage.ConfigSeq < seq { // 消息中配置版本并非最新版本
-	configEnv, configSeq, err := chain.ProcessConfigMsg(env)
-
-	// For both messages that are ordered for the first time or re-ordered, we set original offset
-	// to current received offset and re-order it.
-	if err := chain.configure(configEnv, configSeq, receivedOffset); err != nil {
-		return fmt.Errorf("error re-submitting config message because = %s", err)
-	}
-
-	chain.lastResubmittedConfigOffset = receivedOffset      // Keep track of last resubmitted message offset
-	chain.doneReprocessingMsgInFlight = make(chan struct{}) // Create the channel to block ingress messages
-
-	return nil
-}
-```
-
-如果版本一致，则调用内部的 `commitConfigMsg(env)` 方法根据信封结构来产生区块，代码如下：
-
-```go
-// orderer/consensus/kafka/chain.go
-commitConfigMsg := func(message *cb.Envelope, newOffset int64) {
-    batch := chain.BlockCutter().Cut() // 尝试把收到的交易汇总
-
-    if batch != nil { // 如果已经积累了一些交易，则先把它们打包为区块
-        block := chain.CreateNextBlock(batch)
-        metadata := utils.MarshalOrPanic(&ab.KafkaMetadata{
-            LastOffsetPersisted:         receivedOffset - 1,
-            LastOriginalOffsetProcessed: chain.lastOriginalOffsetProcessed,
-            LastResubmittedConfigOffset: chain.lastResubmittedConfigOffset,
-        })
-        chain.WriteBlock(block, metadata)
-        chain.lastCutBlockNumber++
-    }
-
-    chain.lastOriginalOffsetProcessed = newOffset
-    block := chain.CreateNextBlock([]*cb.Envelope{message}) // 将配置交易生成区块
-    metadata := utils.MarshalOrPanic(&ab.KafkaMetadata{
-        LastOffsetPersisted:         receivedOffset,
-        LastOriginalOffsetProcessed: chain.lastOriginalOffsetProcessed,
-        LastResubmittedConfigOffset: chain.lastResubmittedConfigOffset,
-    })
-    chain.WriteConfigBlock(block, metadata) // 添加区块到系统链
-    chain.lastCutBlockNumber++
-    chain.timer = nil
-}
-```
-
-由于每个配置消息都需要单独生成区块。因此，如果之前已经收到了一些普通交易消息，会先把这些消息生成区块。
-
-接下来，调用 `orderer/common/multichannel` 模块中 `BlockWriter` 结构体的 `CreateNextBlock(messages []*cb.Envelope) *cb.Block` 方法和 `WriteConfigBlock(block *cb.Block, encodedMetadataValue []byte)` 方法来分别打包区块和更新账本结构。
-
-其中，`WriteConfigBlock()` 方法执行解析消息和处理的主要逻辑（包括创建新的应用通道和更新已有通道的配置两种），核心代码如下所示。
-
-```go
-// orderer/common/multichannel/blockwriter.go
-func (bw *BlockWriter) WriteConfigBlock(block *cb.Block, encodedMetadataValue []byte) {
-
-	// 解析配置交易信封结构，每个区块中只有一个配置交易
-	ctx, err := utils.ExtractEnvelope(block, 0)
-
-	// 解析载荷和通道头结构
-	payload, err := utils.UnmarshalPayload(ctx.Payload)
-	chdr, err := utils.UnmarshalChannelHeader(payload.Header.ChannelHeader)
-
-	// 按照配置交易内容，执行对应操作
-	switch chdr.Type { // 排序后只有 ORDERER_TRANSACTION 和 CONFIG 两种类型消息
-		case int32(cb.HeaderType_ORDERER_TRANSACTION): // 新建应用通道
-			// 尝试解析配置更新消息，不成功则 panic
-			newChannelConfig, err := utils.UnmarshalEnvelope(payload.Data)
-			// 创建新的本地账本结构并启动对应的轮询消息过程，实际调用 orderer/common/multichannel.Registrar.newChain(configtx *cb.Envelope)
-			bw.registrar.newChain(newChannelConfig)
-		case int32(cb.HeaderType_CONFIG): // 更新通道配置
-			configEnvelope, err := configtx.UnmarshalConfigEnvelope(payload.Data)
-			// 检查配置信息是否合法，实际调用 common/configtx/validator.ValidatorImpl.Validate(configEnv *cb.ConfigEnvelope) error 方法
-			err = bw.support.Validate(configEnvelope)
-			// 写区块时配置不应该还有问题，有错误则 panic
-			if err != nil {
-			logger.Panicf("Told to write a config block with new config, but could not apply it: %s", err)
-			}
-			// 更新配置
-			bundle, err := bw.support.CreateBundle(chdr.ChannelId, configEnvelope.Config)
-			bw.support.Update(bundle)
-
-	}
-
-	// 将区块写入到本地账本结构
-	bw.WriteBlock(block, encodedMetadataValue)
-}	
-```
-
-##### 创建新的应用通道
-创建新的本地账本结构并启动对应的轮询消息过程，实际调用 `orderer/common/multichannel/Registrar.newChain(configtx *cb.Envelope)` 方法。
-
-该方法首先根据当前给定的配置来创建账本结构，之后初始化该账本对应的 ChainSupport 数据结构，最后调用 cs.start() 启动对应通道的消息处理服务。
-
-```go
-func (r *Registrar) newChain(configtx *cb.Envelope) {
-	ledgerResources := r.newLedgerResources(configtx)
-	ledgerResources.Append(blockledger.CreateNextBlock(ledgerResources, []*cb.Envelope{configtx}))
-
-	// Copy the map to allow concurrent reads from broadcast/deliver while the new chainSupport is
-	newChains := make(map[string]*ChainSupport)
-	for key, value := range r.chains {
-		newChains[key] = value
-	}
-
-	// 获取通道配置，初始化消息处理器、区块写入器、kafka 连接器等数据结构
-	cs := newChainSupport(r, ledgerResources, r.consenters, r.signer)
-	chainID := ledgerResources.ConfigtxValidator().ChainID()
-
-	logger.Infof("Created and starting new chain %s", chainID)
-
-	newChains[string(chainID)] = cs
-	
-	// 启动轮询线程，从 kafka 读取消息并进行处理
-	cs.start()
-
-	r.chains = newChains
-}
-```
-
-
-##### 更新已有通道配置
-
-首先，检查配置信息是否合法，实际调用 `common/configtx/validator.ValidatorImpl.Validate(configEnv *cb.ConfigEnvelope) error` 方法，主要核对：
-
-* 版本号需要比现在的递增 1；
-* 发起人拥有对应更新的权限；
-* 配置更新交易结构正确。
+> 源码版本：Fabric v3.1.5
 
+`Broadcast` 接收的消息会交给共识模块，由它确定顺序、生成区块并写入账本。Fabric v3.x 提供 Raft 和 SmartBFT 两种共识模块。
+
+**两者都先生成区块，再对区块达成共识。** 早期的 Kafka 模块则相反，先对单条消息排序，再由各节点分别切割区块。
+
+### Raft
+
+Raft 模块基于 etcd 的 Raft 库实现。每个通道运行一个独立的 Raft 集群，核心是 `orderer/consensus/etcdraft/chain.go#Chain.run()` 中的主循环，过程如下图所示。
+
+![Raft 排序节点处理消息的过程](_images/orderer_raft_run.svg)
+
+#### 接收和复查消息
+
+`Order()` 和 `Configure()` 都调用 `orderer/consensus/etcdraft/chain.go#Chain.Submit()`，把消息送入 `submitC`：
+
+* 本节点是领导者时，直接处理消息；
+* 本节点是跟随者时，由 `forwardToLeader()` 转发给领导者；
+* 当前没有领导者时，返回错误。
+
+领导者调用 `ordered()` 处理消息。如果消息检查之后通道配置发生了变化，则重新检查，不符合要求的消息直接丢弃。
+
+#### 切割区块
+
+普通消息由 `orderer/common/blockcutter/blockcutter.go#receiver.Ordered()` 切割，规则如下：
+
+* 消息本身大于 `PreferredMaxBytes` 时，先切割已有的消息，再让该消息单独成块；
+* 加入该消息会使总大小超过 `PreferredMaxBytes` 时，先切割已有的消息，再把该消息放入新的一批；
+* 消息条数达到 `MaxMessageCount` 时，立即切割。
+
+剩余消息等待 `BatchTimeout` 到期后切割。计时从一批消息中的第一条开始。
+
+配置消息先切割已有的消息，再单独成块。
+
+#### 提议区块
+
+`propose()` 调用 `orderer/consensus/etcdraft/blockcreator.go#blockCreator.createNextBlock()`，在上一个区块的基础上生成新区块，交给 Raft 节点复制。领导者不必等前一个区块提交，就可以提议下一个区块。
+
+以下情况会暂停接收新消息，`Broadcast` 随之阻塞：
+
+* 未提交的区块数达到 `MaxInflightBlocks`；
+* 配置区块尚未提交，或成员变更尚未完成；
+* 新当选的领导者仍在处理前任遗留的区块。
+
+领导者失去领导权时，丢弃尚未切割的消息和尚未提议的区块，因此客户端可能需要重新提交。
+
+#### 持久化和复制
+
+`orderer/consensus/etcdraft/node.go#node.run()` 处理 Raft 库产生的结果：先把日志条目写入 WAL，再把已提交的条目送入 `applyC`，最后向其他节点发送消息。写入 WAL 的时间超过选举超时的一半时，会记录警告日志，因为**磁盘过慢可能引发重新选举**。
+
+#### 写入账本
+
+多数节点保存日志条目后，条目即为已提交。每个节点的 `apply()` 从中取出区块，再由 `writeBlock()` 写入账本。`appliedIndex` 记录已处理的位置，防止重启后重复写入。
+
+`orderer/common/multichannel/blockwriter.go#BlockWriter` 负责写入：
+
+* 普通区块由 `WriteBlock()` 异步写入。它会等待上一个区块写完，因此同时最多有一个区块正在写入。
+* 配置区块由 `WriteConfigBlock()` 处理，先更新通道配置，再同步写入。
+
+写入前，`addBlockSignature()` 用本节点的身份对区块签名。因此，各节点账本中同一区块的交易和区块头相同，元数据中的签名不同。
+
+如果配置区块增加或移除了共识节点，领导者还会提议 Raft 成员变更。变更完成后，才继续接收消息。
+
+#### 快照与追赶
+
+累计写入的数据超过 `SnapshotIntervalSize` 时，节点生成快照，清理较早的日志。快照只包含最后一个区块，不包含完整账本。
+
+落后的节点如果收到快照，由 `catchUp()` 从其他节点逐个拉取缺少的区块。
+
+### SmartBFT
+
+SmartBFT 能容忍节点的恶意行为。集群有 n 个节点时，最多容忍 f = ⌊(n - 1) / 3⌋ 个故障节点，法定数量为 ⌈(n + f + 1) / 2⌉。例如，4 个节点可容忍 1 个，法定数量为 3。
+
+共识协议由 [SmartBFT 库](https://github.com/hyperledger-labs/SmartBFT)实现，`orderer/consensus/smartbft/chain.go#BFTChain` 负责与 Fabric 对接，过程如下图所示。
+
+![SmartBFT 排序节点的共识过程](_images/orderer_bft_decide.svg)
+
+#### 接收请求
+
+`orderer/consensus/smartbft/chain.go#BFTChain.Order()` 必要时重新检查消息，然后把消息放入本地请求池。SmartBFT 不使用 `blockcutter`，由领导者从自己的请求池中取出一批请求。
+
+客户端通常把交易发给所有节点，因此每个节点的请求池中都有该交易。如果领导者迟迟不处理：
+
+1. 等待超过 `RequestForwardTimeout` 后，节点把请求转发给领导者；
+2. 再等待 `RequestComplainTimeout` 后，节点投诉领导者。投诉的节点足够多时，集群执行视图变更（view change），更换领导者；
+3. 再等待 `RequestAutoRemoveTimeout` 后，从请求池中删除该请求。
+
+SmartBFT 库支持定期轮换领导者，但 Fabric v3.1.5 要求关闭该功能。
+
+#### 达成共识
+
+1. **PrePrepare：** 领导者调用 `orderer/consensus/smartbft/assembler.go#Assembler.AssembleProposal()` 生成区块并广播。
+2. **Prepare：** 各节点调用 `orderer/consensus/smartbft/verifier.go#Verifier.VerifyProposal()`，检查哈希链、元数据和每一笔交易的签名与权限。通过后广播 Prepare 消息。
+3. **Commit：** 收到法定数量的 Prepare 消息后，节点对区块签名，广播 Commit 消息。
+4. 收到法定数量的 Commit 消息后，共识完成。
+
+上述数量都包含本节点自己的消息。**每个节点都会验证领导者提议的区块**，这与 Raft 不同：Raft 的跟随者信任领导者，不检查区块内容。
+
+#### 写入账本
+
+`BFTChain.Deliver()` 把收集到的签名写入区块元数据，再通过 `BlockWriter` 写入账本。区块已带有签名，`BlockWriter` 不再添加本节点的签名。
+
+Peer 收到区块后，根据 `/Channel/Orderer/BlockValidation` 策略检查签名。SmartBFT 通道的策略由 `common/policies/bft.go#EncodeBFTBlockVerificationPolicy()` 生成，要求法定数量的共识节点签名。在 Raft 通道的示例配置中，只需要一个排序节点签名。
+
+落后的节点通过同步器拉取区块。`General.Cluster.ReplicationPolicy` 默认为 `consensus`，使用 `BFTSynchronizer`：从一个节点拉取区块，同时向其他节点核对区块头，防止该节点扣留区块。
+
+### 与早期版本的差异
+
+* **v2.5：** 有 Raft 以及已弃用的 Solo 和 Kafka，没有 SmartBFT。Raft 的处理过程与 v3.1.5 基本相同。
+* **v1.4：** Kafka 模块从 Kafka 分区中读取消息，每个节点各自切割区块。
+
+v1.4 中 Kafka 处理过程的完整分析见 [`v1.4` 分支](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/process/orderer_consume_msg.md)。

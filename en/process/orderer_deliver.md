@@ -1,117 +1,58 @@
 ## How an Orderer Handles Deliver Requests
 
-> Source version: Fabric 1.4 and earlier, update pending
+> Source version: Fabric v3.1.5
 
-With Deliver, a client retrieves data (such as the contents of a specific block) from the ordering service over gRPC.
+Peers and clients pull blocks through `Deliver`. `SeekInfo` in the request sets the start and stop positions, and the orderer returns the blocks in order. The stop position can be a block that does not exist yet, so **a single request can keep receiving new blocks**.
 
-When an orderer receives a request, the `Deliver(srv ab.AtomicBroadcast_DeliverServer) error` method of the server struct in the `orderer.common.server` package handles it first. This method then calls the `Handle(srv ab.AtomicBroadcast_DeliverServer) error` method of the deliverServer struct in the `orderer.common.deliver` package.
+`server.Deliver()` in `orderer/common/server/server.go` sets up the access check and passes the stream to `common/deliver/deliver.go#Handler.Handle()`. That function reads requests one at a time and processes each with `Handler.deliverBlocks()`, as the diagram shows. The peer event service uses the same code.
 
-The deliverServer struct plays a central role in processing Deliver requests.
+![How an orderer handles Deliver](_images/orderer_common_deliver.svg)
 
-```go
-type deliverServer struct {
-	sm SupportManager
-}
+### Checking the Request
 
-func (ds *deliverServer) Handle(srv ab.AtomicBroadcast_DeliverServer) error
-```
+`parseEnvelope()` decodes the request and `validateChannelHeader()` checks the channel header:
 
-### Overview
+* The timestamp must be within `General.Authentication.TimeWindow` of the node's clock. The sample value is 15 minutes.
+* With mutual TLS, the certificate hash in the header must match the client's TLS certificate. This stops anyone who intercepts the request from replaying it.
 
-The following figure shows the overall process.
+The orderer then finds the channel and decodes `SeekInfo`. It rejects the request if the consensus module has failed, for example when a Raft cluster has no leader. Requests with `ErrorResponse` set to `BEST_EFFORT` are exempt and can still read existing blocks.
 
-![How an orderer processes a Deliver request](_images/orderer_common_deliver.png)
+### Checking Access
 
-The `Handle(srv ab.AtomicBroadcast_DeliverServer) error` method runs a loop that reads and processes request messages from srv until the stream ends.
+`NewSessionAC()` creates an access control object for the request. `Evaluate()` checks that the signer satisfies the `/Channel/Readers` policy. In maintenance mode, the policy is `/Channel/Orderer/Readers` instead, so ordinary peers cannot pull blocks.
 
-The following excerpt shows the two main steps: extracting the message and processing it.
-
-```go
-for {
-	envelope, err := srv.Recv() // Extract an Envelope message from the request
-	ds.deliverBlocks(srv, envelope) // Process the message and send a response. This is the core operation.
-}
-```
-
-The `deliverBlocks(srv ab.AtomicBroadcast_DeliverServer, envelope *cb.Envelope)` method handles each request in four steps: parse the message, validate it, send the blocks, and return a response.
-
-The following sections examine each step.
-
-### Parsing the Message
-
-First, the orderer extracts the payload (Payload) from the request's Envelope struct, then extracts the channel header from the payload. It uses the channel header to look up the corresponding local chain struct and retrieves the latest configuration sequence number.
-
-```go
-// Extract the payload
-payload, err := utils.UnmarshalPayload(envelope.Payload)
-
-// Extract the channel header
-chdr, err := utils.UnmarshalChannelHeader(payload.Header.ChannelHeader)
-
-// Get the chain struct by calling the corresponding method of the Registrar struct in the orderer.common.multichannel package
-chain, ok := ds.sm.GetChain(chdr.ChannelId)
-
-// Get the current configuration sequence number
-lastConfigSequence := chain.Sequence()
-```
-
-### Validating the Request
-
-The orderer checks the requester's permissions and validates the seekInfo data.
-
-First, it checks whether the requester has read access to the channel.
-
-```go
-sf := msgprocessor.NewSigFilter(policies.ChannelReaders, chain.PolicyManager())
-if err := sf.Apply(envelope); err != nil {
-	logger.Warningf("[channel: %s] Received unauthorized deliver request from %s: %s", chdr.ChannelId, addr, err)
-	return sendStatusReply(srv, cb.Status_FORBIDDEN)
-}
-```
-
-Next, the orderer parses the seekInfo struct from the payload.data field of the Envelope struct and validates it.
-
-```go
-proto.Unmarshal(payload.Data, seekInfo)
-chain.Reader().Iterator(seekInfo.Start)
-
-// Check the range in seekInfo
-cursor, number := chain.Reader().Iterator(seekInfo.Start)
-switch stop := seekInfo.Stop.Type.(type) {
-case *ab.SeekPosition_Oldest: // Stop at the oldest block
-	stopNum = number
-case *ab.SeekPosition_Newest: // Stop at the newest block
-	stopNum = chain.Reader().Height() - 1
-case *ab.SeekPosition_Specified: // Stop at the specified block
-	stopNum = stop.Specified.Number
-	if stopNum < number {
-		logger.Warningf("[channel: %s] Received invalid seekInfo message from %s: start number %d greater than stop number %d", chdr.ChannelId, addr, number, stopNum)
-		return sendStatusReply(srv, cb.Status_BAD_REQUEST)
-	}
-}
-```
+**The orderer calls `Evaluate()` again before it sends each block.** It stops at once if the signer's certificate expires or a config update removes the signer's access.
 
 ### Sending Blocks
 
-The orderer reads blocks from the local ledger one at a time, from the specified start block through the stop block, and sends the data for each block.
+The orderer creates a ledger iterator from the start position in `SeekInfo` and determines the last block. These are the main fields of `SeekInfo`.
 
-The following excerpt shows the core logic.
+| Field | Values | Purpose |
+|---|---|---|
+| `Start`, `Stop` | `Oldest`, `Newest`, `Specified` | The range of blocks. Both are required |
+| `Behavior` | `BLOCK_UNTIL_READY`, `FAIL_IF_NOT_READY` | If a block does not exist, wait or return `NOT_FOUND` |
+| `ErrorResponse` | `STRICT`, `BEST_EFFORT` | If the consensus module fails, stop or continue |
+| `ContentType` | `BLOCK`, `HEADER_WITH_SIG` | Send full blocks, or only headers and metadata |
 
-```go
-for {
-	block, status := cursor.Next() // Get the block
-	sendBlockReply(srv, block) // Send the block
-	if stopNum == block.Header.Number {
-		break
-	}
-}
-```
+It then reads and sends blocks one at a time up to the stop position.
 
+`HEADER_WITH_SIG` is used on SmartBFT channels. A peer receives full blocks from one orderer, and headers with signatures from the others. It can then detect that the first orderer is withholding blocks. Config blocks are always sent in full, because the receiver needs them to update its verification rules.
 
-### Returning a Response
+### Returning the Result
 
-If processing succeeds, the orderer returns a success response.
+After sending every requested block, the orderer returns `SUCCESS` and waits for the next request on the stream. Any other status ends the stream.
 
-```go
-sendStatusReply(srv, cb.Status_SUCCESS)
-```
+| Status | Cause |
+|---|---|
+| `SUCCESS` | All blocks were sent |
+| `BAD_REQUEST` | The request is malformed, the timestamp is out of range, the certificate hash does not match, or the range is invalid |
+| `FORBIDDEN` | The signer has no read access, or lost it while blocks were being sent |
+| `NOT_FOUND` | The channel does not exist, this node is only a follower, or the block does not exist yet |
+| `SERVICE_UNAVAILABLE` | The consensus module has failed |
+
+### Differences from Earlier Versions
+
+* **v2.5:** There is no `HEADER_WITH_SIG`. Only full blocks can be sent.
+* **v1.4:** The process is largely the same, but channels use earlier consensus modules such as Kafka.
+
+For the full v1.4 analysis, see the [`v1.4` branch](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/en/process/orderer_deliver.md).
