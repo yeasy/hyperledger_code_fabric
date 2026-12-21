@@ -1,6 +1,6 @@
 # Core Workflows
 
-A client submits a transaction. When does the ledger state change? Follow a transaction through four steps. The endorsement and ordering chapters cover Fabric v3.1.5. The other chapters cover Fabric 1.4 and earlier.
+A client submits a transaction. When does the ledger state change? Follow a transaction through four steps. The endorsement, ordering and commit chapters cover Fabric v3.1.5. The other chapters cover Fabric 1.4 and earlier.
 
 1. [Invoke chaincode](cc_invoke.md). The client signs a proposal and sends it to the endorsing peers.
 2. [Endorse the proposal](peer_endorse.md). Each peer simulates the transaction and signs its result.

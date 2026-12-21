@@ -1,81 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="982" viewBox="0 0 1100 982" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="713" viewBox="0 0 1100 713" font-family='Arial, Helvetica, sans-serif' role="img" aria-labelledby="title">
   <title id="title">How a peer commits a block</title>
-  <rect x="0" y="0" width="1100" height="982" rx="0" fill="#fff" stroke="none" stroke-width="1.6"/>
-  <text x="550" y="47.3" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">Peer · block validation and commit</text>
-  <rect x="20" y="80" width="510" height="123" rx="11" fill="#edf4ff" stroke="none" stroke-width="1.6"/>
-  <rect x="20" y="80" width="5" height="123" rx="2" fill="#245aa5" stroke="none" stroke-width="1.6"/>
-  <text x="41" y="115.6" font-size="22" font-weight="700" fill="#245aa5" text-anchor="start">1   Read from the gossip buffer</text>
-  <text x="41" y="157.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">Take the next numbered block and its private</text>
-  <text x="41" y="183.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">data. Retry if the payload cannot be decoded.</text>
-  <path d="M275 205 L275 217.6" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M0 0 L-12.5 5.625 V-5.625 Z" transform="translate(275 227) rotate(90.00)" fill="#475e76"/>
-  <rect x="20" y="229" width="510" height="175" rx="11" fill="#edf4ff" stroke="none" stroke-width="1.6"/>
-  <rect x="20" y="229" width="5" height="175" rx="2" fill="#245aa5" stroke="none" stroke-width="1.6"/>
-  <text x="41" y="264.6" font-size="22" font-weight="700" fill="#245aa5" text-anchor="start">2   Validate transactions in parallel</text>
-  <text x="41" y="306.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">Check the format and channel ledger. For normal</text>
-  <text x="41" y="332.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">transactions, check for duplicates, run VSCC and</text>
-  <text x="41" y="358.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">verify endorsement policies. Validate any</text>
-  <text x="41" y="384.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">proposed configuration changes.</text>
-  <path d="M275 406 L275 418.6" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M0 0 L-12.5 5.625 V-5.625 Z" transform="translate(275 428) rotate(90.00)" fill="#475e76"/>
-  <rect x="20" y="430" width="510" height="123" rx="11" fill="#edf4ff" stroke="none" stroke-width="1.6"/>
-  <rect x="20" y="430" width="5" height="123" rx="2" fill="#245aa5" stroke="none" stroke-width="1.6"/>
-  <text x="41" y="465.6" font-size="22" font-weight="700" fill="#245aa5" text-anchor="start">3   Record validation results</text>
-  <text x="41" y="507.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">Write each transaction’s validation code to</text>
-  <text x="41" y="533.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">the block metadata.</text>
-  <path d="M275 555 L275 567.6" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M0 0 L-12.5 5.625 V-5.625 Z" transform="translate(275 577) rotate(90.00)" fill="#475e76"/>
-  <rect x="20" y="579" width="510" height="149" rx="11" fill="#edf4ff" stroke="none" stroke-width="1.6"/>
-  <rect x="20" y="579" width="5" height="149" rx="2" fill="#245aa5" stroke="none" stroke-width="1.6"/>
-  <text x="41" y="614.6" font-size="22" font-weight="700" fill="#245aa5" text-anchor="start">4   Collect private data</text>
-  <text x="41" y="656.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">Identify the private write sets by transaction</text>
-  <text x="41" y="682.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">ID, position in the block, collection, namespace</text>
-  <text x="41" y="708.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">and hash. Fetch any missing data.</text>
-  <path d="M275 730 L275 742.6" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M0 0 L-12.5 5.625 V-5.625 Z" transform="translate(275 752) rotate(90.00)" fill="#475e76"/>
-  <rect x="20" y="754" width="510" height="123" rx="11" fill="#edf4ff" stroke="none" stroke-width="1.6"/>
-  <rect x="20" y="754" width="5" height="123" rx="2" fill="#245aa5" stroke="none" stroke-width="1.6"/>
-  <text x="41" y="789.6" font-size="22" font-weight="700" fill="#245aa5" text-anchor="start">5   Prepare the commit</text>
-  <text x="41" y="831.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">Combine the block and private data in the</text>
-  <text x="41" y="857.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">BlockAndPvtData structure.</text>
-  <rect x="567" y="80" width="510" height="139" rx="11" fill="#e7f7f3" stroke="none" stroke-width="1.6"/>
-  <rect x="567" y="80" width="5" height="139" rx="2" fill="#08786f" stroke="none" stroke-width="1.6"/>
-  <text x="588" y="115.6" font-size="22" font-weight="700" fill="#08786f" text-anchor="start">6   Prepare the internal block</text>
-  <text x="588" y="152.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">Keep valid endorser transactions. Obtain results</text>
-  <text x="588" y="178.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">for configuration transactions and check the</text>
-  <text x="588" y="204.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">format of CouchDB keys and values.</text>
-  <path d="M822 221 L822 233.6" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M0 0 L-12.5 5.625 V-5.625 Z" transform="translate(822 243) rotate(90.00)" fill="#475e76"/>
-  <rect x="567" y="245" width="510" height="139" rx="11" fill="#e7f7f3" stroke="none" stroke-width="1.6"/>
-  <rect x="567" y="245" width="5" height="139" rx="2" fill="#08786f" stroke="none" stroke-width="1.6"/>
-  <text x="588" y="280.6" font-size="22" font-weight="700" fill="#08786f" text-anchor="start">7   Check for conflicts</text>
-  <text x="588" y="317.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">Verify public and private key versions and</text>
-  <text x="588" y="343.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">range query results. Match private read/write</text>
-  <text x="588" y="369.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">set hashes against the public data.</text>
-  <path d="M822 386 L822 398.6" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M0 0 L-12.5 5.625 V-5.625 Z" transform="translate(822 408) rotate(90.00)" fill="#475e76"/>
-  <rect x="567" y="410" width="510" height="165" rx="11" fill="#e7f7f3" stroke="none" stroke-width="1.6"/>
-  <rect x="567" y="410" width="5" height="165" rx="2" fill="#08786f" stroke="none" stroke-width="1.6"/>
-  <text x="588" y="445.6" font-size="22" font-weight="700" fill="#08786f" text-anchor="start">8   Persist the block</text>
-  <text x="588" y="482.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">Update validation flags, append to the block file</text>
-  <text x="588" y="508.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">and index the block number, hash, file position,</text>
-  <text x="588" y="534.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">transaction offsets and metadata. Store the</text>
-  <text x="588" y="560.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">associated private data.</text>
-  <path d="M822 577 L822 589.6" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M0 0 L-12.5 5.625 V-5.625 Z" transform="translate(822 599) rotate(90.00)" fill="#475e76"/>
-  <rect x="567" y="601" width="510" height="139" rx="11" fill="#e7f7f3" stroke="none" stroke-width="1.6"/>
-  <rect x="567" y="601" width="5" height="139" rx="2" fill="#08786f" stroke="none" stroke-width="1.6"/>
-  <text x="588" y="636.6" font-size="22" font-weight="700" fill="#08786f" text-anchor="start">9   Apply state changes</text>
-  <text x="588" y="673.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">Purge expired private data. Update the private</text>
-  <text x="588" y="699.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">data log, public and private state databases</text>
-  <text x="588" y="725.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">and the optional history database.</text>
-  <path d="M822 742 L822 754.6" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M0 0 L-12.5 5.625 V-5.625 Z" transform="translate(822 764) rotate(90.00)" fill="#475e76"/>
-  <rect x="567" y="766" width="510" height="113" rx="11" fill="#e7f7f3" stroke="none" stroke-width="1.6"/>
-  <rect x="567" y="766" width="5" height="113" rx="2" fill="#08786f" stroke="none" stroke-width="1.6"/>
-  <text x="588" y="801.6" font-size="22" font-weight="700" fill="#08786f" text-anchor="start">10   Finish the commit</text>
-  <text x="588" y="838.2" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">Clear staged private data for the committed</text>
-  <text x="588" y="864.3" font-size="21" font-weight="400" fill="#162f49" text-anchor="start">blocks. Update the local ledger height.</text>
-  <path d="M20 912 L1077 912" stroke="#ccc" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <text x="550" y="949.2" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">Continue with the next block in sequence.</text>
+  <rect width="1100" height="713" fill="#fff"/>
+  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">Peer · From receipt to commit</text>
+  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   Receive and verify the block</text>
+  <text x="41" y="152" font-size="21" fill="#162f49">Check the number, the hash chain and</text>
+  <text x="41" y="178" font-size="21" fill="#162f49">the orderer signatures.</text>
+  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="20" y="219" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="20" y="219" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="41" y="255" font-size="22" font-weight="700" fill="#245aa5">2   Add it to the buffer</text>
+  <text x="41" y="291" font-size="21" fill="#162f49">Sort blocks by number and take them</text>
+  <text x="41" y="317" font-size="21" fill="#162f49">out in order.</text>
+  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="20" y="358" width="510" height="113" rx="11" fill="#fff4df"/>
+  <rect x="20" y="358" width="5" height="113" rx="2" fill="#984f0e"/>
+  <text x="41" y="394" font-size="22" font-weight="700" fill="#984f0e">3   Validate the transactions</text>
+  <text x="41" y="430" font-size="21" fill="#162f49">Check formats, signatures, duplicates and</text>
+  <text x="41" y="456" font-size="21" fill="#162f49">endorsement policies in parallel.</text>
+  <path d="M275 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M275 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="20" y="497" width="510" height="113" rx="11" fill="#e7f7f3"/>
+  <rect x="20" y="497" width="5" height="113" rx="2" fill="#08786f"/>
+  <text x="41" y="533" font-size="22" font-weight="700" fill="#08786f">4   Collect private data</text>
+  <text x="41" y="569" font-size="21" fill="#162f49">Look in the cache, the transient store</text>
+  <text x="41" y="595" font-size="21" fill="#162f49">and then other peers.</text>
+  <rect x="570" y="80" width="510" height="113" rx="11" fill="#fff4df"/>
+  <rect x="570" y="80" width="5" height="113" rx="2" fill="#984f0e"/>
+  <text x="591" y="116" font-size="22" font-weight="700" fill="#984f0e">5   Check read conflicts</text>
+  <text x="591" y="152" font-size="21" fill="#162f49">Compare read versions in order and</text>
+  <text x="591" y="178" font-size="21" fill="#162f49">prepare the state updates.</text>
+  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="570" y="219" width="510" height="113" rx="11" fill="#e7f7f3"/>
+  <rect x="570" y="219" width="5" height="113" rx="2" fill="#08786f"/>
+  <text x="591" y="255" font-size="22" font-weight="700" fill="#08786f">6   Store the block</text>
+  <text x="591" y="291" font-size="21" fill="#162f49">Store the private data first, then append</text>
+  <text x="591" y="317" font-size="21" fill="#162f49">the block to the block files.</text>
+  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="570" y="358" width="510" height="113" rx="11" fill="#e7f7f3"/>
+  <rect x="570" y="358" width="5" height="113" rx="2" fill="#08786f"/>
+  <text x="591" y="394" font-size="22" font-weight="700" fill="#08786f">7   Update the databases</text>
+  <text x="591" y="430" font-size="21" fill="#162f49">Update the state database and the</text>
+  <text x="591" y="456" font-size="21" fill="#162f49">history database.</text>
+  <path d="M825 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M825 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="570" y="497" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="570" y="497" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="591" y="533" font-size="22" font-weight="700" fill="#245aa5">8   Notify clients</text>
+  <text x="591" y="569" font-size="21" fill="#162f49">The Gateway reports commit status. The</text>
+  <text x="591" y="595" font-size="21" fill="#162f49">event service delivers the block.</text>
+  <path d="M532 553.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
+  <path d="M20 643 H1080" stroke="#ccc"/>
+  <text x="550" y="680" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">Invalid transactions stay in the block but do not update the world state.</text>
 </svg>
