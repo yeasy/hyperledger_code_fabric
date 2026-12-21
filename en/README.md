@@ -10,7 +10,7 @@ Blockchain technology draws on computer science and finance to provide a foundat
 
 Hyperledger is an open source initiative hosted by the Linux Foundation. Many companies contribute to its projects and use them in production. This book examines the Fabric source code for readers who have worked with blockchains and Fabric and want to understand how the software works.
 
-The book is being updated to Fabric v3.1.5 one chapter at a time. [Peer endorsement](process/peer_endorse.md), [the ordering service](process/orderer_workflow.md) and [block commits](process/peer_commit.md) are complete. The other chapters cover Fabric 1.4 and earlier, and each chapter states its source version at the top. Start with the [transaction walkthrough](process/README.md), then use the package notes to follow individual calls.
+The book is being updated to Fabric v3.1.5 one chapter at a time. [Peer endorsement](process/peer_endorse.md), [the ordering service](process/orderer_workflow.md), [block commits](process/peer_commit.md), [channel creation](process/channel_create.md) and [channel joins](process/channel_join.md) are complete. The other chapters cover Fabric 1.4 and earlier, and each chapter states its source version at the top. Start with the [transaction walkthrough](process/README.md), then use the package notes to follow individual calls.
 
 Each branch covers a different range of Fabric versions:
 

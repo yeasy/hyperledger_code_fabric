@@ -1,15 +1,77 @@
-## 通道创建
+## 创建通道
 
-> 源码版本：Fabric 1.4 及更早版本，待更新
+> 源码版本：Fabric v3.1.5
 
-主要步骤包括：
+在 v3.x 中，**创建通道就是让排序节点用创世区块加入通道**。网络中没有系统通道，也没有统一处理创建请求的节点，管理员需要让每个共识节点分别加入。
 
-* 客户端调用 sendCreateChainTransaction()，检查指定的配置交易文件，或者利用默认配置，构造一个创建应用通道的配置交易结构，封装为 Envelope，指定 channel 头部类型为 CONFIG_UPDATE。
-* 客户端发送配置交易到 Ordering 服务。
-* Orderer 收到 CONFIG_UPDATE 消息后，检查指定的通道还不存在，则开始新建过程（参考 `orderer/configupdate/configupdate.go` 文件），构造该应用通道的初始区块。
-    * Orderer 首先检查通道应用（Application）配置中的组织都在创建的联盟（Consortium）配置组织中。
-    * 之后从系统通道中获取 Orderer 相关的配置，并创建应用通道配置，对应 mod_policy 为系统通道配置中的联盟指定信息。
-    * 接下来根据 CONFIG_UPDATE 消息的内容更新获取到的配置信息。所有配置发生变更后版本号都要更新。
-    * 最后，创建签名 Proposal 消息（头部类型为 ORDERER_TRANSACTION），发送到系统通道中，完成应用通道的创建过程。
-* 客户端利用 gRPC 通道从 Orderer 服务获取到该应用通道的初始区块（具体过程类似 fetch 命令）。
-* 客户端将收到的区块写入到本地的 chainID + ".block" 文件。这个文件后续会被需要加入到通道的节点使用。
+![创建通道的过程](_images/channel_create.svg)
+
+### 生成创世区块
+
+管理员在 `configtx.yaml` 中定义通道配置，再用 `configtxgen` 生成创世区块：
+
+```bash
+configtxgen -profile SampleAppChannelEtcdRaft -channelID mychannel -outputBlock mychannel.block
+```
+
+`cmd/configtxgen/main.go` 中的 `doOutputBlock()` 调用 `internal/configtxgen/encoder/encoder.go#NewBootstrapper()` 编码配置，再写入文件。所用的 profile 必须同时包含排序和应用两部分配置。
+
+各组织收到创世区块后，应先核对组织、策略和共识节点列表，再加入通道。
+
+### 加入排序节点
+
+对每个共识节点执行 `osnadmin`：
+
+```bash
+osnadmin channel join --channelID mychannel --config-block mychannel.block -o orderer.example.com:9443 --ca-file ca.pem --client-cert client.pem --client-key client.key
+```
+
+`cmd/osnadmin/main.go` 确认区块中的通道 ID 与参数一致，然后由 `internal/osnadmin/join.go#Join()` 向节点的管理服务发送 HTTP 请求 `POST /participation/v1/channels`。
+
+管理服务与处理交易的 gRPC 服务分开监听。生产环境应启用双向 TLS，因为**能够访问管理服务的客户端就能加入或移除通道，不再检查通道策略**。
+
+### 排序节点处理请求
+
+`orderer/common/channelparticipation/restapi.go#HTTPHandler.serveJoin()` 读取区块，并由 `orderer/common/channelparticipation/validator.go#ValidateJoinBlock()` 检查：
+
+* 区块是配置区块，数据哈希正确；
+* 配置中不含联盟（Consortiums），否则视为系统通道而拒绝；
+* 配置中包含应用部分。
+
+随后，`orderer/common/multichannel/registrar.go#Registrar.JoinChannel()` 完成加入：
+
+1. 确认本节点尚未加入该通道，也没有正在移除该通道。
+2. 创建账本，把加入区块保存到 `pendingops` 目录。节点中途停机时，重启后可以继续。
+3. 判断本节点是否在共识节点列表中，并据此确定角色。
+
+| 加入区块 | 本节点在共识节点列表中 | 结果 |
+|---|---|---|
+| 创世区块 | 是 | 调用 `createAsMember()`，立即作为共识节点启动 |
+| 创世区块 | 否 | 作为跟随者启动 |
+| 后续的配置区块 | 是 | 先作为跟随者拉取已有区块，追上后切换为共识节点 |
+| 后续的配置区块 | 否 | 作为跟随者启动 |
+
+向已有通道增加共识节点时，先更新通道配置，再让新节点用最新的配置区块加入。
+
+### 查看结果
+
+加入成功后返回 HTTP 状态码 201 和通道信息，其中：
+
+* `consensusRelation` 表示角色：`consenter` 为共识节点，`follower` 为跟随者；
+* `status` 表示状态：`active` 为正常运行，`onboarding` 为正在拉取已有区块；
+* `height` 表示本地区块高度。
+
+之后可以用 `osnadmin channel list` 查询。**`active` 不代表集群已能出块**，还需要加入足够多的共识节点：Raft 要求超过半数，SmartBFT 要求达到法定数量。
+
+`osnadmin channel remove` 用于移除通道，会删除本节点上该通道的账本。从 v3.1.2 起，`osnadmin` 还支持 `update` 和 `fetch`，分别用于提交配置更新和下载区块。
+
+排序集群启动后，再让 Peer 加入，见 [加入通道](channel_join.md)。
+
+### 与早期版本的差异
+
+* **v2.5：** 支持 `osnadmin`（v2.3 引入），也支持通过系统通道创建通道。
+* **v1.4：** 只能执行 `peer channel create`，由客户端把配置更新提交到排序服务，再由系统通道生成新通道的创世区块。
+
+`peer channel create` 在 v3.1.5 中仍然存在，但已弃用。排序节点会因为通道不存在而拒绝该请求。
+
+v1.4 的完整分析见 [`v1.4` 分支](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/process/channel_create.md)。

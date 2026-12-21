@@ -5,6 +5,7 @@
   * 按 Fabric v3.1.5 重写 Peer 节点提案背书过程。
   * 按 Fabric v3.1.5 重写排序服务五章，介绍 Raft 和 SmartBFT。
   * 按 Fabric v3.1.5 重写 Peer 提交区块过程。
+  * 按 Fabric v3.1.5 重写创建通道和加入通道，介绍 `osnadmin` 和账本快照。
   * 0.6 至 1.4 版本的分析保留在 `v1.4` 分支。
 
 * 0.7.0: 2019-XX-YY

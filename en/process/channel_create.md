@@ -1,15 +1,77 @@
 ## Creating a Channel
 
-> Source version: Fabric 1.4 and earlier, update pending
+> Source version: Fabric v3.1.5
 
-The main steps are:
+In v3.x, **creating a channel means joining orderers to it with a genesis block**. There is no system channel and no single node that handles creation requests. The administrator must join each consenter separately.
 
-* The client calls sendCreateChainTransaction() to check the specified configuration transaction file or use the default configuration. It constructs a configuration transaction to create an application channel, wraps it in an Envelope, and sets the channel header type to CONFIG_UPDATE.
-* The client sends the configuration transaction to the ordering service.
-* When the orderer receives the CONFIG_UPDATE message, it verifies that the specified channel does not already exist. It then begins creating the channel (see `orderer/configupdate/configupdate.go`) and constructs the application channel's genesis block.
-    * The orderer first verifies that all organizations in the channel's Application configuration are listed in the Consortium configuration for the consortium creating the channel.
-    * It then retrieves the orderer configuration from the system channel and creates the application channel configuration. It sets mod_policy as specified by the consortium in the system channel configuration.
-    * Next, it updates the configuration it retrieved based on the contents of the CONFIG_UPDATE message. Every configuration change requires a version number update.
-    * Finally, it creates a signed Proposal message with the header type ORDERER_TRANSACTION and sends it to the system channel to complete the creation of the application channel.
-* The client retrieves the application channel's genesis block from the ordering service over a gRPC channel. The process is similar to that of the fetch command.
-* The client writes the block it receives to the local file chainID + ".block". Nodes that need to join the channel will use this file later.
+![Creating a channel](_images/channel_create.svg)
+
+### Generating the Genesis Block
+
+The administrator defines the channel in `configtx.yaml` and generates the genesis block with `configtxgen`:
+
+```bash
+configtxgen -profile SampleAppChannelEtcdRaft -channelID mychannel -outputBlock mychannel.block
+```
+
+`doOutputBlock()` in `cmd/configtxgen/main.go` calls `internal/configtxgen/encoder/encoder.go#NewBootstrapper()` to encode the configuration and writes the result to a file. The profile must contain both an orderer section and an application section.
+
+Before joining, each organization should check the organizations, policies and consenter list in the genesis block.
+
+### Joining the Orderers
+
+Run `osnadmin` for each consenter:
+
+```bash
+osnadmin channel join --channelID mychannel --config-block mychannel.block -o orderer.example.com:9443 --ca-file ca.pem --client-cert client.pem --client-key client.key
+```
+
+`cmd/osnadmin/main.go` confirms that the channel ID in the block matches the argument. `internal/osnadmin/join.go#Join()` then sends the HTTP request `POST /participation/v1/channels` to the admin service of the node.
+
+The admin service has its own listener, separate from the gRPC service for transactions. Enable mutual TLS in production, because **any client that can reach the admin service can join or remove channels without a channel policy check**.
+
+### How the Orderer Handles the Request
+
+`orderer/common/channelparticipation/restapi.go#HTTPHandler.serveJoin()` reads the block, and `orderer/common/channelparticipation/validator.go#ValidateJoinBlock()` checks it:
+
+* It must be a config block with a correct data hash.
+* It must not contain consortiums. Otherwise it is treated as a system channel and rejected.
+* It must contain an application section.
+
+`orderer/common/multichannel/registrar.go#Registrar.JoinChannel()` then completes the join:
+
+1. Confirm that this node has not already joined the channel and is not removing it.
+2. Create the ledger and save the join block in the `pendingops` directory. If the node stops, it can resume after a restart.
+3. Check whether this node is in the consenter list, which determines its role.
+
+| Join block | Node is in the consenter list | Result |
+|---|---|---|
+| Genesis block | Yes | `createAsMember()` starts the node as a consenter at once |
+| Genesis block | No | The node starts as a follower |
+| A later config block | Yes | The node starts as a follower, pulls the existing blocks and then becomes a consenter |
+| A later config block | No | The node starts as a follower |
+
+To add a consenter to an existing channel, update the channel configuration first. Then join the new node with the latest config block.
+
+### Checking the Result
+
+A successful join returns HTTP status 201 and the channel information:
+
+* `consensusRelation` is the role: `consenter` or `follower`.
+* `status` is the state: `active` for normal operation, or `onboarding` while the node pulls existing blocks.
+* `height` is the local block height.
+
+`osnadmin channel list` shows the same information later. **`active` does not mean that the cluster can create blocks.** Enough consenters must join first: more than half with Raft, or a quorum with SmartBFT.
+
+`osnadmin channel remove` removes a channel and deletes its ledger from the node. Since v3.1.2, `osnadmin` also supports `update` and `fetch`, which submit config updates and download blocks.
+
+Once the ordering cluster is running, join the peers. See [Joining a Channel](channel_join.md).
+
+### Differences from Earlier Versions
+
+* **v2.5:** It supports `osnadmin`, introduced in v2.3, and also channel creation through the system channel.
+* **v1.4:** The only way is `peer channel create`. The client submits a config update to the ordering service, and the system channel generates the genesis block of the new channel.
+
+`peer channel create` still exists in v3.1.5 but is deprecated. Orderers reject its request because the channel does not exist.
+
+For the full v1.4 analysis, see the [`v1.4` branch](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/en/process/channel_create.md).
