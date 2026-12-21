@@ -1,66 +1,103 @@
 ## Chaincode Startup
 
-> Source version: Fabric 1.4 and earlier, update pending
+> Source version: Fabric v3.1.5
 
-### Introduction
+Chaincode runs in its own process and communicates with the peer over a gRPC stream. **A peer can either start the chaincode or connect to a chaincode service that is already running.**
 
-This section covers user chaincode (UCC), a key component for application developers. It implements the logic for managing state in a distributed blockchain ledger. Developers can use it to build a wide range of complex applications.
+The diagram shows the overall process.
 
-In Hyperledger Fabric, chaincode runs in a Docker container by default. The peer calls the Docker API to create and start the chaincode container. Once running, the container establishes a gRPC connection to the peer. The two communicate by exchanging ChaincodeMessage messages. The chaincode container uses interfaces from the core.chaincode.shim package to send requests to the peer.
+![Chaincode startup](_images/chaincode_start.svg)
 
-### Typical Structure
+### Chaincode Structure
 
-The following example shows the typical structure of chaincode. Developers need only implement Init() and Invoke(), using shim.ChaincodeStubInterface to interact with the ledger.
+A chaincode implements two methods, `Init()` and `Invoke()`, and calls the `Start` function of the shim package in `main()`:
 
 ```go
 package main
 
 import (
-	"errors"
-	"fmt"
-	"github.com/hyperledger/fabric/core/chaincode/shim"
+	"log"
+
+	"github.com/hyperledger/fabric-chaincode-go/v2/shim"
+	"github.com/hyperledger/fabric-protos-go-apiv2/peer"
 )
 
-type DemoChaincode struct { }
+type DemoChaincode struct{}
 
-func (t *DemoChaincode) Init(stub shim.ChaincodeStubInterface) pb.Response {
-	// more logics using stub here
-	return stub.Success(nil)
+func (c *DemoChaincode) Init(stub shim.ChaincodeStubInterface) *peer.Response {
+	return shim.Success(nil)
 }
 
-func (t *DemoChaincode) Invoke(stub shim.ChaincodeStubInterface) pb.Response
-	// more logics using stub here
-	return stub.Success(nil)
+func (c *DemoChaincode) Invoke(stub shim.ChaincodeStubInterface) *peer.Response {
+	value, err := stub.GetState("key")
+	if err != nil {
+		return shim.Error(err.Error())
+	}
+	return shim.Success(value)
 }
 
 func main() {
-	err := shim.Start(new(DemoChaincode))
-	if err != nil {
-		fmt.Printf("Error starting DemoChaincode: %s", err)
+	if err := shim.Start(&DemoChaincode{}); err != nil {
+		log.Fatal(err)
 	}
 }
 ```
 
-### Startup Process
+The chaincode interface lives in a separate repository, `fabric-chaincode-go`. Most projects use `fabric-contract-api-go`, which adds transaction functions on top of this interface.
 
-Chaincode is an ordinary Go program whose main function calls Start() in the shim layer. The following diagram shows the startup process.
+### When Chaincode Starts
 
-![Chaincode startup process](_images/chaincode_Start.png)
+Chaincode starts in these cases:
 
-Initialization comes first. It includes reading the default configuration and establishing a gRPC connection to the peer. The two main methods involved are `NewChaincodeSupportClient(cc *grpc.ClientConn)` and `chaincodeSupportClient.Register(ctx context.Context, opts ...grpc.CallOption)`.
+* **After its definition is committed, or after the peer restarts.** When `core/chaincode/lifecycle/cache.go#Cache.update()` finds a chaincode that has a committed definition, is approved by this organization and is installed, it notifies `core/chaincode/lifecycle/custodian.go#ChaincodeCustodian.Work()`, which starts the chaincode in the background.
+* **When a transaction arrives.** If the chaincode is not running, `core/chaincode/chaincode_support.go#ChaincodeSupport.Launch()` starts it, and the transaction waits.
 
-After initialization, the chaincode creates a finite state machine (FSM, github.com/looplab/fsm). Based on the incoming message and the current state, the FSM triggers a state transition and executes predefined actions.
+If several transactions arrive at once, the chaincode starts only once and all of them wait for the same result.
 
-*The peer also uses a similar FSM to manage responses to messages.*
+### Building the Chaincode
 
-The chaincode then sends its first gRPC message, ChaincodeMessage_REGISTER, over the established connection to register with the peer. Once registration succeeds, the chaincode enters a message processing loop. It waits for messages from the peer and for its own state transition messages (nextState).
+`core/chaincode/runtime_launcher.go#RuntimeLauncher.Launch()` builds the chaincode first and then chooses how to connect. A chaincode that has already been built is not built again.
 
-The chaincode and peer then use their FSMs to handle messages as follows.
+`core/container/container.go#Router.Build()` tries two methods in order:
 
-* The peer receives ChaincodeMessage_REGISTER from the chaincode container, registers the chaincode with a local Handler, and sends ChaincodeMessage_REGISTERED back to the container. The peer then changes its state to established, sends ChaincodeMessage_READY to the chaincode, and changes its state to ready.
-* When the chaincode receives ChaincodeMessage_REGISTERED, registration is complete. It changes its state to established and takes no other action. When it receives ChaincodeMessage_READY, it changes its state to ready.
-* The peer sends ChaincodeMessage_INIT to the chaincode container to trigger chaincode initialization.
-* The chaincode container receives ChaincodeMessage_INIT and calls Handler.handleInit() to initialize the chaincode. This primarily involves initializing the required ChaincodeStub and calling the chaincode's Init() method. Once initialization succeeds, the container sends ChaincodeMessage_COMPLETED back to the peer. The chaincode container is now ready to handle calls to Invoke().
-* When the chaincode is invoked, the peer sends it ChaincodeMessage_TRANSACTION.
-* When the chaincode receives ChaincodeMessage_TRANSACTION, it calls Invoke(). Depending on the user-defined logic in Invoke(), the chaincode may send the peer messages such as ChaincodeMessage_GET_HISTORY_FOR_KEY, ChaincodeMessage_GET_QUERY_RESULT, ChaincodeMessage_GET_STATE, ChaincodeMessage_GET_STATE_BY_RANGE, ChaincodeMessage_QUERY_STATE_CLOSE, ChaincodeMessage_QUERY_STATE_NEXT, and ChaincodeMessage_INVOKE_CHAINCODE. The peer processes each message and replies with ChaincodeMessage_RESPONSE. Finally, the chaincode sends ChaincodeMessage_COMPLETE to the peer to indicate that the invocation is complete.
-* Throughout this process, the peer and chaincode periodically exchange ChaincodeMessage_KEEPALIVE messages to confirm that both are still online.
+1. **External builders.** `core/container/externalbuilder/externalbuilder.go#Detector.Build()` runs the `detect` program of each builder in the configured order. The first builder that succeeds runs its `build` and `release` programs.
+2. **Docker.** If no external builder matches, `core/container/dockercontroller/dockercontroller.go#DockerVM.Build()` builds a chaincode image.
+
+### Connecting
+
+#### The Peer Starts the Chaincode
+
+By default, the peer starts a chaincode container and the chaincode connects to the peer:
+
+1. `DockerVM.Start()` creates the container and passes the peer address and package ID through arguments and environment variables. With TLS enabled, it also copies in a client certificate issued for this chaincode.
+2. The `shim.Start` function in the chaincode reads this configuration and connects to the chaincode service on the peer.
+
+If an external builder provides a `run` program, that program starts the chaincode instead of Docker.
+
+#### Chaincode as an External Service
+
+Chaincode can also run separately as a service (Chaincode as a Service, CCaaS). In the `release` step, the external builder writes `connection.json`, which contains the address and TLS settings of the service. `core/chaincode/extcc/extcc_handler.go#ExternalChaincodeRuntime.Stream()` uses it to connect to the chaincode.
+
+**With this method, the peer does not need access to Docker.** Operators start, upgrade and monitor the chaincode themselves, which suits environments such as Kubernetes. The `ccaas_builder` included with Fabric supports this method.
+
+### Registering
+
+Whichever side opens the connection, the remaining steps are the same. `core/chaincode/handler.go#Handler` handles them:
+
+1. The chaincode sends `REGISTER` with its package ID.
+2. `HandleRegister()` records the chaincode and replies with `REGISTERED`. A package ID cannot be registered twice.
+3. The peer sends `READY`, which includes the settings for batched reads and writes.
+4. The chaincode can now process transactions. See [Chaincode Execution](peer_callChaincode.md).
+
+Startup must finish within `chaincode.startuptimeout`, which is 300 seconds in the sample configuration. If the connection is lost, the peer deregisters the chaincode and starts it again when the next transaction arrives.
+
+### System Chaincodes
+
+`_lifecycle`, `cscc` and `qscc` are system chaincodes that run inside the peer process. `core/scc/scc.go#DeploySysCC()` replaces the gRPC stream with in-memory channels. Everything else works as it does for application chaincode.
+
+### Differences from Earlier Versions
+
+* **v2.5:** The startup process is the same, but `READY` carries no batch settings.
+* **v1.4:** The peer can only start application chaincode through Docker. External builders and external chaincode services are not supported.
+
+For the full v1.4 analysis, see the [`v1.4` branch](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/en/process/chaincode_start.md).

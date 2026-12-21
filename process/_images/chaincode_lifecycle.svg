@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="574" viewBox="0 0 1100 574" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif' role="img" aria-labelledby="title">
+  <title id="title">链码生命周期</title>
+  <rect width="1100" height="574" fill="#fff"/>
+  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">从打包到可用</text>
+  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   打包</text>
+  <text x="41" y="152" font-size="21" fill="#162f49">把源码或连接信息</text>
+  <text x="41" y="178" font-size="21" fill="#162f49">打包成 tar.gz 文件。</text>
+  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="20" y="219" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="20" y="219" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="41" y="255" font-size="22" font-weight="700" fill="#245aa5">2   安装</text>
+  <text x="41" y="291" font-size="21" fill="#162f49">各组织在自己的背书节点上</text>
+  <text x="41" y="317" font-size="21" fill="#162f49">安装，得到链码包 ID。</text>
+  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="20" y="358" width="510" height="113" rx="11" fill="#fff4df"/>
+  <rect x="20" y="358" width="5" height="113" rx="2" fill="#984f0e"/>
+  <text x="41" y="394" font-size="22" font-weight="700" fill="#984f0e">3   批准</text>
+  <text x="41" y="430" font-size="21" fill="#162f49">各组织分别批准链码定义，</text>
+  <text x="41" y="456" font-size="21" fill="#162f49">指定自己的链码包 ID。</text>
+  <rect x="570" y="80" width="510" height="113" rx="11" fill="#fff4df"/>
+  <rect x="570" y="80" width="5" height="113" rx="2" fill="#984f0e"/>
+  <text x="591" y="116" font-size="22" font-weight="700" fill="#984f0e">4   检查</text>
+  <text x="591" y="152" font-size="21" fill="#162f49">查询哪些组织</text>
+  <text x="591" y="178" font-size="21" fill="#162f49">已批准相同的定义。</text>
+  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="570" y="219" width="510" height="113" rx="11" fill="#e7f7f3"/>
+  <rect x="570" y="219" width="5" height="113" rx="2" fill="#08786f"/>
+  <text x="591" y="255" font-size="22" font-weight="700" fill="#08786f">5   提交</text>
+  <text x="591" y="291" font-size="21" fill="#162f49">收集足够的背书，</text>
+  <text x="591" y="317" font-size="21" fill="#162f49">把链码定义写入通道。</text>
+  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="570" y="358" width="510" height="113" rx="11" fill="#e7f7f3"/>
+  <rect x="570" y="358" width="5" height="113" rx="2" fill="#08786f"/>
+  <text x="591" y="394" font-size="22" font-weight="700" fill="#08786f">6   启动</text>
+  <text x="591" y="430" font-size="21" fill="#162f49">各 Peer 提交区块后，</text>
+  <text x="591" y="456" font-size="21" fill="#162f49">启动已安装的链码。</text>
+  <path d="M532 414.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
+  <path d="M20 504 H1080" stroke="#ccc"/>
+  <text x="550" y="541" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">安装只影响单个 Peer，批准和提交都会产生交易。</text>
+</svg>

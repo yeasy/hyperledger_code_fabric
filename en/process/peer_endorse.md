@@ -57,7 +57,7 @@ Once the channel enables the `V2_0` application capability or a later one, the p
 * The peer's organization has approved the definition.
 * The corresponding chaincode package is installed on the peer.
 
-If `_lifecycle` has no definition for the chaincode, or the channel has not enabled such a capability, the peer uses the definition from the legacy lifecycle, `lscc`.
+If `_lifecycle` has no definition for the chaincode, or the channel has not enabled such a capability, the code still looks for a definition left by the legacy lifecycle, `lscc`. That lifecycle was removed in v3.0, so redeploy chaincode with `_lifecycle` before upgrading.
 
 #### Running the Chaincode
 
@@ -66,8 +66,6 @@ If `_lifecycle` has no definition for the chaincode, or the channel has not enab
 1. `CheckInvocation()` determines which chaincode package to run. If the definition requires initialization, it also checks whether the current version has been initialized.
 2. `Launch()` makes sure the chaincode is available. If it is not running, `core/chaincode/runtime_launcher.go#RuntimeLauncher.Launch()` builds it first. The peer connects to chaincode that runs as an external service. Otherwise, the peer starts the chaincode and waits for it to register.
 3. `core/chaincode/handler.go#Handler.Execute()` sends the transaction to the chaincode and waits for the result. During execution, the chaincode reads and writes state over the same gRPC stream. `chaincode.executetimeout` limits the wait, which is 30 seconds in the sample configuration.
-
-When chaincode is deployed or upgraded through `lscc`, `callChaincode()` also calls `ExecuteLegacyInit()` to initialize the application chaincode.
 
 #### Collecting the Results
 
@@ -100,7 +98,7 @@ A client can assemble a transaction only when the endorsing peers return identic
 
 ### Differences from Earlier Versions
 
-* **v2.5:** In v2.5.17, the main endorsement flow is the same as in v3.1.5, but there is no `TimeWindowCheck` filter.
+* **v2.5:** In v2.5.17, the main endorsement flow is the same as in v3.1.5, but there is no `TimeWindowCheck` filter, and chaincode can still be deployed through `lscc`.
 * **v1.4:**
     * Chaincode definitions come only from `lscc`. There is no `_lifecycle`.
     * The proposal checks reject system chaincodes that do not allow external calls.

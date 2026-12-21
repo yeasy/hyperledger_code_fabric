@@ -1,31 +1,66 @@
-## Chaincode Installation Process
+## Packaging and Installing Chaincode
 
-> Source version: Fabric 1.4 and earlier, update pending
+> Source version: Fabric v3.1.5
 
-Chaincode installation consists of two main parts:
+The system chaincode `_lifecycle` manages chaincode in four steps: package, install, approve and commit. **Installing only stores the package on one peer. It does not make the chaincode available on a channel.**
 
-* The client packages the installation message.
-* The peer processes the request.
+![The chaincode lifecycle](_images/chaincode_lifecycle.svg)
 
-### Packaging the Installation Message on the Client
+This chapter covers the first two steps. For the other two, see [Approving and Committing a Chaincode Definition](cc_instantiate.md).
 
-The client bundles the chaincode source code, environment information, and other resources into a Chaincode Install Package (CIP) and sends it to the specified peer. This process requires communication only with the peer.
+### Packaging
 
-The main steps are as follows:
+```bash
+peer lifecycle chaincode package basic.tar.gz --path ./basic --lang golang --label basic_1.0
+```
 
-* First, construct a signed proposal (SignedProposal).
-	* Call `InitCmdFactory(isEndorserRequired, isOrdererRequired bool) (*ChaincodeCmdFactory, error)` to initialize helper structures such as EndoserClient for communicating with the peer, BroadcastClient for communicating with the orderer, and Signer for signing. All chaincode subcommands perform this step, initializing the structures they need.
-	* Parse the command-line arguments to determine whether to read the ChaincodeDeploymentSpec (CDS) directly from the supplied package or construct it from local chaincode source files using the supplied arguments.
-	* To construct the CDS locally, first create a ChaincodeSpec (CS) using the path, name, and other information supplied on the command line.
-	* Combine the ChaincodeSpec with the chaincode package data to create a ChaincodeDeploymentSpec with an empty chainID. Call the local `install(msg proto.Message, cf *ChaincodeCmdFactory) error` method.
-	* The install method uses the supplied ChaincodeDeploymentSpec to construct a ChaincodeSpec for invoking the Lifecycle System Chaincode (LSCC). Type is ChaincodeSpec_GOLANG, ChaincodeId.Name is “lscc”, and Input is “install” + ChaincodeDeploymentSpec. The method then wraps the ChaincodeSpec in a ChaincodeInvocationSpec (CIS) for LSCC.
-	* Add headers to the LSCC ChaincodeInvocationSpec to create a Proposal. In the channel header, the type is ENDORSER_TRANSACTION, and TxID is the hash of a nonce concatenated with the signer's identity.
-	* Sign the Proposal to produce a SignedProposal message.
-* Use EndorserClient to send the signed proposal over a gRPC channel to the peer's `ProcessProposal(ctx context.Context, in *SignedProposal, opts ...grpc.CallOption) (*ProposalResponse, error)` interface.
-* The peer simulates the transaction that invokes the lifecycle chaincode and checks the format, signature, permissions, and other requirements. If the checks pass, the peer saves the package to the local file system.
+`internal/peer/lifecycle/chaincode/package.go#Packager.Package()` creates the package locally, without connecting to a peer. A package contains two files:
 
-The following figure shows SignedProposal, the key data structure in chaincode installation. Most chaincode commands use a similar structure. The main differences lie in the parameters of ChannelHeader and ChaincodeSpec.
+* `metadata.json`: the path, type and label of the chaincode
+* `code.tar.gz`: the chaincode source code
 
-![Data structures used during chaincode installation](_images/chaincode_install_structure.png)
+For chaincode that runs as an external service, the package has no source code. `code.tar.gz` contains only `connection.json`, and the type is `ccaas`. You have to create such a package yourself.
 
-*Source: [Blockchain Guide](https://github.com/yeasy/blockchain_guide/blob/master/10_fabric_op/_images/chaincode_install_structure.png), by yeasy. [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).*
+The package ID consists of the label and the SHA-256 hash of the package, in the form `label:hash`. **Organizations can use different packages**, for example with different addresses for an external service.
+
+### Installing
+
+Install the package on every peer that needs to endorse:
+
+```bash
+peer lifecycle chaincode install basic.tar.gz
+```
+
+#### The Client Sends the Request
+
+`internal/peer/lifecycle/chaincode/install.go#Installer.Install()` reads the package and builds a call to the `InstallChaincode` function of `_lifecycle`. It signs the proposal and sends it to the target peer.
+
+The request names no channel and does not involve the ordering service.
+
+#### The Peer Handles the Request
+
+`core/chaincode/lifecycle/scc.go#SCC.Invoke()` checks the requester's permission. By default, the requester must be an administrator of the peer's organization. `core/chaincode/lifecycle/lifecycle.go#ExternalFunctions.InstallChaincode()` then installs the package:
+
+1. Parse the package and confirm that its format is correct.
+2. `core/chaincode/persistence/persistence.go#Store.Save()` saves the package to the local file system.
+3. Build the chaincode, as described in [Chaincode Startup](chaincode_start.md#building-the-chaincode). If the build fails, delete the package and return an error.
+4. Notify the lifecycle cache. If this organization has approved a committed definition that uses the package, the chaincode starts at once.
+
+A successful installation returns the package ID, which you need when approving the chaincode definition.
+
+A build may take a long time if it downloads dependencies. The time limit is the larger of `chaincode.installTimeout` and `chaincode.executetimeout`. The sample value of the former is 300 seconds.
+
+### Querying
+
+* `peer lifecycle chaincode queryinstalled` lists the installed packages and the channels that refer to them.
+* `peer lifecycle chaincode getinstalledpackage` downloads an installed package.
+* `peer lifecycle chaincode calculatepackageid` computes a package ID locally.
+
+### Differences from Earlier Versions
+
+* **v2.5:** The process is the same, but the old `peer chaincode install` command is still available.
+* **v1.4:** The system chaincode `lscc` handles installation. The name and version are given at install time, and the chaincode is not built.
+
+Since v3.0, peers no longer deploy `lscc`, and the old install command has been removed.
+
+For the full v1.4 analysis, see the [`v1.4` branch](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/en/process/cc_install.md).

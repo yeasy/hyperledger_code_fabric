@@ -8,7 +8,7 @@
 
 本书适用于对区块链技术和超级账本 Fabric 项目有一定实践经验，并对其实现感兴趣的读者。
 
-本书正在按 Fabric v3.1.5 逐章更新，目前已完成 [Peer 背书](process/peer_endorse.md)、[排序服务](process/orderer_workflow.md)、[Peer 提交区块](process/peer_commit.md)以及[通道的创建](process/channel_create.md)和[加入](process/channel_join.md)。其余章节分析的是 1.4 及更早版本，各章开头注明了所依据的源码版本。建议先跟着[一笔交易](process/README.md)读懂核心流程，再按包名查阅实现。
+本书正在按 Fabric v3.1.5 逐章更新，目前已完成[核心过程](process/README.md)各章。其余章节分析的是 1.4 及更早版本，各章开头注明了所依据的源码版本。建议先跟着[一笔交易](process/README.md)读懂核心流程，再按包名查阅实现。
 
 各分支对应的 Fabric 版本如下：
 

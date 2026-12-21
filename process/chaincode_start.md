@@ -1,67 +1,103 @@
-## Chaincode 启动过程
+## 链码启动过程
 
-> 源码版本：Fabric 1.4 及更早版本，待更新
+> 源码版本：Fabric v3.1.5
 
-### 简介
+链码运行在独立的进程中，通过 gRPC 流与 Peer 通信。**Peer 既可以启动链码，也可以连接已经运行的链码服务。**
 
-这里讲的 Chaincode 是用户链码（User Chaincode，UCC），对应用开发者来说十分重要，它提供了基于区块链分布式账本的状态处理逻辑，基于它可以开发出多种复杂的应用。
+整体过程如下图所示。
 
-Hyperledger Fabric 中，Chaincode 默认运行在 Docker 容器中。Peer 通过调用 Docker API 来创建和启动 Chaincode 容器。Chaincode 容器启动后跟 Peer 之间创建 gRPC 连接，双方通过发送 ChaincodeMessage 来进行交互通信。Chaincode 容器利用 core.chaincode.shim 包提供的接口来向 Peer 发起请求。
+![链码启动过程](_images/chaincode_start.svg)
 
-### 典型结构
+### 链码的结构
 
-下面给出了链码的典型结构，用户只需要关注到 Init() 和 Invoke() 函数的实现上，在其中利用 shim.ChaincodeStubInterface 结构，实现跟账本的交互逻辑。
+链码实现 `Init()` 和 `Invoke()` 两个方法，在 `main()` 中调用 shim 包的 `Start` 函数：
 
 ```go
 package main
 
 import (
-	"errors"
-	"fmt"
-	"github.com/hyperledger/fabric/core/chaincode/shim"
+	"log"
+
+	"github.com/hyperledger/fabric-chaincode-go/v2/shim"
+	"github.com/hyperledger/fabric-protos-go-apiv2/peer"
 )
 
-type DemoChaincode struct { }
+type DemoChaincode struct{}
 
-func (t *DemoChaincode) Init(stub shim.ChaincodeStubInterface) pb.Response {
-	// more logics using stub here
-	return stub.Success(nil)
+func (c *DemoChaincode) Init(stub shim.ChaincodeStubInterface) *peer.Response {
+	return shim.Success(nil)
 }
 
-func (t *DemoChaincode) Invoke(stub shim.ChaincodeStubInterface) pb.Response
-	// more logics using stub here
-	return stub.Success(nil)
+func (c *DemoChaincode) Invoke(stub shim.ChaincodeStubInterface) *peer.Response {
+	value, err := stub.GetState("key")
+	if err != nil {
+		return shim.Error(err.Error())
+	}
+	return shim.Success(value)
 }
 
 func main() {
-	err := shim.Start(new(DemoChaincode))
-	if err != nil {
-		fmt.Printf("Error starting DemoChaincode: %s", err)
+	if err := shim.Start(&DemoChaincode{}); err != nil {
+		log.Fatal(err)
 	}
 }
 ```
 
-### 启动过程
+链码接口位于独立的仓库 `fabric-chaincode-go`。实际开发通常使用 `fabric-contract-api-go`，它在上述接口之上封装了交易函数。
 
-Chaincode 首先是一个普通的 Golang 程序，其 main 方法中调用了 shim 层的 Start() 方法。整体启动过程如下图所示。
+### 启动的时机
 
-![Chaincode 启动过程](_images/chaincode_Start.png)
+以下情况会启动链码：
 
-首先会进行初始化。包括读取默认配置，创建到 Peer 的gRPC 连接，主要包括 `NewChaincodeSupportClient(cc *grpc.ClientConn)` 和 `chaincodeSupportClient.Register(ctx context.Context, opts ...grpc.CallOption)` 两个方法。
+* **链码定义提交后，或 Peer 重启后。** `core/chaincode/lifecycle/cache.go#Cache.update()` 发现某个链码已提交定义、已获本组织批准并已安装，就通知 `core/chaincode/lifecycle/custodian.go#ChaincodeCustodian.Work()` 在后台启动。
+* **收到交易时。** 链码尚未运行，则由 `core/chaincode/chaincode_support.go#ChaincodeSupport.Launch()` 启动，交易等待启动完成。
 
-初始化完成后，创建有限状态机结构（FSM，github.com/looplab/fsm）。FSM 会根据收到的消息和当前状态来触发状态转移，并执行提前设置的操作。
+多笔交易同时到达时，只启动一次，其余交易等待同一个结果。
 
-*Peer 侧也利用了类似的 FSM 结构来管理消息响应。*
+### 构建链码
 
-之后，利用创建好的 gRPC 连接开始向 Peer 发送第一个 gRPC 消息：ChaincodeMessage_REGISTER，将自身注册到 Peer 上。注册成功后开始消息处理循环，等待接收来自 Peer 的消息以及自身的状态迁移（nextState）消息。
+`core/chaincode/runtime_launcher.go#RuntimeLauncher.Launch()` 先构建链码，再根据结果决定连接方式。已经构建过的链码不会重复构建。
 
-后续过程中，Chaincode 和 Peer 利用 FSM 完成一系列对消息的响应运作，如下所示。
+`core/container/container.go#Router.Build()` 依次尝试两种方式：
 
-* Peer 收到来自链码容器的 ChaincodeMessage_REGISTER 消息，将其注册到本地的一个 Handler 结构，返回 ChaincodeMessage_REGISTERED 消息发给链码容器。之后更新状态为 established ，并发送 ChaincodeMessage_READY 消息给链码侧，更新状态为 ready。
-* 链码侧收到 ChaincodeMessage_REGISTERED 消息后，不进行任何操作，注册成功。更新状态为 established。收到 ChaincodeMessage_READY 消息后更新状态为 ready。
-* Peer 侧发出 ChaincodeMessage_INIT 消息给链码容器，准备触发链码侧初始化操作。
-* 链码容器收到 ChaincodeMessage_INIT 消息，通过 Handler.handleInit() 方法进行进行初始化。主要包括初始化所需的 ChaincodeStub 结构，以及调用链码代码中的 Init() 方法。初始化成功后，返回 ChaincodeMessage_COMPLETED 消息给 Peer。此时，链码容器进入可被调用（Invoke）状态。
-* 链码被调用时，Peer 发出 ChaincodeMessage_TRANSACTION 消息给链码。
-* 链码收到 ChaincodeMessage_TRANSACTION 消息，会调用 Invoke() 方法，根据 Invoke 方法中用户实现的逻辑，可以发出包括 ChaincodeMessage_GET_HISTORY_FOR_KEY、ChaincodeMessage_GET_QUERY_RESULT、ChaincodeMessage_GET_STATE、ChaincodeMessage_GET_STATE_BY_RANGE、ChaincodeMessage_QUERY_STATE_CLOSE、ChaincodeMessage_QUERY_STATE_NEXT、ChaincodeMessage_INVOKE_CHAINCODE 等消息给 Peer 侧。Peer 侧收到这些消息，进行相应的处理，并回复 ChaincodeMessage_RESPONSE 消息。最后，链码侧会回复调用完成的消息 ChaincodeMessage_COMPLETE 给 Peer 侧。
-* 在上述过程中，Peer 和链码侧还会定期的发送 ChaincodeMessage_KEEPALIVE 消息给对方，以确保彼此在线。
+1. **外部构建器。** `core/container/externalbuilder/externalbuilder.go#Detector.Build()` 按配置顺序运行各构建器的 `detect` 程序，由第一个返回成功的构建器执行 `build` 和 `release`。
+2. **Docker。** 没有匹配的外部构建器时，`core/container/dockercontroller/dockercontroller.go#DockerVM.Build()` 构建链码镜像。
 
+### 建立连接
+
+#### Peer 启动链码
+
+默认情况下，Peer 启动链码容器，由链码主动连接 Peer：
+
+1. `DockerVM.Start()` 创建容器，通过启动参数和环境变量传入 Peer 地址和链码包 ID。启用 TLS 时，还会放入为该链码签发的客户端证书。
+2. 链码中的 `shim.Start` 函数读取配置，连接 Peer 的链码服务。
+
+外部构建器提供 `run` 程序时，由该程序代替 Docker 启动链码。
+
+#### 链码作为外部服务
+
+链码也可以作为服务独立运行（Chaincode as a Service，CCaaS）。外部构建器在 `release` 阶段输出 `connection.json`，其中包含链码服务的地址和 TLS 配置。`core/chaincode/extcc/extcc_handler.go#ExternalChaincodeRuntime.Stream()` 据此主动连接链码。
+
+**采用这种方式时，Peer 不需要访问 Docker**，链码的启动、升级和监控由运维人员负责，适合 Kubernetes 等环境。Fabric 自带的 `ccaas_builder` 支持该方式。
+
+### 注册
+
+无论由哪一方发起连接，之后的过程都相同，由 `core/chaincode/handler.go#Handler` 处理：
+
+1. 链码发送 `REGISTER`，携带链码包 ID。
+2. `HandleRegister()` 登记该链码，返回 `REGISTERED`。同一个链码包 ID 不能重复注册。
+3. Peer 发送 `READY`，其中包含批量读写的参数。
+4. 链码可以开始处理交易，过程见 [链码执行过程](peer_callChaincode.md)。
+
+启动时间不能超过 `chaincode.startuptimeout`，示例值为 300 秒。连接断开后，Peer 注销该链码，下一笔交易到达时重新启动。
+
+### 系统链码
+
+`_lifecycle`、`cscc` 和 `qscc` 是系统链码，在 Peer 进程内运行。`core/scc/scc.go#DeploySysCC()` 用内存中的通道代替 gRPC 流，其余过程与用户链码相同。
+
+### 与早期版本的差异
+
+* **v2.5：** 启动过程相同，`READY` 消息中没有批量读写参数。
+* **v1.4：** 只能由 Peer 通过 Docker 启动用户链码，不支持外部构建器和外部链码服务。
+
+v1.4 的完整分析见 [`v1.4` 分支](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/process/chaincode_start.md)。

@@ -57,7 +57,7 @@ Peer 启动时，`internal/peer/node/start.go` 用 `core/handlers/auth/auth.go#C
 * 本组织已批准该定义；
 * 本节点已安装对应的链码包。
 
-`_lifecycle` 中没有该链码的定义，或者通道没有启用上述能力时，节点改用旧生命周期 `lscc` 中的定义。
+`_lifecycle` 中没有该链码的定义，或者通道没有启用上述能力时，代码仍会查找旧生命周期 `lscc` 留下的定义。旧生命周期从 v3.0 起已移除，升级前应改用 `_lifecycle` 重新部署链码。
 
 #### 运行链码
 
@@ -66,8 +66,6 @@ Peer 启动时，`internal/peer/node/start.go` 用 `core/handlers/auth/auth.go#C
 1. `CheckInvocation()` 确定要运行的链码包。链码定义要求初始化时，还会检查当前版本是否已经初始化。
 2. `Launch()` 确保链码可用。链码尚未运行时，`core/chaincode/runtime_launcher.go#RuntimeLauncher.Launch()` 会先构建链码。链码作为外部服务运行时，由节点主动连接；其他情况下，节点启动链码，等待它注册。
 3. `core/chaincode/handler.go#Handler.Execute()` 把交易发给链码，等待结果。执行期间，链码通过同一个 gRPC 流读写状态。等待时间由 `chaincode.executetimeout` 限定，示例值为 30 秒。
-
-通过 `lscc` 部署或升级链码时，`callChaincode()` 还会调用 `ExecuteLegacyInit()` 初始化用户链码。
 
 #### 收集结果
 
@@ -100,7 +98,7 @@ Peer 启动时，`internal/peer/node/start.go` 用 `core/handlers/auth/auth.go#C
 
 ### 与早期版本的差异
 
-* **v2.5：** 以 v2.5.17 为例，背书主流程与 v3.1.5 相同，但没有 `TimeWindowCheck` 过滤器。
+* **v2.5：** 以 v2.5.17 为例，背书主流程与 v3.1.5 相同，但没有 `TimeWindowCheck` 过滤器，仍可通过 `lscc` 部署链码。
 * **v1.4：**
     * 链码定义只来自 `lscc`，没有 `_lifecycle`；
     * 检查提案时，会拒绝不允许外部调用的系统链码；

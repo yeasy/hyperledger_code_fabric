@@ -1,10 +1,88 @@
-## Chaincode Instantiation
+## Approving and Committing a Chaincode Definition
 
-> Source version: Fabric 1.4 and earlier, update pending
+> Source version: Fabric v3.1.5
 
-The main steps are as follows:
+Earlier versions made chaincode available on a channel with a single step, instantiation. Since v2.0, each organization approves the chaincode definition separately, and the definition is then committed to the channel. **No single organization can decide which chaincode a channel runs.**
 
-* First, create a SignedProposal message, much as the chaincode installation command does. Note that instantiate and upgrade support parameters such as policy, escc, and vscc. In the LSCC ChaincodeSpec, Input includes the operation type (“deploy”), channel ID, ChaincodeDeploymentSpec, endorsement policy, escc, and vscc.
-* Use EndorserClient to send the signed Proposal in a gRPC message to the specified peer (the endorser). Call `ProcessProposal(ctx context.Context, in *SignedProposal, opts ...grpc.CallOption) (*ProposalResponse, error)` for endorsement. The peer simulates the transaction that invokes LSCC and starts the chaincode container. If instantiation succeeds, the peer returns a ProposalResponse message that includes the endorsement signature.
-* Use the ProposalResponse message from the peer to create a SignedTX (a signed transaction in an Envelop structure).
-* Use BroadcastClient to send the transaction message over a gRPC channel to the orderer. The orderer establishes a network-wide transaction order and broadcasts the transaction to peers for validation and commitment.
+For packaging and installation, see [Packaging and Installing Chaincode](cc_install.md).
+
+### The Chaincode Definition
+
+The chaincode definition is what the organizations agree on. It contains:
+
+* The name and version
+* The sequence number, which starts at 1 and increases by 1 with each update
+* The endorsement policy, which refers to `/Channel/Application/Endorsement` by default
+* The private data collections
+* The endorsement and validation plugins
+* Whether initialization is required
+
+The package ID is not part of the definition. Each organization specifies its own when it approves.
+
+### Approving
+
+Each organization runs this once:
+
+```bash
+peer lifecycle chaincode approveformyorg --channelID mychannel --name basic --version 1.0 --sequence 1 --package-id <package ID> -o orderer.example.com:7050
+```
+
+`internal/peer/lifecycle/chaincode/approveformyorg.go#ApproverForMyOrg.Approve()` collects endorsements, submits the transaction for ordering and, by default, waits for it to be committed.
+
+On the peer, `core/chaincode/lifecycle/lifecycle.go#ExternalFunctions.ApproveChaincodeDefinitionForOrg()` checks the sequence number, which must equal the current one or be 1 higher. It then writes the definition and the package ID to the implicit private data collection of the organization, `_implicit_org_<MSP ID>`. As a result:
+
+* Only the peers of this organization store the original data. Other organizations see only hashes.
+* Only this organization needs to endorse.
+* One approval is enough, because all peers of the organization receive the result.
+
+An organization that does not intend to run the chaincode can approve without a package ID.
+
+### Checking
+
+```bash
+peer lifecycle chaincode checkcommitreadiness --channelID mychannel --name basic --version 1.0 --sequence 1
+```
+
+`ExternalFunctions.CheckCommitReadiness()` hashes the given definition, compares it with the hashes in each organization's collection, and reports whether each organization has approved **the same definition**. If the result for an organization is false, the usual cause is a parameter mismatch, so compare the parameters one by one.
+
+### Committing
+
+Once enough organizations have approved, one of them commits the definition:
+
+```bash
+peer lifecycle chaincode commit --channelID mychannel --name basic --version 1.0 --sequence 1 -o orderer.example.com:7050 --peerAddresses peer0.org1.example.com:7051 --peerAddresses peer0.org2.example.com:9051
+```
+
+Specify peers of several organizations so that the command collects enough endorsements.
+
+Each endorsing peer calls `core/chaincode/lifecycle/scc.go#Invocation.CommitChaincodeDefinition()`. It confirms that the sequence number is exactly 1 higher than the current one and that **its own organization has approved the same definition**. Otherwise it refuses to endorse.
+
+Validation uses the `LifecycleEndorsement` policy of the channel, which by default requires endorsements from a majority of organizations. Each endorsement therefore stands for the consent of one organization, and satisfying the policy means that enough of them have approved.
+
+If the transaction is valid, the definition is written to the public state of `_lifecycle`, where the whole channel can read it.
+
+### Taking Effect
+
+After the block is committed, `core/chaincode/lifecycle/cache.go#Cache.HandleStateUpdates()` updates the local cache. If this organization has approved the definition and this peer has the package installed, the chaincode starts in the background.
+
+An organization that has not approved cannot endorse for the chaincode, but its peers still validate and commit the related transactions. It can approve after the definition has been committed.
+
+If the chaincode requires initialization, call it once with `--isInit` before any other transaction.
+
+### Upgrading
+
+To update a chaincode, approve and commit again with a new sequence number:
+
+* **To change the code**, install the new package first and use a new version.
+* **To change only the endorsement policy or the private data collections**, you do not need to install anything.
+
+After the update, a peer stops the old package if no channel uses it any more.
+
+### Differences from Earlier Versions
+
+* **v2.5:** The process is the same. Channels without the `V2_0` application capability still use `peer chaincode instantiate`.
+* **v1.4:** One organization instantiates the chaincode. The endorsement only has to satisfy the instantiation policy, and other organizations do not need to approve.
+
+**The old lifecycle was removed in v3.0.** Before upgrading peers to v3.x, enable the `V2_0` or `V2_5` application capability on every channel and redeploy all chaincode with the new lifecycle.
+
+For the full v1.4 analysis, see the [`v1.4` branch](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/en/process/cc_instantiate.md).

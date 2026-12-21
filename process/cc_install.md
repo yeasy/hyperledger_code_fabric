@@ -1,31 +1,66 @@
-## 链码安装过程
+## 打包和安装链码
 
-> 源码版本：Fabric 1.4 及更早版本，待更新
+> 源码版本：Fabric v3.1.5
 
-链码安装主要包括两个部分：
+链码生命周期由系统链码 `_lifecycle` 管理，分为打包、安装、批准和提交四步。**安装只把链码包保存到一个 Peer 上，不会使链码在通道中生效。**
 
-* 客户端封装安装消息；
-* Peer 节点处理请求。
+![链码生命周期](_images/chaincode_lifecycle.svg)
 
-### 客户端封装安装消息
+本章分析前两步，后两步见 [批准和提交链码定义](cc_instantiate.md)。
 
-客户端将链码的源码和环境等内容封装为一个链码安装打包文件（Chaincode Install Package，CIP），并传输到指定的 Peer 节点。此过程只需要跟 Peer 节点打交道。
+### 打包
 
-主要步骤包括：
+```bash
+peer lifecycle chaincode package basic.tar.gz --path ./basic --lang golang --label basic_1.0
+```
 
-* 首先是构造带签名的提案结构（SignedProposal）。
-	* 调用 `InitCmdFactory(isEndorserRequired, isOrdererRequired bool) (*ChaincodeCmdFactory, error)` 方法，初始化 EndoserClient（跟 Peer 通信）、BroadcastClient（跟 Orderer 通信）、Signer（签名操作）等辅助结构体。所有链码子命令都会执行该过程，会根据需求具体初始化不同的结构。
-	* 然后根据命令行参数进行解析，判断是根据传入的打包文件来直接读取 ChaincodeDeploymentSpec（CDS）结构，还是根据传入参数从本地链码源代码文件来构造生成。
-	* 以本地重新构造情况为例，首先根据命令行中传入的路径、名称等信息，构造生成 ChaincodeSpec（CS）结构。
-	* 利用 ChaincodeSpec 结构，结合链码包数据生成一个 ChaincodeDeploymentSpec 结构（chainID 为空），调用本地的 `install(msg proto.Message, cf *ChaincodeCmdFactory) error` 方法。
-	* install 方法基于传入的 ChaincodeDeploymentSpec 结构，构造一个对生命周期管理系统链码（LSCC）调用的 ChaincodeSpec 结构，其中，Type 为 ChaincodeSpec_GOLANG，ChaincodeId.Name 为“lscc”，Input 为 “install”+ChaincodeDeploymentSpec。进一步地，构造了一个 LSCC 的 ChaincodeInvocationSpec（CIS）结构，对 ChaincodeSpec 结构进行封装。
-	* 基于 LSCC 的 ChaincodeInvocationSpec 结构，添加头部结构，生成一个提案（Proposal）结构。其中，通道头部中类型为 ENDORSER_TRANSACTION，TxID 为对随机数+签名实体，进行 Hash。
-	* 对 Proposal 进行签名，转化为一个签名后的提案消息结构 SignedProposal。
-* 将带签名的提案结构通过 EndorserClient 经由 gRPC 通道发送给 Peer 的 `ProcessProposal(ctx context.Context, in *SignedProposal, opts ...grpc.CallOption) (*ProposalResponse, error)` 接口。
-* Peer 模拟运行生命周期链码的调用交易进行处理，检查格式、签名和权限等，通过则保存到本地文件系统。
+`internal/peer/lifecycle/chaincode/package.go#Packager.Package()` 在本地生成链码包，不需要连接 Peer。链码包包含两个文件：
 
-下图给出了链码安装过程中最为重要的 SignedProposal 数据结构，该结构对于大部分链码操作命令都是类似的，其中最重要的是 ChannelHeader 结构和 ChaincodeSpec 结构中参数的差异。
+* `metadata.json`：链码的路径、类型和标签（label）；
+* `code.tar.gz`：链码源码。
 
-![链码安装过程中所涉及的数据结构](_images/chaincode_install_structure.png)
+链码作为外部服务运行时，链码包中不含源码，`code.tar.gz` 中只有 `connection.json`，类型为 `ccaas`。这种链码包需要自行制作。
 
-*图片来源：[《区块链技术指南》](https://github.com/yeasy/blockchain_guide/blob/master/10_fabric_op/_images/chaincode_install_structure.png)，yeasy，[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。*
+链码包的 ID 由标签和链码包的 SHA-256 哈希组成，格式为 `标签:哈希`。**各组织的链码包可以不同**，例如使用不同的外部服务地址。
+
+### 安装
+
+每个需要背书的 Peer 都要安装链码包：
+
+```bash
+peer lifecycle chaincode install basic.tar.gz
+```
+
+#### 客户端发送请求
+
+`internal/peer/lifecycle/chaincode/install.go#Installer.Install()` 读取链码包，构造对 `_lifecycle` 的调用，函数名为 `InstallChaincode`。提案签名后发给目标 Peer。
+
+安装请求没有指定通道，也不经过排序服务。
+
+#### Peer 处理请求
+
+`core/chaincode/lifecycle/scc.go#SCC.Invoke()` 检查请求者的权限，默认要求是本组织的管理员。随后，`core/chaincode/lifecycle/lifecycle.go#ExternalFunctions.InstallChaincode()` 完成安装：
+
+1. 解析链码包，确认格式正确。
+2. `core/chaincode/persistence/persistence.go#Store.Save()` 把链码包保存到本地文件系统。
+3. 构建链码，过程见 [链码启动过程](chaincode_start.md#构建链码)。构建失败时删除链码包，返回错误。
+4. 通知生命周期缓存。如果本组织已经批准使用该链码包的定义，且定义已提交，就立即启动链码。
+
+安装成功后返回链码包 ID，批准链码定义时需要使用它。
+
+构建可能需要下载依赖，时间较长。安装的时限取 `chaincode.installTimeout` 和 `chaincode.executetimeout` 中较大的一个，前者的示例值为 300 秒。
+
+### 查询
+
+* `peer lifecycle chaincode queryinstalled` 列出已安装的链码包，以及引用它们的通道；
+* `peer lifecycle chaincode getinstalledpackage` 下载已安装的链码包；
+* `peer lifecycle chaincode calculatepackageid` 在本地计算链码包 ID。
+
+### 与早期版本的差异
+
+* **v2.5：** 过程相同，但保留了旧命令 `peer chaincode install`。
+* **v1.4：** 由系统链码 `lscc` 处理，安装时指定链码名称和版本，安装后不会构建链码。
+
+从 v3.0 起，Peer 不再部署 `lscc`，旧的安装命令也已移除。
+
+v1.4 的完整分析见 [`v1.4` 分支](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/process/cc_install.md)。

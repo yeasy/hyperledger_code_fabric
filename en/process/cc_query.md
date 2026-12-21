@@ -1,10 +1,38 @@
-## Chaincode Queries
+## Querying Chaincode
 
-> Source version: Fabric 1.4 and earlier, update pending
+> Source version: Fabric v3.1.5
 
-The main steps are as follows.
+A query runs a proposal and reads the response. **It does not submit a transaction to the ordering service**, so it never changes the ledger. If the chaincode function writes data, the writes are discarded.
 
-* Use the supplied parameters to construct a signed proposal and send it to the specified peer through endorserClient.
-* If the request succeeds, obtain the ProposalResponse and print the contents of proposalResp.Response.Payload.
+### Querying Through the Gateway
 
-Note the difference between invoke and query. A query returns the query result and does not require creating a SignedTx or sending it to the orderer.
+The client signs a proposal and calls `internal/pkg/gateway/evaluate.go#Server.Evaluate()`:
+
+1. Choose a peer that has the chaincode installed. Peers of the Gateway's own organization come first, and other organizations are used only if there are none. If the proposal contains transient data, only peers of its own organization are used by default.
+2. Send the proposal to that peer. If the peer is unavailable, try the next one.
+3. Return the result of the chaincode.
+
+### Querying from the Command Line
+
+```bash
+peer chaincode query -C mychannel -n basic -c '{"Args":["ReadAsset","asset1"]}'
+```
+
+`internal/peer/chaincode/query.go` uses the same function as the invoke command, `ChaincodeInvokeOrQuery()`. When its `invoke` parameter is false, it does not assemble or submit a transaction. The command can connect to only one peer.
+
+### How Reliable the Result Is
+
+The result comes from a single peer, so note the following:
+
+* **It may be out of date.** The peer may not have committed the latest blocks yet.
+* **No other organization has confirmed it.** Connect to a peer you trust, usually one of your own organization.
+* If you need a record of the query in the ledger, submit it as a transaction, as described in [Invoking Chaincode](cc_invoke.md).
+
+To query blocks and transactions in the ledger, use the system chaincode `qscc`. `core/scc/qscc/query.go#LedgerQuerier.Invoke()` handles its functions, such as `GetChainInfo`, `GetBlockByNumber` and `GetTransactionByID`.
+
+### Differences from Earlier Versions
+
+* **v2.5:** The process is the same.
+* **v1.4:** There is no Gateway service. The client sends the proposal directly to a peer.
+
+For the full v1.4 analysis, see the [`v1.4` branch](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/en/process/cc_query.md).
