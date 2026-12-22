@@ -4,9 +4,9 @@
 
 链码运行在独立的进程中，通过 gRPC 流与 Peer 通信。**Peer 既可以启动链码，也可以连接已经运行的链码服务。**
 
-整体过程如下图所示。
+两种方式的区别在于由谁发起连接，如下图中的蓝色箭头所示。
 
-![链码启动过程](_images/chaincode_start.svg)
+![Peer 与链码建立连接的两种方式](_images/chaincode_start.svg)
 
 ### 链码的结构
 
@@ -49,7 +49,7 @@ func main() {
 
 以下情况会启动链码：
 
-* **链码定义提交后，或 Peer 重启后。** `core/chaincode/lifecycle/cache.go#Cache.update()` 发现某个链码已提交定义、已获本组织批准并已安装，就通知 `core/chaincode/lifecycle/custodian.go#ChaincodeCustodian.Work()` 在后台启动。
+* **满足启动条件时，包括 Peer 重启后。** 链码定义已提交、本组织已批准、链码包已安装，三者齐备时，`core/chaincode/lifecycle/cache.go#Cache` 把链码加入队列，由 `core/chaincode/lifecycle/custodian.go#ChaincodeCustodian.Work()` 在后台启动。
 * **收到交易时。** 链码尚未运行，则由 `core/chaincode/chaincode_support.go#ChaincodeSupport.Launch()` 启动，交易等待启动完成。
 
 多笔交易同时到达时，只启动一次，其余交易等待同一个结果。
@@ -89,7 +89,7 @@ func main() {
 3. Peer 发送 `READY`，其中包含批量读写的参数。
 4. 链码可以开始处理交易，过程见 [链码执行过程](peer_callChaincode.md)。
 
-启动时间不能超过 `chaincode.startuptimeout`，示例值为 300 秒。连接断开后，Peer 注销该链码，下一笔交易到达时重新启动。
+启动时间（包括构建）不能超过 `chaincode.startuptimeout`，示例值为 300 秒。连接断开后，Peer 注销该链码，下一笔交易到达时重新启动。
 
 ### 系统链码
 

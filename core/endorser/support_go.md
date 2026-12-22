@@ -2,56 +2,60 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-实现endorser.Support接口，endorser常用功能。
+SupportImpl 结构实现 endorser.Support 接口，封装 Endorser 需要的其他组件的功能。
 
 #### IsSysCCAndNotInvokableExternal
 
-返回chaincode是否系统chaincode并且不能外部调用。
+检查链码是否为不允许外部调用的系统链码。
 
 #### GetTxSimulator
 
-返回peer账本的交易模拟器。一个client有多个交易模拟器，是用txid进行区分的。
+返回指定通道账本的交易模拟器。每个交易使用单独的模拟器，用 txid 区分。
 
 #### GetHistoryQueryExecutor
 
-返回peer账本的HistoryQueryExecutor
+返回指定通道账本的历史查询器（HistoryQueryExecutor）。
 
 #### GetTransactionByID
 
-根据txid获得交易信息
+根据 txid 获得交易信息。
+
+#### GetLedgerHeight
+
+返回指定通道账本的区块高度。
 
 #### IsSysCC
 
-是否是系统chaincode
+检查链码是否为系统链码。
+
+#### GetChaincodeDeploymentSpecFS
+
+从本地文件系统读取已安装链码的 ChaincodeDeploymentSpec。
 
 #### Execute
 
-执行提案proposal
+用已配置的装饰器（decorator）处理链码输入，然后调用 `ChaincodeSupport.Execute()` 执行链码。
 
-* 如果是部署chaincode，调用Execute
-* 如果是执行chaincode，先装饰chaincode input，然后执行ExecuteChaincode
+#### ExecuteLegacyInit
+
+实例化或升级链码时，启动链码并执行其 `Init()` 方法。
 
 #### GetChaincodeDefinition
 
-返回chaincode的resourcesconfig.ChaincodeDefinition结构
+返回链码的 ccprovider.ChaincodeDefinition 结构。
 
 #### CheckACL
 
-检查签名proposal是否符合ACL策略
+检查签名提案是否符合通道的 ACL 策略。
 
 #### IsJavaCC
 
-是否java chaincode
+检查链码是否用 Java 编写。
 
 #### CheckInstantiationPolicy
 
-检查账本的实例化策略和chaincode ChaincodeDefinition是否一致
+检查链码定义中的实例化策略与本地安装包中的是否一致。
 
 #### GetApplicationConfig
 
-获得channel的SharedConfig配置
-
-#### shorttxid
-
-缩短txid，最多缩短到8位。
-
+获得通道的应用（Application）配置。

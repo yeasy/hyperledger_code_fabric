@@ -1,47 +1,103 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="574" viewBox="0 0 1100 574" font-family='Arial, Helvetica, sans-serif' role="img" aria-labelledby="title">
-  <title id="title">How an orderer handles Broadcast</title>
-  <rect width="1100" height="574" fill="#fff"/>
-  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">Orderer · Handler.ProcessMessage()</text>
-  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   Read a message</text>
-  <text x="41" y="152" font-size="21" fill="#162f49">Read messages from the gRPC stream</text>
-  <text x="41" y="178" font-size="21" fill="#162f49">and process them one at a time.</text>
-  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="219" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="219" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="255" font-size="22" font-weight="700" fill="#245aa5">2   Find the channel</text>
-  <text x="41" y="291" font-size="21" fill="#162f49">Look up the channel by its ID. Separate</text>
-  <text x="41" y="317" font-size="21" fill="#162f49">transactions from config updates.</text>
-  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="358" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="20" y="358" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="41" y="394" font-size="22" font-weight="700" fill="#984f0e">3   Check the message</text>
-  <text x="41" y="430" font-size="21" fill="#162f49">Apply each filter in turn. For a config</text>
-  <text x="41" y="456" font-size="21" fill="#162f49">update, also compute the new config.</text>
-  <rect x="570" y="80" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="80" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="116" font-size="22" font-weight="700" fill="#08786f">4   Wait for the consenter</text>
-  <text x="591" y="152" font-size="21" fill="#162f49">A Raft node waits here if it lags behind</text>
-  <text x="591" y="178" font-size="21" fill="#162f49">or has too many blocks in flight.</text>
-  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="219" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="219" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="255" font-size="22" font-weight="700" fill="#08786f">5   Submit it for consensus</text>
-  <text x="591" y="291" font-size="21" fill="#162f49">Call Order() for a transaction and</text>
-  <text x="591" y="317" font-size="21" fill="#162f49">Configure() for a config transaction.</text>
-  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="358" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="570" y="358" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="591" y="394" font-size="22" font-weight="700" fill="#245aa5">6   Return the status</text>
-  <text x="591" y="430" font-size="21" fill="#162f49">On success, read the next message.</text>
-  <text x="591" y="456" font-size="21" fill="#162f49">On failure, close the stream.</text>
-  <path d="M532 414.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
-  <path d="M20 504 H1080" stroke="#ccc"/>
-  <text x="550" y="541" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">SUCCESS means that the consenter accepted the message, not that it is in a block.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 680" width="720" height="680" role="img" aria-labelledby="orderer-common-broadcast-t orderer-common-broadcast-d" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#161616">
+<title id="orderer-common-broadcast-t">How one Broadcast message is checked and routed</title>
+<desc id="orderer-common-broadcast-d">The orderer reads a message from the stream, confirms that the channel exists and that this node is a consenter, and splits by channel header type. A normal message is checked against maintenance mode and the filters. A config update runs the filters, computes the new config, wraps it in a signed CONFIG message and is checked again. Both then wait for the consensus module and call Order or Configure. After SUCCESS the orderer reads the next message. Red marks the status returned when a step fails, after which the stream ends.</desc>
+<defs><marker id="orderer-common-broadcast-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#6F6F6F"/></marker><marker id="orderer-common-broadcast-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#FA4D56"/></marker><marker id="orderer-common-broadcast-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#0F62FE"/></marker></defs>
+<rect width="720" height="680" fill="#FFFFFF"/>
+<rect x="106" y="184" width="216" height="290" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="398" y="184" width="216" height="290" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="250" y="8" width="220" height="32" rx="16" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="360" y="28.5" text-anchor="middle">Read a message from the stream</text>
+<path d="M360 40V55" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<path d="M234 56H486L500 76L486 96H234L220 76Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="360" y="80.5" text-anchor="middle">Channel exists, node is a consenter?</text>
+<rect x="618" y="63.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="666" y="80.3" font-size="12" text-anchor="middle">BAD_REQUEST</text>
+<path d="M500 76H617" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<text x="560" y="70" font-size="12.5" text-anchor="middle" fill="#393939">no</text>
+<path d="M360 96V113" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<text x="367" y="109" font-size="12.5" fill="#393939">yes</text>
+<path d="M304 114H416L430 132L416 150H304L290 132Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="360" y="136.5" text-anchor="middle">Header type?</text>
+<rect x="618" y="119.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="666" y="136.3" font-size="12" text-anchor="middle">BAD_REQUEST</text>
+<path d="M430 132H617" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<text x="525" y="126" font-size="12" text-anchor="middle" fill="#393939">CONFIG</text>
+<text x="525" y="147" font-size="12" text-anchor="middle" fill="#393939">ORDERER_TRANSACTION</text>
+<text x="118" y="204" font-weight="600">Normal</text>
+<text x="410" y="204" font-weight="600">Config</text>
+<path d="M290 132H214V215" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<text x="222" y="126" font-size="12.5" fill="#393939">other</text>
+<path d="M360 150V167H506V215" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="387.1" y="159" width="93.8" height="17" fill="#FFFFFF"/>
+<text x="434" y="171" font-size="12" text-anchor="middle" fill="#393939">CONFIG_UPDATE</text>
+<rect x="116" y="216" width="196" height="34" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="214" y="237.5" text-anchor="middle">Not in maintenance mode</text>
+<rect x="6" y="213" width="96" height="40" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="54" y="229.8" font-size="12" text-anchor="middle">SERVICE_</text>
+<text x="54" y="244.8" font-size="12" text-anchor="middle">UNAVAILABLE</text>
+<path d="M116.0 233H103" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<path d="M214 250V265" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="116" y="266" width="196" height="84" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="214" y="285.5" text-anchor="middle">Filters: message is valid</text>
+<text x="214" y="303.5" font-size="12.5" text-anchor="middle" fill="#525252">not empty</text>
+<text x="214" y="321.5" font-size="12.5" text-anchor="middle" fill="#525252">within AbsoluteMaxBytes</text>
+<text x="214" y="339.5" font-size="12.5" text-anchor="middle" fill="#525252">signer certificate not expired</text>
+<rect x="6" y="295.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="54" y="312.3" font-size="12" text-anchor="middle">BAD_REQUEST</text>
+<path d="M116.0 308H103" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<path d="M214 350V365" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="116" y="366" width="196" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="214" y="386.5" text-anchor="middle">Filters: signer may write</text>
+<text x="214" y="404.5" font-size="12.5" text-anchor="middle" fill="#525252">/Channel/Writers</text>
+<rect x="6" y="378.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="54" y="395.3" font-size="12" text-anchor="middle">FORBIDDEN</text>
+<path d="M116.0 391H103" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<path d="M214 416V503" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="408" y="216" width="196" height="34" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="506" y="237.5" text-anchor="middle">Run the same filters</text>
+<rect x="618" y="213" width="96" height="40" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="666" y="229.8" font-size="12" text-anchor="middle">BAD_REQUEST</text>
+<text x="666" y="244.8" font-size="12" text-anchor="middle">FORBIDDEN</text>
+<path d="M604.0 233H617" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<path d="M506 250V265" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="408" y="266" width="196" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="506" y="286.5" text-anchor="middle">Compute the new config</text>
+<text x="506" y="304.5" font-size="12.5" text-anchor="middle" fill="#525252">checks versions and signatures</text>
+<rect x="618" y="278.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="666" y="295.3" font-size="12" text-anchor="middle">BAD_REQUEST</text>
+<path d="M604.0 291H617" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<path d="M506 316V331" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="408" y="332" width="196" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="506" y="352.5" text-anchor="middle">Wrap as a CONFIG message</text>
+<text x="506" y="370.5" font-size="12.5" text-anchor="middle" fill="#525252">signed by this orderer</text>
+<path d="M506 382V397" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="408" y="398" width="196" height="66" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="506" y="417.5" text-anchor="middle">Check again</text>
+<text x="506" y="435.5" font-size="12.5" text-anchor="middle" fill="#525252">run the filters</text>
+<text x="506" y="453.5" font-size="12.5" text-anchor="middle" fill="#525252">check consensus migration rules</text>
+<rect x="618" y="411" width="96" height="40" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="666" y="427.8" font-size="12" text-anchor="middle">BAD_REQUEST</text>
+<text x="666" y="442.8" font-size="12" text-anchor="middle">FORBIDDEN</text>
+<path d="M604.0 431H617" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<path d="M506 464V503" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="116" y="504" width="488" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="360" y="524.5" text-anchor="middle">WaitReady(): wait for the consensus module</text>
+<text x="360" y="542.5" font-size="12.5" text-anchor="middle" fill="#525252">a Raft leader may block here and slow clients down; SmartBFT returns</text>
+<rect x="618" y="509" width="96" height="40" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="666" y="525.8" font-size="12" text-anchor="middle">SERVICE_</text>
+<text x="666" y="540.8" font-size="12" text-anchor="middle">UNAVAILABLE</text>
+<path d="M604 529H617" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<path d="M360 554V569" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="116" y="570" width="488" height="34" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="360" y="591.5" text-anchor="middle">Hand over: Order() for normal, Configure() for config</text>
+<rect x="618" y="567" width="96" height="40" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="666" y="583.8" font-size="12" text-anchor="middle">SERVICE_</text>
+<text x="666" y="598.8" font-size="12" text-anchor="middle">UNAVAILABLE</text>
+<path d="M604 587H617" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<path d="M360 604V619" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="190" y="620" width="340" height="50" rx="20" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
+<text x="360" y="640.5" text-anchor="middle">Return SUCCESS, read the next message</text>
+<text x="360" y="658.5" font-size="12.5" text-anchor="middle" fill="#525252">accepted or sent to the leader, not yet in a block</text>
+<rect x="556" y="638" width="18" height="14" rx="3" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="580" y="650" font-size="12.5" fill="#525252">the stream ends</text>
 </svg>

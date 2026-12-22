@@ -2,9 +2,9 @@
 
 > 源码版本：Fabric v3.1.5
 
-`orderer` 命令的入口是 `cmd/orderer/main.go`，它只调用 `orderer/common/server/main.go#Main()`。整体过程如下图所示。
+`orderer` 命令的入口是 `cmd/orderer/main.go`，它只调用 `orderer/common/server/main.go#Main()`。下图列出启动的五个阶段，蓝色表示接口已经可用，虚线表示还不处理请求。
 
-![Orderer 节点启动过程](_images/orderer_common_server_Start.svg)
+![排序节点启动时各接口何时可用](_images/orderer_common_server_Start.svg)
 
 命令行支持两个子命令：`start` 启动节点，也是默认命令；`version` 输出版本信息。
 
@@ -21,7 +21,7 @@
 
 **v3.x 不再支持系统通道。** 节点根据 `General.BootstrapMethod` 决定后续动作：
 
-* `none`：调用 `verifyNoSystemChannel()` 和 `verifyNoSystemChannelJoinBlock()`，确认账本和待加入的通道中都没有系统通道，否则停止启动；
+* `none`（默认值）：调用 `verifyNoSystemChannel()` 和 `verifyNoSystemChannelJoinBlock()`，确认账本和待加入的通道中都没有系统通道，否则停止启动；
 * `file`：直接报错退出。早期版本用这种方式从创世区块创建系统通道。
 
 因此，仍有系统通道的网络必须先移除系统通道，再升级到 v3.x。
@@ -56,7 +56,7 @@
 1. `newAdminServer()` 创建管理服务，注册通道参与 API（`/participation/v1/`），示例配置中监听 `127.0.0.1:9443`。`osnadmin` 命令访问的就是该接口。
 2. `NewServer()` 创建处理 `Broadcast` 和 `Deliver` 请求的对象。
 3. 使用单独的集群监听端口时，启动集群服务器。
-4. `General.Throttling.Rate` 大于 0 时，启用 `ThrottlingAtomicBroadcast` 限流，按客户端和组织两个维度控制提交速率。限流依赖客户端证书，因此只对使用双向 TLS 的连接生效。
+4. `General.Throttling.Rate` 大于 0 时，启用 `ThrottlingAtomicBroadcast` 限流。该值是每秒提交交易的总上限，在活跃的客户端之间平分，也在组织之间平分。限流依赖客户端证书，因此只对使用双向 TLS 的连接生效。
 5. 注册 `AtomicBroadcast` 服务，启动 gRPC 服务器，开始处理请求。
 
 ### 与早期版本的差异

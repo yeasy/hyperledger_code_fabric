@@ -1,61 +1,93 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="713" viewBox="0 0 1100 713" font-family='Arial, Helvetica, sans-serif' role="img" aria-labelledby="title">
-  <title id="title">How a peer commits a block</title>
-  <rect width="1100" height="713" fill="#fff"/>
-  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">Peer · From receipt to commit</text>
-  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   Receive and verify the block</text>
-  <text x="41" y="152" font-size="21" fill="#162f49">Check the number, the hash chain and</text>
-  <text x="41" y="178" font-size="21" fill="#162f49">the orderer signatures.</text>
-  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="219" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="219" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="255" font-size="22" font-weight="700" fill="#245aa5">2   Add it to the buffer</text>
-  <text x="41" y="291" font-size="21" fill="#162f49">Sort blocks by number and take them</text>
-  <text x="41" y="317" font-size="21" fill="#162f49">out in order.</text>
-  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="358" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="20" y="358" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="41" y="394" font-size="22" font-weight="700" fill="#984f0e">3   Validate the transactions</text>
-  <text x="41" y="430" font-size="21" fill="#162f49">Check formats, signatures, duplicates and</text>
-  <text x="41" y="456" font-size="21" fill="#162f49">endorsement policies in parallel.</text>
-  <path d="M275 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="497" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="20" y="497" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="41" y="533" font-size="22" font-weight="700" fill="#08786f">4   Collect private data</text>
-  <text x="41" y="569" font-size="21" fill="#162f49">Look in the cache, the transient store</text>
-  <text x="41" y="595" font-size="21" fill="#162f49">and then other peers.</text>
-  <rect x="570" y="80" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="570" y="80" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="591" y="116" font-size="22" font-weight="700" fill="#984f0e">5   Check read conflicts</text>
-  <text x="591" y="152" font-size="21" fill="#162f49">Compare read versions in order and</text>
-  <text x="591" y="178" font-size="21" fill="#162f49">prepare the state updates.</text>
-  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="219" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="219" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="255" font-size="22" font-weight="700" fill="#08786f">6   Store the block</text>
-  <text x="591" y="291" font-size="21" fill="#162f49">Store the private data first, then append</text>
-  <text x="591" y="317" font-size="21" fill="#162f49">the block to the block files.</text>
-  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="358" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="358" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="394" font-size="22" font-weight="700" fill="#08786f">7   Update the databases</text>
-  <text x="591" y="430" font-size="21" fill="#162f49">Update the state database and the</text>
-  <text x="591" y="456" font-size="21" fill="#162f49">history database.</text>
-  <path d="M825 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="497" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="570" y="497" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="591" y="533" font-size="22" font-weight="700" fill="#245aa5">8   Notify clients</text>
-  <text x="591" y="569" font-size="21" fill="#162f49">The Gateway reports commit status. The</text>
-  <text x="591" y="595" font-size="21" fill="#162f49">event service delivers the block.</text>
-  <path d="M532 553.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
-  <path d="M20 643 H1080" stroke="#ccc"/>
-  <text x="550" y="680" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">Invalid transactions stay in the block but do not update the world state.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 544" width="720" height="544" role="img" aria-labelledby="peer-commit-t peer-commit-d" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#161616">
+<title id="peer-commit-t">From receiving a block to writing it</title>
+<desc id="peer-commit-d">Five stages from top to bottom. Receive: check the block number, hash chain and signatures, put the block in a buffer and take blocks out one at a time by number. Validate: check signatures and endorsements of several transactions in parallel, then remove duplicate transaction IDs. Private data: look in the data received with the block, then in the transient store, then on other member peers. After a timeout the gap is recorded and processing continues. Conflicts: compare read set versions and rerun range queries one transaction at a time in order, so earlier writes affect later results. Write: private data store, block files, state database and history database in that order, with a write lock held while the state is updated.</desc>
+<defs><marker id="peer-commit-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#6F6F6F"/></marker><marker id="peer-commit-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#FA4D56"/></marker><marker id="peer-commit-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#0F62FE"/></marker></defs>
+<rect width="720" height="544" fill="#FFFFFF"/>
+<rect x="8" y="8" width="704" height="70" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="8" y="94" width="704" height="94" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="8" y="204" width="704" height="94" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="8" y="314" width="704" height="94" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="8" y="424" width="704" height="112" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<text x="18" y="40" font-weight="600">Receive</text>
+<text x="18" y="58" font-size="12.5" fill="#525252">block by block</text>
+<rect x="118" y="18" width="184" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="210" y="38.5" text-anchor="middle">Receive a block</text>
+<text x="210" y="56.5" font-size="12.5" text-anchor="middle" fill="#525252">from an orderer</text>
+<path d="M302 43H318" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<rect x="319" y="18" width="184" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="411" y="38.5" text-anchor="middle">Check the block</text>
+<text x="411" y="56.5" font-size="12.5" text-anchor="middle" fill="#525252">number, hash, signatures</text>
+<path d="M503 43H519" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<rect x="520" y="18" width="184" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="612" y="38.5" text-anchor="middle">Take by number</text>
+<text x="612" y="56.5" font-size="12.5" text-anchor="middle" fill="#525252">one block at a time</text>
+<text x="18" y="138" font-weight="600">Validate</text>
+<text x="18" y="156" font-size="12.5" fill="#525252">in parallel</text>
+<rect x="113" y="99" width="390" height="56" rx="8" fill="#E8EAED" stroke="#A8A8A8" stroke-width="1"/>
+<rect x="118" y="104" width="122" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="179" y="122.5" text-anchor="middle">Tx 1</text>
+<text x="179" y="140.5" font-size="12.5" text-anchor="middle" fill="#525252">signature, policy</text>
+<rect x="247" y="104" width="122" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="308" y="122.5" text-anchor="middle">Tx 2</text>
+<text x="308" y="140.5" font-size="12.5" text-anchor="middle" fill="#525252">signature, policy</text>
+<rect x="376" y="104" width="122" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="437" y="122.5" text-anchor="middle">Tx 3</text>
+<text x="437" y="140.5" font-size="12.5" text-anchor="middle" fill="#525252">signature, policy</text>
+<rect x="520" y="104" width="184" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="612" y="122.5" text-anchor="middle">Drop duplicate tx IDs</text>
+<text x="612" y="140.5" font-size="12.5" text-anchor="middle" fill="#525252">the first one is kept</text>
+<path d="M503 127H519" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<text x="314" y="174" font-size="12.5" text-anchor="middle" fill="#393939">checked together, by default one per CPU core</text>
+<text x="18" y="248" font-weight="600">Private data</text>
+<text x="18" y="266" font-size="12.5" fill="#525252">one by one</text>
+<rect x="118" y="214" width="114" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="175" y="241.5" font-size="13.5" text-anchor="middle">With the block</text>
+<path d="M232 237H254" fill="none" stroke="#6F6F6F" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#peer-commit-a)"/>
+<rect x="255" y="214" width="114" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="312" y="241.5" font-size="13.5" text-anchor="middle">Transient store</text>
+<path d="M369 237H391" fill="none" stroke="#6F6F6F" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#peer-commit-a)"/>
+<rect x="392" y="214" width="114" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="449" y="241.5" font-size="13.5" text-anchor="middle">Other members</text>
+<path d="M506 237H519" fill="none" stroke="#6F6F6F" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#peer-commit-a)"/>
+<rect x="520" y="214" width="184" height="46" rx="6" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
+<text x="612" y="232.5" text-anchor="middle">Record the gap, go on</text>
+<text x="612" y="250.5" font-size="12.5" text-anchor="middle" fill="#525252">filled in later</text>
+<text x="314" y="284" font-size="12.5" text-anchor="middle" fill="#393939">next place only if missing; up to 60 s for other peers</text>
+<text x="18" y="358" font-weight="600">Conflicts</text>
+<text x="18" y="376" font-size="12.5" fill="#525252">in tx order</text>
+<rect x="118" y="324" width="114" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="175" y="351.5" text-anchor="middle">Tx 1</text>
+<path d="M232 347H254" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<rect x="255" y="324" width="114" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="312" y="351.5" text-anchor="middle">Tx 2</text>
+<path d="M369 347H391" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<rect x="392" y="324" width="114" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="449" y="351.5" text-anchor="middle">Tx 3</text>
+<path d="M506 347H519" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<rect x="520" y="324" width="184" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="612" y="342.5" text-anchor="middle">Writes of valid txs</text>
+<text x="612" y="360.5" font-size="12.5" text-anchor="middle" fill="#525252">merged into one batch</text>
+<text x="314" y="394" font-size="12.5" text-anchor="middle" fill="#393939">read versions, range queries rerun; earlier writes affect later txs</text>
+<text x="18" y="477" font-weight="600">Write</text>
+<text x="18" y="495" font-size="12.5" fill="#525252">fixed order</text>
+<path d="M118 441A65 7 0 0 1 248 441V489A65 7 0 0 1 118 489Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/><path d="M118 441A65 7 0 0 0 248 441" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="183" y="464" font-weight="600" text-anchor="middle">Private data</text>
+<text x="183" y="482" font-size="12.5" text-anchor="middle" fill="#525252">members only</text>
+<path d="M248 468H269" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<path d="M270 441A65 7 0 0 1 400 441V489A65 7 0 0 1 270 489Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/><path d="M270 441A65 7 0 0 0 400 441" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="335" y="464" font-weight="600" text-anchor="middle">Block files</text>
+<text x="335" y="482" font-size="12.5" text-anchor="middle" fill="#525252">invalid txs too</text>
+<path d="M400 468H421" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<path d="M422 441A65 7 0 0 1 552 441V489A65 7 0 0 1 422 489Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/><path d="M422 441A65 7 0 0 0 552 441" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="487" y="464" font-weight="600" text-anchor="middle">State DB</text>
+<text x="487" y="482" font-size="12.5" text-anchor="middle" fill="#525252">write lock held</text>
+<path d="M552 468H573" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<path d="M574 441A65 7 0 0 1 704 441V489A65 7 0 0 1 574 489Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/><path d="M574 441A65 7 0 0 0 704 441" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="639" y="464" font-weight="600" text-anchor="middle">History DB</text>
+<text x="639" y="482" font-size="12.5" text-anchor="middle" fill="#525252">optional</text>
+<text x="411" y="521" font-size="12.5" text-anchor="middle" fill="#393939">new simulations wait while the state database is updated</text>
+<path d="M360 78V93" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<path d="M360 188V203" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<path d="M360 298V313" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<path d="M360 408V423" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
 </svg>

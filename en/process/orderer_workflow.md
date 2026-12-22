@@ -4,9 +4,9 @@
 
 The ordering service receives transactions from clients, fixes their order on each channel, groups them into blocks and delivers the blocks to peers. **It only orders transactions. It does not run chaincode or decide whether a transaction is valid.** Peers do that.
 
-The diagram shows the overall workflow.
+The diagram compares the path of a transaction under the two consensus types. They differ in which nodes receive the transaction, who checks the block and how many signatures the block carries.
 
-![How the ordering service works](_images/orderer_workflow.svg)
+![The path of a transaction on Raft and SmartBFT channels](_images/orderer_workflow.svg)
 
 ### External Interfaces
 
@@ -15,7 +15,7 @@ An ordering node (orderer) implements the `AtomicBroadcast` gRPC service, which 
 * `Broadcast`: clients submit transactions or config updates. See [How an Orderer Handles Broadcast Requests](orderer_broadcast.md).
 * `Deliver`: peers or clients pull a range of blocks. See [How an Orderer Handles Deliver Requests](orderer_deliver.md).
 
-A separate admin service handles joining, removing and listing channels.
+A separate admin service handles joining, removing and listing channels. Since v3.1.2, it can also submit config updates and fetch blocks.
 
 ### Channels and Consenters
 
@@ -24,7 +24,7 @@ Each orderer manages its channels through `orderer/common/multichannel/registrar
 * **Consenter:** It takes part in consensus and has an `orderer/common/multichannel/chainsupport.go#ChainSupport` object. This object holds the channel configuration, ledger, message processor, block cutter, block writer and consensus module.
 * **Follower:** It does not take part in consensus. It only pulls blocks from other orderers, through `orderer/common/follower/follower_chain.go#Chain`.
 
-A follower does not serve `Broadcast` or `Deliver` requests. When a config block shows that the follower has become a consenter, it calls `orderer/common/multichannel/registrar.go#Registrar.SwitchFollowerToChain()` to change roles. A Raft consenter that is removed from a channel becomes a follower through `Registrar.SwitchChainToFollower()`.
+A follower does not serve `Broadcast` or `Deliver` requests. When a config block shows that the follower has become a consenter, it calls `orderer/common/multichannel/registrar.go#Registrar.SwitchFollowerToChain()` to change roles. A Raft consenter that is removed from a channel becomes a follower through `Registrar.SwitchChainToFollower()`. A SmartBFT consenter that is removed only stops taking part in consensus. It becomes a follower after a restart.
 
 Consensus modules are plugins that implement the `orderer/consensus/consensus.go#Chain` interface. `ConsensusType` in the channel configuration selects the plugin:
 

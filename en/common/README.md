@@ -12,7 +12,7 @@ The `common` directory contains code shared by peers and orderers. Channel confi
 
 ### Policies
 
-* **`policies`** manages policies in a tree that follows the levels of the channel configuration, such as `/Channel/Application/Writers`. An implicit meta policy combines the policies of the same name one level down, as in `MAJORITY Admins`.
+* **`policies`** manages policies in a tree that follows the levels of the channel configuration, such as `/Channel/Application/Writers`. An implicit meta policy combines the policies with a given name one level down, as in `MAJORITY Admins`.
 * **`cauthdsl`** implements signature policies, which are evaluated against the identities of the signers.
 * **`policydsl`** parses policy expressions such as `AND('Org1MSP.member','Org2MSP.member')`.
 
@@ -24,7 +24,7 @@ For the full process, see [Channel Configuration Updates and Policies](../proces
 
 * **`ledger/blkstorage`** appends blocks to files and indexes them. `common/ledger/blkstorage/blockstore.go#BlockStore` provides the read and write interface. Both peers and orderers use it.
 * **`deliver`** delivers blocks. `common/deliver/deliver.go#Handler.Handle()` handles client requests. See [Handling Deliver Calls](../process/orderer_deliver.md).
-* **`deliverclient`** is the client that peers use to pull blocks from orderers. See [How a Peer Commits a Block](../process/peer_commit.md).
+* **`deliverclient`** is the client that pulls blocks from orderers. Both peers and orderers use it. See [How a Peer Commits a Block](../process/peer_commit.md).
 
 ### Other Packages
 

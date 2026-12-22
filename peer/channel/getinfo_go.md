@@ -2,15 +2,11 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-`peer channel`getinfo命令的入口。
+`peer channel getinfo` 命令的入口。
 
-命令处理函数是getinfo，首先通过 InitCmdFactory 进行初始化，然后再调用getBlockChainInfo获取信息，流程如下。
+处理函数 `getinfo()` 先调用 InitCmdFactory 进行初始化，再调用 `getBlockChainInfo()` 获取信息，流程如下。
 
-* 构造qscc类型的chaincode执行描述结构 ChaincodeInvocationSpec
-* 调用CreateProposalFromCIS创建交易proposal
-* 对proposal进行签名
-* EndorserClient.ProcessProposal发送给eddorser进行背书
-* 获得chaincode执行结果，解码获得BlockchainInfo结构信息进行返回
-
-
-
+* 构造 ChaincodeInvocationSpec 结构，调用系统链码 qscc 的 GetChainInfo 方法，参数为通道 ID；
+* 调用 `CreateProposalFromCIS()` 创建提案，并签名；
+* 调用 `EndorserClient.ProcessProposal()` 发送给 Peer；
+* 从应答中解码出 BlockchainInfo 结构，以 JSON 格式输出。

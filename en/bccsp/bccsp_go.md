@@ -2,9 +2,9 @@
 
 > Source version: Fabric 1.4 and earlier
 
-* The BCCSP interface defines methods for cryptographic operations, including encryption, decryption, signing, signature verification, hashing, and key lifecycle management.
+The BCCSP interface defines cryptographic operations: encryption, decryption, signing, signature verification, hashing, and key management.
 
-```golang
+```go
 type BCCSP interface {
 
 	// KeyGen generates a key using opts.

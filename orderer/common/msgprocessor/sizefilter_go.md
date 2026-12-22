@@ -2,20 +2,21 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-消息长度过滤器实现。
+消息大小过滤器的实现。
 
 ```go
-// Support defines the subset of the channel support required to create this filter
-type Support interface {
-	BatchSize() *ab.BatchSize
+// SizeFilterResources defines the subset of the channel resources required to create this filter
+type SizeFilterResources interface {
+	// OrdererConfig returns the config.Orderer for the channel and whether the Orderer config exists
+	OrdererConfig() (channelconfig.Orderer, bool)
 }
 
 // MaxBytesRule implements the Rule interface.
 type MaxBytesRule struct {
-	support Support
+	resources SizeFilterResources
 }
 ```
 
-NewSizeFilter创建一个消息过滤器，在消息超过最大长度时拒绝消息。
+NewSizeFilter 创建一个消息大小过滤器。
 
-Apply取出配置的最大消息长度，与收到的消息长度比较，超出则报错。
+Apply 比较消息大小与通道配置中的 `BatchSize.AbsoluteMaxBytes`，超出时返回错误。

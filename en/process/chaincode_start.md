@@ -4,9 +4,9 @@
 
 Chaincode runs in its own process and communicates with the peer over a gRPC stream. **A peer can either start the chaincode or connect to a chaincode service that is already running.**
 
-The diagram shows the overall process.
+The two ways differ in which side opens the connection, shown by the blue arrows in the diagram.
 
-![Chaincode startup](_images/chaincode_start.svg)
+![Two ways for a peer and chaincode to connect](_images/chaincode_start.svg)
 
 ### Chaincode Structure
 
@@ -49,7 +49,7 @@ The chaincode interface lives in a separate repository, `fabric-chaincode-go`. M
 
 Chaincode starts in these cases:
 
-* **After its definition is committed, or after the peer restarts.** When `core/chaincode/lifecycle/cache.go#Cache.update()` finds a chaincode that has a committed definition, is approved by this organization and is installed, it notifies `core/chaincode/lifecycle/custodian.go#ChaincodeCustodian.Work()`, which starts the chaincode in the background.
+* **When the conditions are met, including after a peer restart.** Once the definition is committed, this organization has approved it and the package is installed, `core/chaincode/lifecycle/cache.go#Cache` puts the chaincode in a queue, and `core/chaincode/lifecycle/custodian.go#ChaincodeCustodian.Work()` starts it in the background.
 * **When a transaction arrives.** If the chaincode is not running, `core/chaincode/chaincode_support.go#ChaincodeSupport.Launch()` starts it, and the transaction waits.
 
 If several transactions arrive at once, the chaincode starts only once and all of them wait for the same result.
@@ -89,7 +89,7 @@ Whichever side opens the connection, the remaining steps are the same. `core/cha
 3. The peer sends `READY`, which includes the settings for batched reads and writes.
 4. The chaincode can now process transactions. See [Chaincode Execution](peer_callChaincode.md).
 
-Startup must finish within `chaincode.startuptimeout`, which is 300 seconds in the sample configuration. If the connection is lost, the peer deregisters the chaincode and starts it again when the next transaction arrives.
+Startup, including the build, must finish within `chaincode.startuptimeout`, which is 300 seconds in the sample configuration. If the connection is lost, the peer deregisters the chaincode and starts it again when the next transaction arrives.
 
 ### System Chaincodes
 

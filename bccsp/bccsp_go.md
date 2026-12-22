@@ -2,9 +2,9 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-* BCCSP 接口：定义密码学相关操作，包括加解密、签名和验证、签名、Hash、Key 的生命周期管理等方法。
+BCCSP 接口定义密码学相关操作，包括加解密、签名、验签、哈希计算和密钥管理。
 
-```golang
+```go
 type BCCSP interface {
 
 	// KeyGen generates a key using opts.

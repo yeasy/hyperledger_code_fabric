@@ -2,14 +2,14 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-join 过程也十分简单，主要是 peer 完成。
+`peer channel join` 命令的入口。客户端只负责构造和发送提案，加入通道的工作由 Peer 完成。
 
-同样的，首先通过 InitCmdFactory 进行初始化。
+签名提案的结构如下图所示，浅蓝色字段是加入通道特有的内容。
 
-![Signed Proposal 结构](../_images/signed_proposal.png)
+![加入通道时的 SignedProposal 结构](../_images/signed_proposal.svg)
 
-* 客户端首先创建一个 ChaincodeSpec 结构，其 input 中的 Args 第一个参数是 CSCC.JoinChain（指定调用配置链码的操作），第二个参数为所加入通道的初始区块。
-* 利用 CS 构造一个 ChaincodeInvocationSpec 结构。
-* 利用 CIS，创建 Proposal 结构并进行签名，channel 头部类型为 CONFIG。
-* 客户端通过 gRPC 将 Proposal 发给 Endorser，调用 ProcessProposal() 方法进行处理，主要通过配置系统链码进行本地链的初始化工作，并通过获取通道的配置来得到 Ordering 服务地址。
-* 初始化完成后，即可收到来自通道内的 Gossip 消息等。
+* 客户端读取 `-b` 指定的创世区块文件，创建 ChaincodeSpec（CS）结构。其 Input.Args 的第一个参数是 cscc.JoinChain，第二个参数是创世区块。
+* 用 CS 构造 ChaincodeInvocationSpec（CIS）结构。
+* 用 CIS 创建提案（Proposal）并签名，通道头部类型为 CONFIG。
+* 客户端通过 gRPC 调用 Peer 的 `ProcessProposal()` 方法，由系统链码 cscc 处理。cscc 检查创世区块，并要求提案签名者是本地 MSP 的管理员，然后用创世区块创建本地账本和通道资源，再初始化该通道上的系统链码。
+* 创建通道资源时，Peer 从通道配置中读取 orderer 地址，并启动该通道的 gossip 服务，之后即可从 orderer 或其他 Peer 获取区块。

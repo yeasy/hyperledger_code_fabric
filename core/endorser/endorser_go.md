@@ -2,75 +2,70 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-提供 Endorser 结构体定义和Endorser的功能实现。
-
-NewEndorserServer函数创建Endorser服务，由peer node start命令触发调用。
+定义和实现 Endorser 结构体。`peer node start` 命令启动时，调用 `NewEndorserServer()` 创建 Endorser。
 
 ```go
 // Endorser provides the Endorser service ProcessProposal
 type Endorser struct {
-    policyChecker policy.PolicyChecker
+	distributePrivateData privateDataDistributor
+	s                     Support
+	PlatformRegistry      *platforms.Registry
+	PvtRWSetAssembler
+	Metrics *EndorserMetrics
 }
 ```
 
-该结构体最关键的是提供了 `func (e *Endorser) ProcessProposal(ctx context.Context, signedProp *pb.SignedProposal) (*pb.ProposalResponse, error)` 方法，供客户端远程 grpc 调用。用来接受签名的交易提案（Signed Proposal），进行背书处理。
+该结构体最关键的方法是 `func (e *Endorser) ProcessProposal(ctx context.Context, signedProp *pb.SignedProposal) (*pb.ProposalResponse, error)`，供客户端通过 gRPC 调用，对签名的交易提案（Signed Proposal）进行背书。
 
 背书过程主要完成如下操作：
 
 * 检查提案合法性；
-* 模拟执行提案（启动链码容器，对世界状态的最新版本进行临时快照，基于它执行链码，结果记录在读写集中）；
-* 对提案进行背书（对提案内容和读写集合进行签名），并返回提案响应消息。
+* 模拟执行提案：在账本当前状态上执行链码，结果记录在读写集中，不修改账本；
+* 对提案进行背书：对提案内容和执行结果进行签名，返回提案响应消息。
 
-#### ProcessProposal\(\) 方法主要过程
+#### ProcessProposal() 方法主要过程
 
-主要过程如下图所示。
+主要过程如下图所示，依次为检查提案、模拟执行、背书。红色处返回错误或不背书；最后一步按通道 ID 和响应状态决定是否签名。
 
-![Endorser ProcessProposal 过程](../_images/core_endorser_Endorser_ProcessProposal.png)
+![ProcessProposal() 的处理过程：检查提案、模拟执行、背书，以及各步失败时的返回](../_images/core_endorser_Endorser_ProcessProposal.svg)
 
-* 检查提案合法性；
-  * 调用 ValidateProposalMessage\(\) 方法对签名的提案进行格式检查，主要检查 Channel头（是否合法头部类型）、签名头（是否包括了 nonce和creators 数据），检查签名域（creator 是合法证书，签名是否正确）。
-  * 如果是系统 CC（SCC），检查是否是允许从外部调用的三种 SCC 之一：cscc、lscc 或 qscc。
-  * 如果 chainID 不为空，获取对应 chain 的账本结构，检查 TxID 的唯一性（交易在账本上没发生过）；
-  * 对于用户 CC，检查 ACL。根据 chaincode 指定的 endorsement Policy，签名提案者在指定 channel 上有写权限，最终是调用 common/cauthdsl 下面代码，支持指定必须包括某个成员来签名，或者是凑够若干几个合法签名。
-* 模拟执行提案
-  * 如果 chainID 不为空，获取对应账本的交易模拟器（TxSimulator）和历史查询器（HistoryQueryExecutor），把 historyqueryexecutor 加入到 Context 的 K-V 储存中。
-  * 如果 chainID 不为空，调用 simulateProposal\(\) 方法获取模拟执行的结果，检查返回的响应 response的状态，若不小于错误 500 则创建并返回一个失败的 ProposalResponse。
-* 对提案进行背书
-  * chainID 非空情况下，调用 endorseProposal\(\) 方法利用 ESCC，对之前得到的模拟执行的结果进行背书。返回 ProposalResponse，检查 simulateProposal 返回的response 的状态，若不小于错误阈值 400（被背书节点反对），返回 ProposalResponse 及链码错误 chaincodeError（endorseProposal 里有检查链码执行结果的状态，而 simulateProposal 没有检查）。
-  * 将 response.Payload 赋给 ProposalResponse.Response.Payload（因为 simulateProposal 返回的 response 里面包含链码调用的结果）。
-  * 返回响应消息 ProposalResponse。
+* 调用 `preProcess()` 检查提案合法性。
+  * 调用 `ValidateProposalMessage()` 检查签名提案，包括通道头类型是否合法、签名头是否包括 nonce 和 creator、creator 的证书是否有效、签名是否正确，以及交易 ID 是否由 nonce 和 creator 计算得出。
+  * 如果调用的是系统链码（SCC），检查它是否允许从外部调用。cscc、lscc 和 qscc 都允许。
+  * 如果通道 ID 不为空，检查账本中是否已有相同 ID 的交易。
+  * 如果通道 ID 不为空，且调用的是用户链码，检查提案签名者是否有权提交提案，默认要求满足通道的 Writers 策略。该检查与链码的背书策略无关。
+* 模拟执行提案。
+  * 如果通道 ID 不为空，且调用的不是 cscc 或 qscc，从账本获取交易模拟器（TxSimulator）和历史查询器（HistoryQueryExecutor）。
+  * 调用 `SimulateProposal()` 执行链码。如果返回的状态码不小于 500，返回失败的 ProposalResponse，不进行背书。
+* 对执行结果进行背书。
+  * 如果通道 ID 为空，不需要背书，直接返回执行结果。
+  * 否则调用 `endorseProposal()`。如果返回的状态码不小于 400，响应中没有背书。
+  * 将链码的执行结果写入 ProposalResponse 的 Response 字段后返回。
 
-#### simulateProposal 方法
+#### SimulateProposal 方法
 
 主要过程如下：
 
-* 从提案结构中提取 ChaincodeInvocationSpec，里面包含了所调用链码的路径、名称和版本，以及调用时传入的各种参数；
-* 检查 ESCC 和 VSCC（这里其实不需要）；
-* 对用户链码，检查提案中的实例化 Policy 是否跟 LSCC 得到的实例化 Policy 匹配。防止有人超出权限在其它通道实例化。
-* 调用 callChaincode\(\) 方法执行 Proposal，返回 response 和 ccevent。
-  * 调用 ExecuteChaincode\(\) 方法，该方法主要调用 Execute\(\) 方法。调用过程中会把交易模拟器和历史查询器通过上下文结构体传入后续子方法。
-  * Execute\(\) 方法调用 theChaincodeSupport.Launch\(\) 方法启动链码容器。Launch\(\) 方法会创建 CC 容器并启动。
-  * Execute\(\) 方法进一步调用 theChaincodeSupport.Execute\(\) 方法发送消息给 CC 容器，执行相关的合约。
-* 对  transactionSimulator 执行 GetTxSimulationResults\(\)拿到交易读写集 simResult。
-* 返回链码数据 ChaincodeData（LSCC 中的）、响应 response、交易读写集 simResult、链码事件信息 ccevent。
+* 从提案中提取 ChaincodeInvocationSpec，其中包含调用链码的参数。
+* 对用户链码，从账本中读取链码定义，并检查其中的实例化策略与本地安装包中的是否一致，避免有人绕过安装包指定的实例化策略。
+* 调用 `callChaincode()` 执行链码，返回响应和链码事件。
+* 从交易模拟器获取读写集。如果包括私有数据，通过 gossip 分发给有权限的 Peer，响应中只包含其哈希值。
+* 返回链码定义、响应、读写集和链码事件。
 
 #### endorseProposal 方法
 
 主要过程如下：
 
-* 获取被调用的链码指定的背书链码的名字。
-* 通过 callChaincode\(\) 实现对背书链码的调用，返回响应 response（对 ESCC 的调用同样也会产生 simulation results，但 ESCC 不能背书自己产生的simulation results，需要背书最初被调用的链码产生的 simulation results）。
-* 检查 response.Status，是否大于等于 400（错误阈值），若是则把 response 赋给 proposalResponse.Response 并返回 proposalResponse。
-* 将 response.Payload解码后（ProposalResponse类型）返回。
+* 确定背书插件的名称。系统链码使用 escc，用户链码使用其链码定义中的名称，默认也是 escc。
+* 调用 `EndorseWithPlugin()`（见 plugin\_endorser.go）。如果响应的状态码不小于 400，直接返回该响应，不进行背书。
+* 否则用读写集、链码事件、响应等构造 ProposalResponsePayload，由插件签名，得到包含背书的 ProposalResponse。
+
+1.4.12 中，背书逻辑由 Peer 直接调用插件完成，escc 不再是系统链码。
 
 #### callChaincode 方法
 
-系统和用户chaincode都调用此方法，主要过程如下：
+系统链码和用户链码都通过此方法执行，主要过程如下：
 
-* 判断交易模拟器，不为空则把它加入到Context的K-V存储中。
-* 判断被call的cc是不是系统链码，创建CCContext（包含通道名、链码名、版本号、交易ID、是否 SCC、签名 Prop、Prop）
-* 调用 core/chaincode/chaincodeexec.go 下的 ExecuteChaincode\(\)，返回响应 response 和 事件ccevent。；这里还有个特殊的地方，如果是部署和升级chaincode，那么还创建一个ChaincodeDeploymentSpec，再调用一次Execute，这一次才是真正的部署或升级。前面一次调用是将TxSimulator传递给LSCC链码。
-* 返回 response和ccevent。
-
-
-
+* 调用 Support 的 `Execute()` 方法，由 ChaincodeSupport 把请求发送给链码执行。如果链码还没有启动，会先启动容器。
+* 如果响应的状态码不小于 400，直接返回。
+* 如果是实例化或升级链码（调用 lscc 的 deploy 或 upgrade 方法），再调用 `ExecuteLegacyInit()`，启动新链码并执行其 `Init()` 方法。两次调用使用同一个交易模拟器，因此结果记录在同一个读写集中。

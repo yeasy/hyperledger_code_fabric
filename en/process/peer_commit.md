@@ -4,9 +4,9 @@
 
 A peer receives blocks from the ordering service, validates their transactions and writes the blocks to its ledger. **Every transaction in a block is stored, valid or not, but only valid transactions update the world state.**
 
-The diagram shows the overall process.
+The diagram shows the five stages of committing a block. Signatures and endorsements can be checked in parallel, but conflict checks and writes must happen in order.
 
-![How a peer commits a block](_images/peer_commit.svg)
+![From receiving a block to writing it](_images/peer_commit.svg)
 
 ### Receiving Blocks
 
@@ -63,7 +63,7 @@ If the private data of many transactions is not distributed in time, block commi
 
 The current version includes writes by earlier valid transactions in the same block. Therefore, **if several transactions in a block read and update the same key, only the first is valid**. Spread frequently updated data over different keys.
 
-Rich queries are not executed again. For public state, the versions of the returned keys are still checked, but new keys that match the query are not detected. Results of rich queries on private data are not added to the read set and are not checked at all. A transaction that will be committed should therefore not depend on a rich query result being complete.
+Rich queries are not executed again. The versions of the returned keys are still checked, but new keys that match the query are not detected, so a transaction that will be committed should not depend on a rich query result being complete. The results of range queries and rich queries on private data are not added to the read set. These queries only work in read-only transactions and return an error if the same transaction also writes.
 
 #### Writing to Storage
 
@@ -104,6 +104,6 @@ An invalid transaction does not stop the block from being committed. These cases
 ### Differences from Earlier Versions
 
 * **v2.5:** The commit process is largely the same, with a single type of block client. In the sample configuration, peers forward blocks within their organization through gossip.
-* **v1.4:** It uses the older transaction validator and has no commit notifications. The commit hash was added in a later v1.4 patch release.
+* **v1.4:** It uses the older transaction validator and has no commit notifications. The commit hash was added in v1.4.2.
 
 For the full v1.4 analysis, see the [`v1.4` branch](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/en/process/peer_commit.md).

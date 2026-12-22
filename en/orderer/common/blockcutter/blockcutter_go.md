@@ -2,7 +2,7 @@
 
 > Source version: Fabric 1.4 and earlier
 
-The block cutter groups incoming messages into blocks based on message size. It implements the Receiver interface.
+The block cutter groups messages into blocks based on their size and number. It is exposed through the Receiver interface.
 
 ```go
 type Receiver interface {
@@ -18,8 +18,14 @@ Creates a Receiver instance, which serves as the block cutter.
 
 #### Ordered
 
-The caller invokes this function for each message in the order received. The function compares the message size with r.sharedConfigManager.BatchSize\(\).PreferredMaxBytes and cuts a block if the message exceeds that limit. It also cuts a block if adding the message to the pending batch would exceed the limit, that is, if r.pendingBatchSizeBytes+messageSizeBytes&gt;r.sharedConfigManager.BatchSize\(\).PreferredMaxBytes. It then returns the resulting message batches, one per block.
+The caller passes in messages one at a time after ordering. The function uses BatchSize in the channel configuration to decide whether to cut a batch:
+
+* If the message is larger than PreferredMaxBytes, it cuts the pending batch, if any, and then places the message in a batch of its own.
+* Otherwise, if adding the message would push the total size of the pending messages over PreferredMaxBytes, it cuts the pending batch before adding the message.
+* After adding the message, it cuts a batch if the number of pending messages has reached MaxMessageCount.
+
+It returns the batches that were cut, two at most, and whether any messages are still pending.
 
 #### Cut
 
-Cuts the pending batch of messages into a block.
+Returns the pending batch and starts a new one. The consensus module calls this function when BatchTimeout expires.

@@ -2,26 +2,25 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-这里面主要是生成 chaincode 容器镜像时候，进行打包的一些方法类。
-
-Fabric v1.1支持以下几种类型：car、golang、node、java。
-
-定义了接口 Platform。
+负责检查和打包不同语言的链码，并为其生成 Docker 镜像。支持 car、golang、node 和 java 四种类型，它们都实现了 Platform 接口。
 
 ```go
 type Platform interface {
-	ValidateSpec(spec *pb.ChaincodeSpec) error
-	ValidateDeploymentSpec(spec *pb.ChaincodeDeploymentSpec) error
-	GetDeploymentPayload(spec *pb.ChaincodeSpec) ([]byte, error)
-	GenerateDockerfile(spec *pb.ChaincodeDeploymentSpec) (string, error)
-	GenerateDockerBuild(spec *pb.ChaincodeDeploymentSpec, tw *tar.Writer) error
+	Name() string
+	ValidatePath(path string) error
+	ValidateCodePackage(code []byte) error
+	GetDeploymentPayload(path string) ([]byte, error)
+	GenerateDockerfile() (string, error)
+	GenerateDockerBuild(path string, code []byte, tw *tar.Writer) error
+	GetMetadataProvider(code []byte) MetadataProvider
 }
 ```
 
-ValidateSpec 用来对一个 chaincodeSpec 进行检查；
-ValidateDeploymentSpec 用来检查部署时(对应sdk的Client.install，lscc的install Transaction)的deploymentSpec, 这个deploymentSpec是由SDK构造并传入的
-GetDeploymentPayload 按照部署时的chaincodePath，将chaincodePath目录下的所有文件打包到一个tar包里
-GenerateDockerfile 根据chaincode的deploymentSpec，确定chaincode使用的runtime（go和node使用hyperledger/fabric-ccenv, java使用hyperledger/fabric-javaenv）,构造build dockerimage的Dockerfile
-GenerateDockerBuild 编译chaincode，（java 对应的是gradle build， node对应的是npm install）
+ValidatePath 和 GetDeploymentPayload 由客户端在打包链码时调用，GenerateDockerfile 和 GenerateDockerBuild 由 Peer 在构建链码镜像时调用。
 
-所有的类型都实现了Platform接口
+* ValidatePath：检查链码路径是否有效。
+* ValidateCodePackage：检查打包后的代码，例如文件路径和权限是否合法。
+* GetDeploymentPayload：将链码路径下的源码打包，返回打包后的数据。
+* GenerateDockerfile：生成链码镜像的 Dockerfile，其基础镜像由 core.yaml 中的 `chaincode.<语言>.runtime` 指定。示例配置中，golang 和 car 使用 fabric-baseos，node 使用 fabric-baseimage，java 使用 fabric-javaenv。
+* GenerateDockerBuild：在构建容器中编译链码或安装依赖，将结果写入 binpackage.tar。例如，golang 链码执行 `go build`，node 链码执行 `npm install`。java 的构建容器使用 fabric-javaenv，其他类型使用 `chaincode.builder` 指定的镜像，示例配置为 fabric-ccenv。
+* GetMetadataProvider：返回读取链码包中元数据（如 CouchDB 索引）的对象。

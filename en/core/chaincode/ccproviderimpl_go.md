@@ -2,19 +2,16 @@
 
 > Source version: Fabric 1.4 and earlier
 
-The ccProviderImpl struct encapsulates higher-level methods for chaincode operations.
+The CCProviderImpl structure implements the ccprovider.ChaincodeProvider interface, which other packages use to execute and stop chaincode. Each method simply calls the ChaincodeSupport method of the same name.
 
 ```go
-type ccProviderImpl struct {
-	txsim ledger.TxSimulator
+type CCProviderImpl struct {
+	cs *ChaincodeSupport
 }
 ```
 
+The main methods are:
 
-It also supports chaincode execution.
-
-#### ExecuteChaincode
-
-* Creates a simple ChaincodeInvocationSpec containing only the chaincode name and Args.
-* Calls Execute\(\) (see core/chaincode/exectransaction.go) to obtain the response and event. This is the main step.
-* Returns response and event.
+* `Execute()` executes a chaincode and returns the response and the chaincode event.
+* `ExecuteLegacyInit()` runs the chaincode's `Init()` method during instantiation or upgrade. At that point, lscc has no committed data for the chaincode, so the caller passes in the chaincode information directly.
+* `Stop()` stops a chaincode.

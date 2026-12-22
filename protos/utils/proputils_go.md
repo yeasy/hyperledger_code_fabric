@@ -4,9 +4,11 @@
 
 #### CreateChaincodeProposal
 
-* 节点身份证书序列化后与随机数计算出交易ID。
-* 构建ChaincodeHeaderExtension（含有ChaincodeID）。
-* 构建ChaincodeProposalPayload（含有ChaincodeSpec）。
-* 获取事件戳。
-* 构建Header。
-* 返回Proposal。
+根据 ChaincodeInvocationSpec 构造交易提案：
+
+1. 生成随机数，与调用者的序列化身份拼接后计算 SHA-256 哈希，得到交易 ID。
+2. 构建 ChaincodeHeaderExtension（含有 ChaincodeID）。
+3. 构建 ChaincodeProposalPayload（含有 ChaincodeInvocationSpec）。
+4. 获取时间戳。
+5. 构建 Header。
+6. 返回 Proposal 和交易 ID。

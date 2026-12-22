@@ -4,153 +4,59 @@
 
 When the orderer starts, its main function calls the `Main()` function defined here.
 
-The core code is straightforward.
-
 ```go
 // Main is the entry point of orderer process
 func Main() {
-    fullCmd := kingpin.MustParse(app.Parse(os.Args[1:]))
+	fullCmd := kingpin.MustParse(app.Parse(os.Args[1:]))
 
-    // "version" command
-    if fullCmd == version.FullCommand() {
-        fmt.Println(metadata.GetVersionInfo())
-        return
-    }
-
-    conf := config.Load()
-    initializeLoggingLevel(conf)
-    initializeLocalMsp(conf)
-
-    Start(fullCmd, conf)
-}
-```
-
-The following figure shows the overall call sequence.
-
-![Main\(\) function in the orderer.common.server package](../../_images/orderer_common_server_Start.png)
-
-The functions perform the following tasks.
-
-* config.Load\(\) reads settings from the local configuration file and environment variables and builds a configuration tree.
-* initializeLoggingLevel\(conf\) sets the logging level.
-* initializeLocalMsp\(conf\) configures the MSP.
-* Start\(\) performs the main startup tasks.
-
-##### initializeLocalMsp
-
-Reads the local MSP data from the path specified in orderer.yaml.
-
-```golang
-func initializeLocalMsp(conf *config.TopLevel) {
-    // Load local MSP
-    err := mspmgmt.LoadLocalMsp(conf.General.LocalMSPDir, conf.General.BCCSP, conf.General.LocalMSPID)
-    if err != nil { // Handle errors reading the config file
-        logger.Fatal("Failed to initialize local MSP:", err)
-    }
-}
-```
-
-##### Start\(\)
-
-Start\(\) performs the main steps in starting an orderer node.
-
-First, it uses localmsp to create a signer.
-
-Next, it initializes the ledgers. If no ledger files exist locally, it must initialize the system channel. It determines whether to read the genesis block from an external file or construct it from the supplied configuration.
-
-It then creates a gRPC server with two service interfaces, Broadcast\(\) and Deliver\(\).
-
-Finally, it starts the gRPC service.
-
-```golang
-func Start(cmd string, conf *config.TopLevel) {
-    signer := localmsp.NewSigner()
-    manager := initializeMultichannelRegistrar(conf, signer)
-    server := NewServer(manager, signer, &conf.Debug)
-
-    switch cmd {
-    case start.FullCommand(): // "start" command
-        logger.Infof("Starting %s", metadata.GetVersionInfo())
-        initializeProfilingService(conf)
-        grpcServer := initializeGrpcServer(conf)
-        ab.RegisterAtomicBroadcastServer(grpcServer.Server(), server)
-        logger.Info("Beginning to serve requests")
-        grpcServer.Start()
-    case benchmark.FullCommand(): // "benchmark" command
-        logger.Info("Starting orderer in benchmark mode")
-        benchmarkServer := performance.GetBenchmarkServer()
-        benchmarkServer.RegisterService(server)
-        benchmarkServer.Start()
-    }
-}
-```
-
-##### initializeGrpcServer
-
-Creates the gRPC server.
-
-```golang
-grpcServer, err := comm.NewGRPCServerFromListener(lis, secureConfig)
-if err != nil {
-logger.Fatal("Failed to return new GRPC server:", err)
-}
-```
-
-### initializeMultichannelRegistrar
-
-This is a key initialization step.
-
-It initializes a multichannel.Registrar struct, the central point of access and control for the entire service.
-
-```go
-type Registrar struct {
-	chains          map[string]*ChainSupport
-	consenters      map[string]consensus.Consenter
-	ledgerFactory   blockledger.Factory
-	signer          crypto.LocalSigner
-	systemChannelID string
-	systemChannel   *ChainSupport
-	templator       msgprocessor.ChannelConfigTemplator
-	callbacks       []func(bundle *channelconfig.Bundle)
-}
-```
-
-The createLedgerFactory\(\) function initializes the ledger. Supported types include file, json, and ram. For a file ledger, it creates the ledger in the specified local directory (/var/production/chains). The chain associated with the ledger automatically receives the name chain\_FILENAME. The blockchain is then initialized with either a supplied or an automatically generated genesis block. This completes ledger initialization.
-
-Next, it initializes two types of consenters, solo and kafka.
-
-The multichannel.NewRegistrar\(\) function uses the ledger, consenters, and supplied signer to construct a multichannel.Registrar that handles messages.
-
-The multichannel.NewRegistrar\(\) function checks for existing local chain files, such as those present after a restart, and performs the following steps for each chain.
-
-* Creates a ledger factory.
-* Retrieves the configuration block and uses it to create a ledger resources object.
-* If the configuration includes consortium information, the chain is the system chain. The function calls newChainSupport\(\).
-* If the configuration contains no consortium information, the chain is an application chain. The function likewise calls newChainSupport\(\) to create the chain support structure, then calls the chain's start\(\) method to start it.
-
-### NewServer
-
-Creates a Server struct with a broadcast handler and a deliver handler.
-
-```go
-type server struct {
-	bh    broadcast.Handler
-	dh    deliver.Handler
-	debug *localconfig.Debug
-	*multichannel.Registrar
-}
-```
-
-NewServer initializes both handlers and attaches the multichannel.Registrar initialized earlier. The broadcast handler must also initialize a configuration update processor to handle CONFIG\_UPDATE transactions.
-
-```go
-func NewServer(r *multichannel.Registrar, _ crypto.LocalSigner, debug *localconfig.Debug, timeWindow time.Duration, mutualTLS bool) ab.AtomicBroadcastServer {
-	s := &server{
-		dh:        deliver.NewHandlerImpl(deliverSupport{Registrar: r}, timeWindow, mutualTLS),
-		bh:        broadcast.NewHandlerImpl(broadcastSupport{Registrar: r}),
-		debug:     debug,
-		Registrar: r,
+	// "version" command
+	if fullCmd == version.FullCommand() {
+		fmt.Println(metadata.GetVersionInfo())
+		return
 	}
-	return s
+
+	conf, err := localconfig.Load()
+	if err != nil {
+		logger.Error("failed to parse config: ", err)
+		os.Exit(1)
+	}
+	initializeLogging()
+	initializeLocalMsp(conf)
+
+	prettyPrintStruct(conf)
+	Start(fullCmd, conf)
 }
 ```
+
+The following figure shows the overall flow. The Registrar restores the channels in the ledger and starts the system channel last. Only then does the orderer register its service and handle requests.
+
+![How an orderer starts: get the genesis block, create the ledger and gRPC server, set up channels, start serving](../../_images/orderer_common_server_Start.svg)
+
+The functions perform the following tasks:
+
+* localconfig.Load() reads settings from the local configuration file and environment variables. See [config.go](../localconfig/config_go.md).
+* initializeLogging() configures logging based on the FABRIC_LOGGING_SPEC and FABRIC_LOGGING_FORMAT environment variables.
+* initializeLocalMsp(conf) loads the local MSP based on the LocalMSPDir, LocalMSPID, and BCCSP settings in orderer.yaml.
+* Start() performs the main startup tasks.
+
+##### Start()
+
+The main steps are as follows:
+
+1. Get the initial block of the system channel, usually the genesis block. If GenesisMethod is file, the block is read from the file specified by GenesisFile. If it is provisional, the block is generated on the spot from GenesisProfile.
+2. Start the operations service, which provides endpoints for metrics and health checks, among others.
+3. Call [createLedgerFactory()](util_go.md) to create a ledger factory, and create a local signer.
+4. Call initializeGrpcServer() to listen on the address specified by ListenAddress and ListenPort and create a gRPC server.
+5. If the consensus type is etcdraft, prepare cluster communication and, if necessary, replicate missing channel ledgers from other orderers.
+6. Call initializeMultichannelRegistrar() to initialize the channels.
+7. Call [NewServer()](server_go.md) to create the handlers for Broadcast and Deliver requests.
+8. Register the AtomicBroadcast service and start the gRPC server to begin handling requests.
+
+##### initializeMultichannelRegistrar
+
+This function creates and initializes a [multichannel.Registrar](../multichannel/registrar_go.md) struct, the central point of access and control for the channels.
+
+* If the ledger contains no channels, it writes the initial block to the system channel's ledger.
+* It calls multichannel.NewRegistrar() to create the Registrar.
+* It creates the consensus modules (Consenters). It always creates solo and kafka, but creates etcdraft only if the system channel uses that consensus type.
+* It calls the Registrar's Initialize() method to restore the channels that already exist in the ledger.

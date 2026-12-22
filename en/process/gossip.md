@@ -21,19 +21,21 @@ When two peers connect, `gossip/comm/comm_impl.go#commImpl.authenticateRemotePee
 * `periodicalCheckAlive()` marks a peer as offline after 25 seconds without a heartbeat.
 * `periodicalReconnectToDead()` tries to reconnect to offline peers.
 
-Peers also publish their state on each channel, including the ledger height and the chaincodes that are installed and approved by its organization. Service discovery uses this information to choose endorsing peers.
+Each peer also publishes its state on each channel, including the ledger height and the chaincodes that are installed on it and approved by its organization. Service discovery uses this information to choose endorsing peers.
 
 #### Communication Between Organizations
 
 `peer.gossip.externalEndpoint` is the address published to other organizations. **If it is not set, other organizations do not know about the peer.** They cannot request private data from it, and it does not appear in service discovery results.
 
-The channel also needs at least one reachable anchor peer. Every organization should preferably have one or more. `Node.disclosurePolicy()` controls which membership information is forwarded. Another organization only receives information about members of the sender's organization and its own, not about third parties, and internal addresses are removed.
+The channel also needs at least one reachable anchor peer. Preferably, every organization should have at least one. `Node.disclosurePolicy()` controls which membership information is forwarded. Another organization only receives information about members of the sender's organization and its own, not about third parties, and internal addresses are removed.
 
 ### Distributing Private Data
 
 A private data collection defines which organizations may store the data. The data is not part of the transaction. It travels directly between member peers. There is one exception: a peer of a non-member organization can endorse a transaction that writes private data without reading it, and that peer then has the data. Choose only trusted organizations as endorsers.
 
-![How private data is distributed](_images/private_data.svg)
+In the diagram, thick blue lines are the private data itself. Transactions and blocks contain only its hash.
+
+![Where private data and its hash travel](_images/private_data.svg)
 
 #### Push During Endorsement
 
@@ -80,12 +82,12 @@ Two features are off in the sample configuration:
 
 `gossip/state/state.go#GossipStateProviderImpl.antiEntropy()` implements state transfer. It regularly compares the ledger height with that of other peers. If the peer is behind, `requestBlocksInRange()` requests the missing blocks in batches.
 
-Two parameters decide which peers pull blocks from the ordering service. **They cannot both be true, or the peer crashes:**
+Two parameters decide which peers pull blocks from the ordering service. **They cannot both be true, or the peer crashes when it initializes a channel:**
 
 * `peer.gossip.orgLeader`: This peer always pulls blocks from the ordering service. The default is true.
 * `peer.gossip.useLeaderElection`: The peers of the organization elect a leader to pull blocks. The default is false.
 
-If only some peers connect to the ordering service, enable the features above. Otherwise the other peers receive no blocks. Forwarding covers new blocks and state transfer covers missed ones, so both are normally needed.
+If only some peers connect to the ordering service, enable the features above. Otherwise the other peers receive no blocks. Forwarding covers new blocks and state transfer covers missed ones, so both are normally needed. By default, SmartBFT channels do not support forwarding. `blockGossipEnabled` has no effect there, and peers can only rely on state transfer.
 
 ### Troubleshooting
 
@@ -94,7 +96,7 @@ If only some peers connect to the ordering service, enable the features above. O
 | Peers of other organizations are not visible | Anchor peers, `externalEndpoint` and network access |
 | Endorsement reports too few eligible peers | The `requiredPeerCount` of the collection, and whether member peers are online |
 | Commits are slow and the log reports missing private data | Connections between member peers, and whether `maxPeerCount` is too small |
-| A peer no longer receives new blocks | The combination of `orgLeader`, `useLeaderElection` and `blockGossipEnabled` |
+| A peer no longer receives new blocks | The combination of `orgLeader`, `useLeaderElection`, `blockGossipEnabled` and `state.enabled` |
 
 ### Differences from Earlier Versions
 

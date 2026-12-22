@@ -2,11 +2,6 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-`peer logging setlevel`命令的入口。如peer `logging`setlevel  &lt;module regular expression&gt; &lt;log level&gt;
+`peer logging setlevel <logger> <log level>` 命令的入口。
 
-命令处理函数是setLevel，首先通过 InitCmdFactory 进行初始化，然后使用grpc调用peer功能。
-
-* 使用grpc client AdminClient.SetModuleLogLevel调用peer设置模块log等级功能
-
-
-
+处理函数 `setLevel()` 调用 `AdminClient.SetModuleLogLevel()`，Peer 把 `<logger>=<log level>` 追加到当前的日志配置（logging spec）中。`<logger>` 是日志记录器名称，也作用于以它为前缀的下级记录器，如 `gossip` 作用于 `gossip.comm`。

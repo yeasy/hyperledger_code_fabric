@@ -2,4 +2,4 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Implements static partitioning for testing.
+Implements a static partitioner that always sends messages to a specified partition.

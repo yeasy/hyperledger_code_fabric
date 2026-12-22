@@ -2,19 +2,20 @@
 
 > Source version: Fabric 1.4 and earlier
 
-This package handles chaincode operations, including building chaincode images, invoking chaincode, and running queries.
+This package manages chaincode on the peer side. It builds images, starts containers, and executes chaincode.
 
-The code has two main parts. The root directory contains the peer-side code. Its key structs include:
+The root directory contains the peer-side code. Its key structures include:
 
-* ChaincodeSupport uses the vmc driver to manage chaincode containers. Its responsibilities include starting containers, handling registration, and executing contracts.
-* Handler handles messages from chaincode. Once a chaincode container starts, it sends a registration message that prompts the peer to create a handler, then enters its main loop to respond to messages. The peer uses a state machine with triggers such as before and after to manage its responses to different chaincode messages.
+* ChaincodeSupport manages the chaincode runtime environment. It starts and stops containers, waits for registration, and executes chaincode.
+* Handler processes messages from a chaincode. After a chaincode starts, it connects to the peer and sends a registration message. The peer creates a Handler for that connection, which processes incoming messages in a loop. The Handler records the connection state in its state field, which moves from created to established to ready.
 
-The shim subpackage provides an intermediate layer through which chaincode interacts with the ledger.
+The shim package is the library that chaincode uses. It provides the layer between chaincode and the peer.
 
-* ChaincodeStub provides methods that chaincode uses to modify ledger state.
-* Handler uses a state machine on the chaincode side to track shim events.
+* ChaincodeStub provides methods to read and write ledger state, get transaction information, call other chaincodes, and so on.
+* Handler processes messages on the chaincode side. It also records the connection state in a state field.
 
-The platforms package supports specific chaincode platforms, including golang, java, and car. For example, it handles packaging during deployment.
+The platforms package supports the different chaincode languages, which are golang, node, java, and car. It checks and packages source code, generates Dockerfiles, and so on.
 
+The peer and the chaincode container exchange messages over one gRPC stream, as shown below. In the registration phase, note how the state changes on both sides. In the execution phase, note the request and reply for each ledger access.
 
-![](../_images/chaincode_msg.png)
+![Messages between the peer and a chaincode container: register, execute, keep alive](../_images/chaincode_msg.svg)

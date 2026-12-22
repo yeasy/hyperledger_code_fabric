@@ -1,14 +1,11 @@
 ## Contributing
 
+The source of this book is hosted on GitHub. Contributions are welcome at [github.com/yeasy/hyperledger\_code\_fabric](https://github.com/yeasy/hyperledger_code_fabric). See the [list of contributors](https://github.com/yeasy/hyperledger_code_fabric/graphs/contributors).
 
-[List of contributors](https://github.com/yeasy/hyperledger_code_fabric/graphs/contributors).
-
-The source for this book is open source and hosted on GitHub. Contributions are welcome at [github.com/yeasy/hyperledger\_code\_fabric](https://github.com/yeasy/hyperledger_code_fabric).
-
-First, `fork` the repository to your GitHub account, for example, `docker_user/hyperledger_code_fabric`. Then `clone` it locally and configure your user information.
+First, `fork` the repository to your GitHub account. Then `clone` it locally and configure your user information.
 
 ```sh
-$ git clone git@github.com:docker_user/hyperledger_code_fabric.git
+$ git clone git@github.com:your_account/hyperledger_code_fabric.git
 $ cd hyperledger_code_fabric
 $ git config user.name "yourname"
 $ git config user.email "your email"
@@ -30,7 +27,7 @@ $ git push
 
 Finally, submit a pull request on GitHub.
 
-We also recommend periodically syncing your repository with the upstream project.
+Sync your repository with the upstream project from time to time.
 
 ```sh
 $ git remote add upstream https://github.com/yeasy/hyperledger_code_fabric

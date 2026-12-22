@@ -1,24 +1,18 @@
-#### store_impl.go
+#### store\_impl.go
 
 > Source version: Fabric 1.4 and earlier
 
-`store` implements `Store`.
+The `store` structure implements the `Store` interface and keeps its data in LevelDB.
 
 #### Prepare
 
-1. Splits the `pvData` argument into `dataEntries` and `exporyEntries`.
-2. The former contains all private data. The latter contains private data with a BTL (block time to live) setting.
-3. Atomically writes `dataEntries`, `exporyEntries`, and `pendingCommitKey` (which indicates a pending commit) to the database.
-4. Sets the `pending` flag to `true`.
+1. Checks that no data is waiting to be committed and that the block number is the next one to commit.
+2. Splits the private data into three kinds of entries. dataEntries hold the private data itself. expiryEntries record when data with a BTL (block to live) setting expires. missingDataEntries record private data that is missing.
+3. Writes these entries and pendingCommitKey, which marks a pending commit, to the database in one batch.
+4. Sets batchPending to true.
 
+#### Commit
 
-#### commit
-
-1. Deletes the `pendingCommitKey` flag from the database and updates `lastCommittedBlkkey` to the new block number.
-2. Sets `batchPendind` to `false` and `lastCommittedBlock` to the latest block number in the object.
-3. Starts a goroutine that scans all data with a BTL setting, deletes expired data, and removes the corresponding entries from the regular data set.
-
-#### Rollback
-
-1. Simply sets `batchPending` to `false`. The block write will be retried, so there is no need to delete data already written to the database.
-   Subsequent blocks cannot be written until the failed write succeeds.
+1. Deletes pendingCommitKey and updates lastCommittedBlkkey to the new block number in one batch.
+2. Sets batchPending to false and lastCommittedBlock to the new block number.
+3. Every `ledger.pvtdataStore.purgeInterval` blocks (100 by default), starts a goroutine that uses expiryEntries to delete expired private data and the related entries.

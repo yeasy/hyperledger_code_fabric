@@ -2,55 +2,53 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Provides common utility functions.
+Provides functions shared by the subcommands.
 
-#### checkspec
+#### checkSpec
 
-Validates the chaincode specification for the target programming language.
+Calls `platformRegistry.ValidateSpec()` to check, for the given chaincode language, whether the path in a ChaincodeSpec is valid.
 
 #### getChaincodeDeploymentSpec
 
-Retrieves the chaincode deployment specification.
+Builds and returns a ChaincodeDeploymentSpec structure. install and package need the code to be packaged, so they set the crtPkg parameter to true. In that case, unless development mode is on, the function does the following.
 
-* checkSpec validates the chaincode specification.
+* It calls `checkSpec()` to check the chaincode specification.
+* It calls `container.GetChaincodePackageBytes()`, which reads the local source code, packages it as .tar.gz data in a way that depends on the language, and puts the result in the CodePackage field. See [platforms](../../core/chaincode/platforms/README.md).
 
-* GetChaincodePackageBytes retrieves the chaincode source for the target language in the Docker container. For example, for Go, it compresses the source into a .tar.gz file. See core/platforms for details.
-
-* Constructs and returns a pb.ChaincodeDeploymentSpec structure.
+instantiate and upgrade do not package the code, so CodePackage is empty.
 
 #### getChaincodeSpec
 
-* checkChaincodeCmdParams validates the command arguments.
+* Calls `checkChaincodeCmdParams()` to check the command arguments.
+* Builds a pb.ChaincodeSpec structure from the arguments, which have already been parsed into the global variables defined in chaincode.go.
 
-* Retrieves the chaincode specification from the CLI command. The command arguments have already been parsed and stored in the global variables defined in chaincode.go. This function assembles those variables into a pb.ChaincodeSpec structure.
+#### chaincodeInvokeOrQuery(cmd \*cobra.Command, invoke bool, cf \*ChaincodeCmdFactory)
 
-#### chaincodeInvokeOrQuery\(cmd \*cobra.Command, args \[\]string, invoke bool, cf \*ChaincodeCmdFactory\)
+The entry function for the invoke and query commands.
 
-* Retrieves the chaincode details, including information from the command, such as the channel (-C), name (-n), and arguments (-c).
-* Calls ChaincodeInvokeOrQuery\(\), which creates and signs a proposal and sends it to an endorser for execution. Once it receives the proposalResponse, it assembles a complete signed transaction of type Envelope, sends the envelope to the orderer for ordering, and returns the proposalResponse.
-* For an invocation, checks the proposalResponse and calls GetChaincodeAction for further processing.
-* Returns nil.
+* It calls `getChaincodeSpec()` to get the chaincode specification, including the chaincode name and the call arguments.
+* It calls `ChaincodeInvokeOrQuery()` to make the call and gets a ProposalResponse.
+* It returns an error if the response has no endorsement.
+* For invoke, it decodes the ChaincodeAction in the response and logs the result returned by the chaincode. For query, it prints Response.Payload, as a string by default, as raw bytes with `-r`, or in hexadecimal with `-x`. The two options cannot be used together.
 
-#### getCollectionConfigFromFile
+#### getCollectionConfigFromFile and getCollectionConfigFromBytes
 
-#### getCollectionConfigFromBytes
-
-Reads the collection configuration from a file.
+Read a private data collection configuration in JSON format and convert it to a serialized CollectionConfigPackage structure.
 
 #### InitCmdFactory
 
-Initializes the chaincode command factory.
+Creates the clients that a subcommand needs and returns them in a ChaincodeCmdFactory.
 
-* If the command needs to communicate with an endorser, creates an endorserClient. See NewPeerClientFromEnv in peerclient.go.
-* Retrieves the default signing identity.
-* If the command needs to communicate with an orderer, creates a BroadcastClient. If the configuration specifies no orderer address, the function calls GetOrdererEndpointOfChainFnc to retrieve all orderer addresses, selects the first one, and calls GetBroadcastClientFnc to obtain a BroadcastClient. If the configuration specifies an orderer address, it calls GetBroadcastClientFnc directly.
-* Assembles the information obtained above into a ChaincodeCmdFactory and returns it.
+* If the command needs a peer, it creates an EndorserClient and a DeliverClient for each peer address. Only invoke supports more than one peer.
+* It gets the client TLS certificate and the default signing identity.
+* If the command needs the orderer, it creates a BroadcastClient. If no orderer address is given, it first asks the peer for the orderer addresses in the channel configuration and uses the first one.
 
-#### ChaincodeInvokeOrQuery\(spec \*pb.ChaincodeSpec...\)
+#### ChaincodeInvokeOrQuery(spec \*pb.ChaincodeSpec...)
 
-This function performs the actual chaincode invocation. The lowercase chaincodeInvokeOrQuery function described above parses the command.
+Makes the actual chaincode call.
 
-* Creates a chaincode invocation specification and a proposal.
-* Signs the proposal.
-* Calls endorserClient.ProcessProposal over gRPC to have the endorser execute the proposal.
-* Receives the proposalResponse. For a query, returns the result immediately. For a transaction invocation, calls CreateSignedTx to sign the transaction, uses BroadcastClient to send it to the orderer for ordering, and returns the response.
+* It builds a ChaincodeInvocationSpec, then creates and signs a proposal.
+* It calls `ProcessProposal()` on each EndorserClient in turn, so that each peer executes and endorses the proposal.
+* For a query, it returns the first response.
+* For an invocation, if the status code of the first response is 400 or higher, it returns without sending a transaction. Otherwise, it calls `CreateSignedTx()` to assemble a signed transaction from all responses and sends it to the orderer through the BroadcastClient. The contents of all responses must match.
+* With `--waitForEvent`, it waits until all the given peers have committed the transaction, for up to 30 seconds by default.

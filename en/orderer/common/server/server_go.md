@@ -2,28 +2,42 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Implements the services the orderer provides through the broadcast and deliver interfaces.
-
-### NewServer
-
-Creates a Server struct with a broadcast handler and a deliver handler.
+Implements the gRPC service that the orderer provides, which has two interfaces, Broadcast and Deliver.
 
 ```go
 type server struct {
-	bh    broadcast.Handler
-	dh    deliver.Handler
+	bh    *broadcast.Handler
+	dh    *deliver.Handler
 	debug *localconfig.Debug
 	*multichannel.Registrar
 }
 ```
 
-NewServer initializes both handlers and attaches the multichannel.Registrar initialized earlier. The broadcast handler must also initialize a configuration update processor to handle CONFIG\_UPDATE transactions.
+#### NewServer
+
+Creates a server struct. Its bh and dh fields are the handlers for Broadcast and Deliver requests, respectively. Both access channel resources through multichannel.Registrar.
 
 ```go
-func NewServer(r *multichannel.Registrar, _ crypto.LocalSigner, debug *localconfig.Debug, timeWindow time.Duration, mutualTLS bool) ab.AtomicBroadcastServer {
+func NewServer(
+	r *multichannel.Registrar,
+	metricsProvider metrics.Provider,
+	debug *localconfig.Debug,
+	timeWindow time.Duration,
+	mutualTLS bool,
+	expirationCheckDisabled bool,
+) ab.AtomicBroadcastServer {
 	s := &server{
-		dh:        deliver.NewHandlerImpl(deliverSupport{Registrar: r}, timeWindow, mutualTLS),
-		bh:        broadcast.NewHandlerImpl(broadcastSupport{Registrar: r}),
+		dh: deliver.NewHandler(
+			deliverSupport{Registrar: r},
+			timeWindow,
+			mutualTLS,
+			deliver.NewMetrics(metricsProvider),
+			expirationCheckDisabled,
+		),
+		bh: &broadcast.Handler{
+			SupportRegistrar: broadcastSupport{Registrar: r},
+			Metrics:          broadcast.NewMetrics(metricsProvider),
+		},
 		debug:     debug,
 		Registrar: r,
 	}

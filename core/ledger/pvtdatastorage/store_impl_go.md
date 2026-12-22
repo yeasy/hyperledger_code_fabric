@@ -1,25 +1,18 @@
-#### store_impl.go
+#### store\_impl.go
 
 > 源码版本：Fabric 1.4 及更早版本
 
-`store` 是对`Store`的实现。
+`store` 结构实现 `Store` 接口，数据保存在 LevelDB 中。
 
 #### Prepare
 
-1. 入参pvData被拆分为dataEntries和exporyEntries
-2. 前者是所有的私有数据，后者是带有BTL(block time to live)的私有数据。
-3. dataEntries、exporyEntries和pendingCommitKey(表示正在等待commit)原子操作写入db。
-4. 设置pending状态位为true。
+1. 检查没有等待提交的数据，并且区块号是下一个待提交的区块。
+2. 将私有数据拆分为三类条目：dataEntries 是私有数据本身；expiryEntries 记录设置了 BTL（block to live）的数据何时过期；missingDataEntries 记录缺失的私有数据。
+3. 将这些条目和 pendingCommitKey（表示等待提交）在一次批量操作中写入数据库。
+4. 将 batchPending 设置为 true。
 
+#### Commit
 
-#### commit
-
-1. 删除db中pendingCommitKey状态位，更新db的lastCommittedBlkkey为新的区块号码。
-2. 更新对象中的batchPendind为false，lastCommittedBlock为最新的区块号。
-3. 触发协程，遍历所有的设置BTL的数据，发现过期数据进行删除，同时删除普通数据集中对应的条目。
-
-#### Rollback
-
-1. 简单将batchPending设置为false。这个区块的写操作会重试，因此没有必要删除已经写入db的数据，
-   后面来的区块必须等这个写入失败的区块成功之后才能写入。
-   
+1. 在一次批量操作中删除 pendingCommitKey，并将 lastCommittedBlkkey 更新为新的区块号。
+2. 将 batchPending 设置为 false，lastCommittedBlock 设置为新的区块号。
+3. 每提交 `ledger.pvtdataStore.purgeInterval` 个区块（默认为 100），启动协程，根据 expiryEntries 删除已过期的私有数据和对应的条目。

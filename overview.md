@@ -2,7 +2,7 @@
 
 > 源码版本：Fabric v3.1.5
 
-Fabric 主仓库包含 Peer、排序节点和配套工具的代码。不计测试、模拟和生成的测试数据，共有 700 多个 Go 文件，约 14 万行。
+Fabric 主仓库包含 Peer、排序节点和配套工具的代码。不计第三方依赖、测试（包括 `integration`）和模拟代码，共有 700 多个 Go 文件，约 14 万行。
 
 ### 目录
 
@@ -28,7 +28,7 @@ Fabric 主仓库包含 Peer、排序节点和配套工具的代码。不计测�
 
 ### 相关仓库
 
-部分代码已经从主仓库拆出：
+部分代码已从主仓库拆出，配套组件也有各自的仓库：
 
 | 仓库 | 内容 |
 |---|---|
@@ -38,7 +38,7 @@ Fabric 主仓库包含 Peer、排序节点和配套工具的代码。不计测�
 | [fabric-contract-api-go](https://github.com/hyperledger/fabric-contract-api-go) | Go 合约编程接口 |
 | [fabric-gateway](https://github.com/hyperledger/fabric-gateway) | 应用程序使用的客户端库 |
 | [fabric-ca](https://github.com/hyperledger/fabric-ca) | 证书颁发机构 |
-| [fabric-samples](https://github.com/hyperledger/fabric-samples) | 示例，原 `examples` 目录 |
+| [fabric-samples](https://github.com/hyperledger/fabric-samples) | 测试网络、示例链码和应用 |
 
 ### 阅读顺序
 

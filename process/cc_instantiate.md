@@ -2,7 +2,7 @@
 
 > 源码版本：Fabric v3.1.5
 
-旧版本用一次实例化（instantiate）使链码在通道中生效。从 v2.0 起，这一步改为先由各组织分别批准链码定义，再提交到通道。**一个组织无法单独决定通道中运行哪个链码。**
+旧版本用一次实例化（instantiate）使链码在通道中生效。从 v2.0 起，这一步改为先由各组织分别批准链码定义，再提交到通道。**在默认策略下，一个组织无法单独决定通道中运行哪个链码。**
 
 打包和安装见 [打包和安装链码](cc_install.md)。
 
@@ -29,7 +29,7 @@ peer lifecycle chaincode approveformyorg --channelID mychannel --name basic --ve
 
 `internal/peer/lifecycle/chaincode/approveformyorg.go#ApproverForMyOrg.Approve()` 收集背书后，把交易提交到排序服务，并默认等待交易提交。
 
-Peer 上的 `core/chaincode/lifecycle/lifecycle.go#ExternalFunctions.ApproveChaincodeDefinitionForOrg()` 检查序号：只能等于当前序号，或比它大 1。随后，把定义和链码包 ID 写入本组织的隐式私有数据集合 `_implicit_org_<MSP ID>`。因此：
+Peer 上的 `core/chaincode/lifecycle/lifecycle.go#ExternalFunctions.ApproveChaincodeDefinitionForOrg()` 检查序号：只能比当前序号大 1，或等于当前序号。等于时，定义必须与已提交的相同。随后，把定义和链码包 ID 写入本组织的隐式私有数据集合 `_implicit_org_<MSP ID>`。因此：
 
 * 只有本组织的 Peer 保存原文，其他组织只能看到哈希；
 * 只需要本组织背书；
@@ -63,7 +63,7 @@ peer lifecycle chaincode commit --channelID mychannel --name basic --version 1.0
 
 ### 生效
 
-区块提交后，`core/chaincode/lifecycle/cache.go#Cache.HandleStateUpdates()` 更新本地缓存。本组织已批准该定义，且本节点已安装对应的链码包时，在后台启动链码。
+提交区块时，`core/chaincode/lifecycle/cache.go#Cache.HandleStateUpdates()` 更新本地缓存。本组织已批准该定义，且本节点已安装对应的链码包时，在后台启动链码。
 
 尚未批准的组织不能为该链码背书，但它的 Peer 仍会验证并提交相关交易。该组织可以在定义提交后补充批准。
 
@@ -80,7 +80,7 @@ peer lifecycle chaincode commit --channelID mychannel --name basic --version 1.0
 
 ### 与早期版本的差异
 
-* **v2.5：** 过程相同。通道没有启用 `V2_0` 应用能力时，仍使用 `peer chaincode instantiate`。
+* **v2.5：** 过程相同，但 `checkcommitreadiness` 没有 `--inspect` 参数。通道没有启用 `V2_0` 应用能力时，仍使用 `peer chaincode instantiate`。
 * **v1.4：** 由一个组织执行实例化，提交者的身份满足实例化策略即可，默认为通道内任一组织的管理员，不需要其他组织批准。
 
 **旧生命周期从 v3.0 起已移除。** 把 Peer 升级到 v3.x 之前，应先在所有通道启用 `V2_0` 或 `V2_5` 应用能力，并用新生命周期重新部署全部链码。

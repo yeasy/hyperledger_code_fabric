@@ -6,30 +6,22 @@ LedgerCommitter 结构体实现了 Committer 接口。
 
 ```go
 type LedgerCommitter struct {
-	ledger.PeerLedger
+	PeerLedgerSupport
 	eventer ConfigBlockEventer
 }
 ```
 
-实现的几个方法，都是通过调用成员 ledger 的方法来实现。
+各方法基本都通过调用内嵌的 PeerLedgerSupport（即账本）来实现。
 
-其中，最重要的提交函数在1.0版本是 `Commit(block *common.Block) error` 方法，1.1版本拆分成了preCommit、postCommit2个过程，负责完成对某个区块的验证的最终确认提交。
+#### NewLedgerCommitter 和 NewLedgerCommitterReactive
 
-#### NewLedgerCommitter
-
-#### NewLedgerCommitterReactive
-
-创建committer实例的工厂函数，在peer初始化每个channal账本时调用此函数，见peer.go。
+创建 LedgerCommitter 实例。后者可以指定回调函数 eventer，在收到配置区块时调用。Peer 为每个通道创建资源时使用后者，见 core/peer/peer.go。
 
 #### CommitWithPvtData
 
-提交区块的函数，处理流程如下：
+提交区块和私有数据，处理流程如下：
 
-* preCommit，在提交区块前验证区块有效性，并更新区块配置
+* 调用 `preCommit()`。如果是配置区块，调用 eventer，更新 Peer 保存的当前配置区块；
+* 调用账本的 `CommitWithPvtData()` 方法提交。
 
-* lc.PeerLedger.CommitWithPvtData，使用账本的提交函数进行区块提交
-
-* postCommit，区块提交到账本后，创建并广播区块事件。
-
-
-
+该方法不验证交易。交易在提交前由 [txvalidator](txvalidator/README.md) 验证。

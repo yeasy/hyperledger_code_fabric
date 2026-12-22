@@ -2,6 +2,14 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-System Chaincode
+实现系统链码（System Chaincode，SCC）的注册和部署。系统链码在 Peer 进程内运行，不使用容器。
 
-已更新escc、lscc和vscc。
+1.4.12 中主要包括：
+
+* lscc：管理用户链码的安装、实例化、升级和查询。
+* cscc：管理 Peer 加入的通道，查询通道配置。
+* qscc：查询账本中的区块和交易。
+
+系统链码需要在 core.yaml 的 `chaincode.system` 中启用。Peer 启动时先在通道之外部署一次，此后在加入的每个通道上再各部署一次。
+
+escc 和 vscc 现在是背书插件和验证插件的名称，不再是系统链码，但这两个名称仍然保留，不能用作用户链码的名称。

@@ -2,4 +2,4 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Provides support for system metrics.
+Defines interfaces for metrics and provides Prometheus and StatsD implementations.

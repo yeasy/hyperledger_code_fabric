@@ -27,13 +27,15 @@ Peer 通过两种方式认识其他节点：
 
 `peer.gossip.externalEndpoint` 是向其他组织公开的地址。**没有设置时，其他组织不会知道该节点**，也就无法向它请求私有数据，服务发现的结果中也没有它。
 
-跨组织通信还要求通道中至少配置一个可以访问的锚节点，建议每个组织都配置一个以上。`Node.disclosurePolicy()` 控制成员信息的转发范围：向其他组织只转发本组织和对方组织的成员，不包括第三方组织，并去除内部地址。
+跨组织通信还要求通道中至少配置一个可以访问的锚节点，建议每个组织都至少配置一个。`Node.disclosurePolicy()` 控制成员信息的转发范围：向其他组织只转发本组织和对方组织的成员，不包括第三方组织，并去除内部地址。
 
 ### 分发私有数据
 
 私有数据集合（private data collection）规定哪些组织可以保存数据的原文。原文不进入交易，而是在成员节点之间直接传输。例外的情况是，非成员组织的节点也可以为只写入、不读取私有数据的交易背书，这时它会得到原文。因此，应只选择可信的组织背书。
 
-![私有数据的分发](_images/private_data.svg)
+下图中，蓝色粗线表示原文，交易和区块只含哈希。
+
+![私有数据的原文和哈希分别经过哪里](_images/private_data.svg)
 
 #### 背书时推送
 
@@ -80,12 +82,12 @@ Peer 提交区块前，`gossip/privdata/pvtdataprovider.go#PvtdataProvider.Retri
 
 状态同步由 `gossip/state/state.go#GossipStateProviderImpl.antiEntropy()` 实现：定期比较本节点与其他节点的账本高度，落后时调用 `requestBlocksInRange()` 分批请求缺少的区块。
 
-由哪些节点从排序服务拉取区块，由以下两个参数决定，**不能同时设为 true，否则 Peer 会崩溃退出**：
+由哪些节点从排序服务拉取区块，由以下两个参数决定，**不能同时设为 true，否则 Peer 初始化通道时会崩溃退出**：
 
 * `peer.gossip.orgLeader`：本节点固定从排序服务拉取区块，默认为 true；
 * `peer.gossip.useLeaderElection`：由本组织的节点选举一个领导者拉取区块，默认为 false。
 
-如果只让部分节点连接排序服务，需要启用上述功能，否则其他节点收不到区块。转发用于新区块，状态同步用于补齐遗漏的区块，一般应同时启用。
+如果只让部分节点连接排序服务，需要启用上述功能，否则其他节点收不到区块。转发用于新区块，状态同步用于补齐遗漏的区块，一般应同时启用。SmartBFT 通道默认不支持转发，`blockGossipEnabled` 不起作用，只能依靠状态同步。
 
 ### 常见问题
 
@@ -94,7 +96,7 @@ Peer 提交区块前，`gossip/privdata/pvtdataprovider.go#PvtdataProvider.Retri
 | 看不到其他组织的节点 | 锚节点、`externalEndpoint` 和网络连接 |
 | 背书时提示符合条件的节点不足 | 集合的 `requiredPeerCount`，以及成员节点是否在线 |
 | 提交区块很慢，日志提示缺少私有数据 | 成员节点之间能否连接，`maxPeerCount` 是否过小 |
-| 节点不再收到新区块 | `orgLeader`、`useLeaderElection` 和 `blockGossipEnabled` 的组合 |
+| 节点不再收到新区块 | `orgLeader`、`useLeaderElection`、`blockGossipEnabled` 和 `state.enabled` 的组合 |
 
 ### 与早期版本的差异
 

@@ -6,9 +6,7 @@ This book traces transactions through Hyperledger Fabric, from the client’s fi
 
 <img src="cover.png" alt="Cover of Hyperledger Fabric Source Code Analysis" width="210">
 
-Blockchain technology draws on computer science and finance to provide a foundation for distributed ledgers. For an introduction, see the [Blockchain Guide](https://baohua.ai/books/blockchain_guide/en/).
-
-Hyperledger is an open source initiative hosted by the Linux Foundation. Many companies contribute to its projects and use them in production. This book examines the Fabric source code for readers who have worked with blockchains and Fabric and want to understand how the software works.
+Hyperledger Fabric is an open source permissioned blockchain platform for enterprises, hosted by [LF Decentralized Trust](https://www.lfdecentralizedtrust.org/projects/fabric), part of the Linux Foundation. This book is for readers who have worked with Fabric and want to understand how it is implemented. If you are new to blockchains, start with the [Blockchain Guide](https://baohua.ai/books/blockchain_guide/en/).
 
 This book covers the source code of Fabric v3.1.5, and each chapter states its source version at the top. Start with the [transaction walkthrough](process/README.md), then use the package chapters to find implementations. Notes on Fabric 1.4 and earlier are in the [appendix](legacy/README.md).
 
@@ -22,7 +20,7 @@ Each branch covers a different range of Fabric versions:
 
 Branches are named after Fabric versions. The tags `0.3` through `0.6` are versions of this book, listed in the [revision history](revision.md).
 
-As Fabric and its ecosystem evolve, [contributions](contribute.md) help keep the book current.
+[Contributions](contribute.md) are welcome.
 
 * [Revision history](revision.md)
 * [Contributors](https://github.com/yeasy/hyperledger_code_fabric/graphs/contributors)

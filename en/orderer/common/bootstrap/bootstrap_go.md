@@ -10,4 +10,6 @@ type Helper interface {
 }
 ```
 
-The Helper interface defines a single method, GenesisBlock. It returns the genesis block needed to bootstrap the distributed ledger, usually by reading it from a file.
+The Helper interface defines a single method, GenesisBlock. It returns the genesis block needed to bootstrap the ledger, usually by reading it from a file.
+
+The file also defines the Replacer interface, which replaces the genesis block file during a consensus-type migration.

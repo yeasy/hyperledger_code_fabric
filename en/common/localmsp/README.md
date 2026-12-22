@@ -2,6 +2,4 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Creates a structure for accessing the local MSP.
-
-Provides methods that use the local MSP to sign messages, generate signature headers, and perform related operations.
+Implements the LocalSigner interface on top of the local MSP, with methods for signing messages and creating signature headers.

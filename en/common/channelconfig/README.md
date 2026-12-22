@@ -2,6 +2,6 @@
 
 > Source version: Fabric 1.4 and earlier
 
-This package manages configuration within a channel and defines channel configuration structures.
+This package manages channel configuration and defines the related structures.
 
-A channel configuration generally includes three groups: Consortiums, Application, and Orderer.
+The configuration of an application channel contains the Application and Orderer groups. The configuration of the system channel contains the Orderer and Consortiums groups.

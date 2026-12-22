@@ -2,11 +2,6 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-`peer logging getlevel`命令的入口。如peer `logging getlevel`&lt;module&gt;
+`peer logging getlevel <logger>` 命令的入口。
 
-命令处理函数是getLevel，首先通过 InitCmdFactory 进行初始化，然后向peer查询。
-
-* 使用grpc client AdminClient.GetModuleLogLevel向peer查询模块log等级
-
-将查询到的logResponse输出到logger。
-
+处理函数 `getLevel()` 先校验参数并初始化命令工厂，再调用 `AdminClient.GetModuleLogLevel()` 向 Peer 查询指定日志记录器（logger）的级别，最后输出结果。

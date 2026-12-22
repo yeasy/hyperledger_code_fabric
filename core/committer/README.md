@@ -2,5 +2,6 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-Committer 角色接口和实现，实现上部分地方调用 core/peer 包中的方法。
+定义并实现 Committer 接口，负责把验证后的区块和私有数据提交到账本。
 
+txvalidator 子包在提交前检查区块中的交易。

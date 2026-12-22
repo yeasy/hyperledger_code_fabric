@@ -2,72 +2,73 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-#### peer 相关
+管理 Peer 加入的通道（代码中称为 chain）：创建和恢复通道，保存每个通道的账本、配置等资源，供其他模块使用。
 
-比较核心的数据结构。
+#### 主要结构
+
+chainSupport 保存通道的资源，包括配置和账本。
 
 ```go
 type chainSupport struct {
-    bundleSource *resourcesconfig.BundleSource
-    channelconfig.Resources
-    channelconfig.Application
-    ledger     ledger.PeerLedger
-    fileLedger *fileledger.FileLedger
+	bundleSource *channelconfig.BundleSource
+	channelconfig.Resources
+	channelconfig.Application
+	ledger ledger.PeerLedger
 }
 ```
 
-核心方法，包括：
+主要方法包括：
 
-* Apply：尝试将一个configtx配置应用到新配置中；
-* Ledger：返回peer账本；
-* GetMSPIDs：返回channel的MSPid；
-* Sequence：返回序列号。
-* Reader：返回区块链的读取者reader；
-* Errored：返回一个通道，该通道在后台接收方出错时关闭；
+* Apply：验证新的通道配置，如果有效则更新当前配置，并通知 gossip 等模块。如果 Peer 不支持配置中要求的能力（capability），会触发 panic。
+* Ledger：返回通道的账本。
+* GetMSPIDs：返回通道中应用组织的 MSP ID 列表。
+* Sequence：返回当前配置的序列号。
+* Reader：返回账本的读取器，供 deliver 服务使用。
+* Errored：Peer 侧总是返回 nil，表示不会报告错误。
 
-#### chain相关
-
-两个基础结构
+所有通道保存在 chains 变量中，以通道 ID 为键。
 
 ```go
 // chain is a local struct to manage objects in a chain
 type chain struct {
-    cs        *chainSupport
-    cb        *common.Block
-    committer committer.Committer
+	cs        *chainSupport
+	cb        *common.Block
+	committer committer.Committer
 }
 
 // chains is a local map of chainID->chainObject
 var chains = struct {
-    sync.RWMutex
-    list map[string]*chain
+	sync.RWMutex
+	list map[string]*chain
 }{list: make(map[string]*chain)}
 ```
 
 #### Initialize
 
-peer初始化核心方法之一，在账本和gossip服务ready后调用，是在peer node start命令中调用的此函数。功能是从永久存储中恢复并建立所有的区块链。
+`peer node start` 启动节点时调用，用本地账本恢复 Peer 已经加入的所有通道。
 
-* 首先创建一个新的加权信号量，其有并发访问的最大组合权重；
-* 区块链初始化函数赋值；
-* 区块链账本管理器初始化，并取出所有账本id；针对每个账本进行如下操作：打开账本，读取账本配置块，使用配置块创建账本的区块链，初始化区块链。
+* 创建信号量，限制并行验证交易的数量。数量由 `peer.validatorPoolSize` 指定，默认为 CPU 核数。
+* 初始化账本管理器，取出所有账本的 ID。
+* 对每个账本，依次打开账本、读取最新的配置区块、调用 `createChain()` 创建通道，并在通道上部署系统链码。某个通道失败时，记录错误并继续处理下一个。
+
+#### CreateChainFromBlock
+
+Peer 加入新通道时调用。用创世区块创建账本，然后调用 `createChain()`。
 
 #### getCurrConfigBlockFromLedger
 
-从账本中读取区块链配置块。
+从账本中读取最新的配置区块。
 
-* 先用账本取得区块链的基本信息；
-* 再使用GetBlockByNumber获得最后一个区块；
-* 从最后一个区块的metadata中获得最后一个配置区块的index
-* 最后使用GetBlockByNumber获得最后一个配置区块返回
+* 从账本中取出最后一个区块。
+* 从该区块的元数据中获得最新配置区块的编号，取出该区块。
 
 #### createChain
 
-使用账本配置和区块配置创建一个区块链chain，并插入到本地的chains链表中。
+用账本和配置区块创建通道，过程如下：
 
-依次初始化chainSupport和commiter，然后加入配置块构成chain结构。这其中包含了p2p协议gossip的初始化和事件处理函数配置。
-
-
-
-
-
+* 从状态数据库读取通道配置。v1.1 之前的 Peer 没有把配置保存到状态数据库，因此读取不到时，从配置区块中提取。
+* 创建 chainSupport，并注册配置更新时的回调函数，用来更新 gossip、TLS 根证书和 MSP 等。
+* 创建交易验证器（TxValidator）和提交器（Committer）。
+* 打开临时存储（transient store），用于保存还没有提交的私有数据。
+* 调用 gossip 服务的 `InitializeChannel()`，开始在通道内传播和获取区块。
+* 将通道加入 chains。

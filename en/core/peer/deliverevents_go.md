@@ -2,25 +2,25 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Handles ledger-related deliver events.
+Implements the peer's deliver service, which sends blocks to clients.
 
 ```go
 type server struct {
-	dh                    deliver.Handler
+	dh                    *deliver.Handler
 	policyCheckerProvider PolicyCheckerProvider
 }
 ```
 
-The `server` struct implements the deliver event server. It uses a deliver handler to broadcast messages.
+A request gives the first and last blocks to send. The server uses deliver.Handler to read the blocks from the ledger in order and send them to the client. By default, it waits if a requested block does not exist yet.
 
 #### NewDeliverEventsServer
 
-Creates a deliver event service during peer initialization when the `peer node start` command starts the peer. The service delivers blocks and filtered block events.
-
-#### DeliverFiltered
-
-Streams blocks to the client after they are committed to the ledger. This method primarily handles filtered block events.
+Creates the deliver service. It is called when `peer node start` starts the peer.
 
 #### Deliver
 
-Streams blocks to the client after they are committed to the ledger. This method primarily handles block delivery.
+Sends full blocks. By default, the requester must satisfy the channel's Readers policy.
+
+#### DeliverFiltered
+
+Sends filtered blocks. They contain only transaction IDs, transaction types, validation results, and chaincode events without their payloads. Clients use them to check whether a transaction has been committed. By default, the requester must also satisfy the channel's Readers policy.

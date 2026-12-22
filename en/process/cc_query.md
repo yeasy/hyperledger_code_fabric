@@ -8,8 +8,8 @@ A query runs a proposal and reads the response. **It does not submit a transacti
 
 The client signs a proposal and calls `internal/pkg/gateway/evaluate.go#Server.Evaluate()`:
 
-1. Choose a peer that has the chaincode installed. Peers of the Gateway's own organization come first, and other organizations are used if there are none or if the calls fail with an error that can be retried. If the proposal contains transient data, only peers of its own organization are used by default.
-2. Send the proposal to that peer. If the peer is unavailable, try the next one.
+1. List the peers that have the chaincode installed. Peers of the Gateway's own organization come first, then those of other organizations, each sorted by ledger height from high to low. If the proposal contains transient data, only peers of its own organization are used by default.
+2. Send the proposal to the first peer. If the peer is unavailable or fails itself, try the next one. An error returned by the chaincode goes straight to the client.
 3. Return the result of the chaincode.
 
 ### Querying from the Command Line

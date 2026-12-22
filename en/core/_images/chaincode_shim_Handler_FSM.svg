@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 464" width="720" height="464" role="img" aria-labelledby="chaincode_shim_Handler_FSM-t chaincode_shim_Handler_FSM-d" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#161616">
+<title id="chaincode_shim_Handler_FSM-t">States and message handling in the shim Handler</title>
+<desc id="chaincode_shim_Handler_FSM-d">On REGISTERED the Handler moves from created to established; on READY it moves to ready. In ready, the receive loop starts a transaction goroutine for INIT and TRANSACTION. The goroutine calls the user-written Init or Invoke. For ledger access it sends a request to the peer and waits on responseChannel, where the receive loop puts the matching RESPONSE or ERROR. When done, the goroutine sends COMPLETED.</desc>
+<defs><marker id="chaincode_shim_Handler_FSM-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#6F6F6F"/></marker><marker id="chaincode_shim_Handler_FSM-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#FA4D56"/></marker></defs>
+<rect width="720" height="464" fill="#FFFFFF"/>
+<rect x="8" y="72" width="704" height="352" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<path d="M630 48V72" stroke="#4589FF" stroke-width="1.5"/>
+<rect x="24" y="14" width="132" height="34" rx="17" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="90" y="36" font-weight="600" text-anchor="middle">created</text>
+<rect x="294" y="14" width="132" height="34" rx="17" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="360" y="36" font-weight="600" text-anchor="middle">established</text>
+<rect x="564" y="14" width="132" height="34" rx="17" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
+<text x="630" y="36" font-weight="600" text-anchor="middle">ready</text>
+<path d="M156 31H293" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#chaincode_shim_Handler_FSM-a)"/>
+<text x="225" y="24" font-size="12.5" text-anchor="middle">REGISTERED</text>
+<path d="M426 31H563" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#chaincode_shim_Handler_FSM-a)"/>
+<text x="495" y="24" font-size="12.5" text-anchor="middle">READY</text>
+<text x="20" y="94"><tspan font-weight="600">Message handling in the ready state</tspan></text>
+<rect x="20" y="112" width="96" height="300" rx="6" fill="#F7F8FA" stroke="#8D8D8D" stroke-width="1"/>
+<text x="68" y="266" font-weight="600" text-anchor="middle">Peer</text>
+<rect x="268" y="112" width="176" height="58" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="356" y="136" font-weight="600" text-anchor="middle">Receive loop</text>
+<text x="356" y="156" font-size="12.5" text-anchor="middle" fill="#525252">chatWithPeer()</text>
+<rect x="268" y="236" width="176" height="58" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="356" y="260" font-weight="600" text-anchor="middle">responseChannel</text>
+<text x="356" y="280" font-size="12.5" text-anchor="middle" fill="#525252">one channel per transaction</text>
+<rect x="560" y="112" width="140" height="300" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="630" y="136" font-weight="600" text-anchor="middle">Goroutine</text>
+<text x="630" y="156" font-size="12.5" text-anchor="middle" fill="#525252">one per transaction</text>
+<path d="M116 141H267" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#chaincode_shim_Handler_FSM-a)"/>
+<text x="192" y="133" font-size="13" text-anchor="middle">① Receive</text>
+<path d="M444 141H559" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#chaincode_shim_Handler_FSM-a)"/>
+<text x="502" y="133" font-size="13" text-anchor="middle">② Start</text>
+<text x="502" y="159" font-size="12.5" text-anchor="middle" fill="#525252">INIT</text>
+<text x="502" y="175" font-size="12.5" text-anchor="middle" fill="#525252">TRANSACTION</text>
+<path d="M356 170V235" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#chaincode_shim_Handler_FSM-a)"/>
+<text x="346" y="208" font-size="13" text-anchor="end">④ Deliver</text>
+<text x="366" y="208" font-size="12.5" fill="#525252">RESPONSE, ERROR</text>
+<path d="M444 265H559" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#chaincode_shim_Handler_FSM-a)"/>
+<text x="502" y="257" font-size="13" text-anchor="middle">⑤ Result</text>
+<path d="M560 330H117" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#chaincode_shim_Handler_FSM-a)"/>
+<text x="338" y="322" font-size="13" text-anchor="middle">③ Ledger access: GET_STATE, PUT_STATE, ...</text>
+<path d="M560 376H117" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#chaincode_shim_Handler_FSM-a)"/>
+<text x="338" y="368" font-size="13" text-anchor="middle">⑥ Done: COMPLETED, or ERROR if it cannot finish</text>
+<rect x="570" y="184" width="120" height="46" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="630" y="203" font-size="13" text-anchor="middle">Call chaincode</text>
+<text x="630" y="221" font-size="12.5" text-anchor="middle" fill="#525252">Init or Invoke</text>
+<text x="338" y="400" font-size="12.5" text-anchor="middle" fill="#525252">③ and ⑥ are sent one at a time under serialLock</text>
+<text x="20" y="448" font-size="12.5" fill="#525252">KEEPALIVE is echoed in every state. Any other unexpected message gets an ERROR and ends the stream.</text>
+</svg>

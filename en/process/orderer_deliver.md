@@ -4,9 +4,9 @@
 
 Peers and clients pull blocks through `Deliver`. `SeekInfo` in the request sets the start and stop positions, and the orderer returns the blocks in order. The stop position can be a block that does not exist yet, so **a single request can keep receiving new blocks**.
 
-`server.Deliver()` in `orderer/common/server/server.go` sets up the access check and passes the stream to `common/deliver/deliver.go#Handler.Handle()`. That function reads requests one at a time and processes each with `Handler.deliverBlocks()`, as the diagram shows. The peer event service uses the same code.
+`server.Deliver()` in `orderer/common/server/server.go` sets up the access check and passes the stream to `common/deliver/deliver.go#Handler.Handle()`. That function reads requests one at a time and processes each with `Handler.deliverBlocks()`, as the diagram shows. The peer event service uses the same code. In the diagram, the steps on the left run once per request, and those on the right run once per block.
 
-![How an orderer handles Deliver](_images/orderer_common_deliver.svg)
+![How one Deliver request is handled](_images/orderer_common_deliver.svg)
 
 ### Checking the Request
 
@@ -48,11 +48,11 @@ After sending every requested block, the orderer returns `SUCCESS` and waits for
 | `BAD_REQUEST` | The request is malformed, the timestamp is out of range, the certificate hash does not match, or the range is invalid |
 | `FORBIDDEN` | The signer has no read access, or lost it while blocks were being sent |
 | `NOT_FOUND` | The channel does not exist, this node is only a follower, or the block does not exist yet |
-| `SERVICE_UNAVAILABLE` | The consensus module has failed |
+| `SERVICE_UNAVAILABLE` | The consensus module has failed, or the ledger cannot be read |
 
 ### Differences from Earlier Versions
 
 * **v2.5:** There is no `HEADER_WITH_SIG`. Only full blocks can be sent.
-* **v1.4:** The process is largely the same, but channels use earlier consensus modules such as Kafka.
+* **v1.4:** The process is largely the same, and only full blocks can be sent.
 
 For the full v1.4 analysis, see the [`v1.4` branch](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/en/process/orderer_deliver.md).

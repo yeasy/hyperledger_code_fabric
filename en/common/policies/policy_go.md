@@ -2,26 +2,19 @@
 
 > Source version: Fabric 1.4 and earlier
 
-This file defines three policy interfaces and a struct that implements all three.
+This file defines the policy interfaces and the policy manager, ManagerImpl. The main interfaces are:
 
+* Policy determines whether a set of signatures satisfies a policy.
+* Provider creates a Policy from its serialized form.
+* Manager looks up policies by name and sub-managers by path.
 * ChannelPolicyManagerGetter retrieves the policy manager for a specified channel.
-* Manager manages the policies for a channel.
-* Proposer handles policy updates.
 
-The ManagerImpl struct implements all three interfaces and serves as the main entry point for policy operations.
+The ManagerImpl struct implements the Manager interface. Each instance corresponds to a group in the channel configuration. If a policy does not exist, GetPolicy returns a policy that always rejects, along with false.
 
 ```go
 type ManagerImpl struct {
-	parent        *ManagerImpl
-	basePath      string
-	fqPrefix      string
-	providers     map[int32]Provider
-	config        *policyConfig
-	pendingConfig map[interface{}]*policyConfig
-	pendingLock   sync.RWMutex
-
-	// SuppressSanityLogMessages when set to true will prevent the sanity checking log
-	// messages.  Useful for novel cases like channel templates
-	SuppressSanityLogMessages bool
+	path     string // The group level path
+	policies map[string]Policy
+	managers map[string]*ManagerImpl
 }
 ```

@@ -2,12 +2,12 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Configures orderer parameters.
+Handles the orderer-related command-line options.
 
 #### SetOrdererEnv
 
-Stores the arguments passed on the command line in the global viper configuration.
+Writes the orderer options passed on the command line to the `orderer.*` settings in viper, where `configFromEnv()` reads them.
 
 #### AddOrdererFlags
 
-Defines command-line flags for orderer-related parameters.
+Adds the orderer-related options to a command, such as `-o`, `--tls`, and `--cafile`.

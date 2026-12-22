@@ -2,28 +2,36 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-实现上，一条 policy 结构实现一个 evalutor 方法。
+policy 结构保存由 `compile` 生成的求值函数。
 
 ```go
 type policy struct {
-	evaluator func([]*cb.SignedData, []bool) bool
+	evaluator    func([]IdentityAndSignature, []bool) bool
+	deserializer msp.IdentityDeserializer
 }
 ```
 
-对外提供的方法是 Evaluate() 方法，调用了 evaluator() 私有方法。
+对外提供的 Evaluate() 方法先按身份对签名去重，再调用求值函数。
 
 ```go
 func (p *policy) Evaluate(signatureSet []*cb.SignedData) error {
 	if p == nil {
 		return fmt.Errorf("No such policy")
 	}
+	idAndS := make([]IdentityAndSignature, len(signatureSet))
+	for i, sd := range signatureSet {
+		idAndS[i] = &deserializeAndVerify{
+			signedData:   sd,
+			deserializer: p.deserializer,
+		}
+	}
 
-	ok := p.evaluator(signatureSet, make([]bool, len(signatureSet)))
+	ok := p.evaluator(deduplicate(idAndS), make([]bool, len(signatureSet)))
 	if !ok {
-		return errors.New("Failed to authenticate policy")
+		return errors.New("signature set did not satisfy policy")
 	}
 	return nil
 }
 ```
 
-同时，提供了 NewPolicyProvider(deserializer msp.IdentityDeserializer) policies.Provider 方法，作为工厂方法。
+此外，工厂方法 `NewPolicyProvider(deserializer msp.IdentityDeserializer) policies.Provider` 返回的 Provider 可根据序列化的策略创建 policy。

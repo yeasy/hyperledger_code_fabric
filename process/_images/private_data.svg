@@ -1,47 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="574" viewBox="0 0 1100 574" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif' role="img" aria-labelledby="title">
-  <title id="title">私有数据的分发</title>
-  <rect width="1100" height="574" fill="#fff"/>
-  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">从背书到补齐</text>
-  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   执行交易</text>
-  <text x="41" y="152" font-size="21" fill="#162f49">背书节点得到私有数据</text>
-  <text x="41" y="178" font-size="21" fill="#162f49">原文和哈希。</text>
-  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="219" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="219" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="255" font-size="22" font-weight="700" fill="#245aa5">2   推送原文</text>
-  <text x="41" y="291" font-size="21" fill="#162f49">背书节点把原文直接发给</text>
-  <text x="41" y="317" font-size="21" fill="#162f49">集合的部分成员节点。</text>
-  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="358" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="358" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="394" font-size="22" font-weight="700" fill="#245aa5">3   提交哈希</text>
-  <text x="41" y="430" font-size="21" fill="#162f49">交易只包含哈希，</text>
-  <text x="41" y="456" font-size="21" fill="#162f49">经过排序后写入区块。</text>
-  <rect x="570" y="80" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="570" y="80" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="591" y="116" font-size="22" font-weight="700" fill="#984f0e">4   查找原文</text>
-  <text x="591" y="152" font-size="21" fill="#162f49">成员节点先查本地，</text>
-  <text x="591" y="178" font-size="21" fill="#162f49">再向其他成员请求。</text>
-  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="219" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="570" y="219" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="591" y="255" font-size="22" font-weight="700" fill="#984f0e">5   提交区块</text>
-  <text x="591" y="291" font-size="21" fill="#162f49">核对哈希后保存。超时未得到</text>
-  <text x="591" y="317" font-size="21" fill="#162f49">的数据，记录为缺失。</text>
-  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="358" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="358" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="394" font-size="22" font-weight="700" fill="#08786f">6   后台补齐</text>
-  <text x="591" y="430" font-size="21" fill="#162f49">定期向其他成员请求</text>
-  <text x="591" y="456" font-size="21" fill="#162f49">缺少的数据。</text>
-  <path d="M532 414.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
-  <path d="M20 504 H1080" stroke="#ccc"/>
-  <text x="550" y="541" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">交易和区块只包含哈希，排序节点看不到原文。</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 749" width="720" height="749" role="img" aria-labelledby="private-data-t private-data-d" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" fill="#161616">
+<title id="private-data-t">私有数据的原文和哈希分别经过哪里</title>
+<desc id="private-data-d">四条泳道：组织 1 的背书 Peer、组织 2 的 Peer、排序服务、组织 3 的 Peer。组织 1 和组织 2 是集合成员。蓝色粗线表示原文，只在成员 Peer 之间传输；灰色线表示控制消息，以及只含哈希的交易和区块。背书时，背书 Peer 把原文推送给组织 2 的 Peer，指定的节点没有确认则背书失败。提交时，所有 Peer 收到带哈希的区块，成员从临时存储取出原文，如果没有，就向其他成员请求，并核对哈希。仍缺少的由后台任务定期补齐。</desc>
+<defs><marker id="private-data-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#6F6F6F"/></marker><marker id="private-data-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#FA4D56"/></marker><marker id="private-data-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#0F62FE"/></marker></defs>
+<rect width="720" height="749" fill="#FFFFFF"/>
+<rect x="8" y="76" width="704" height="266" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="8" y="384" width="704" height="243" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="8" y="635" width="704" height="98" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<path d="M106 62V739" stroke="#C6C6C6" stroke-width="1.2"/>
+<path d="M322 62V739" stroke="#C6C6C6" stroke-width="1.2"/>
+<path d="M492 62V739" stroke="#C6C6C6" stroke-width="1.2"/>
+<path d="M637 62V739" stroke="#C6C6C6" stroke-width="1.2"/>
+<rect x="16" y="12" width="180" height="50" rx="6" fill="#F7F8FA" stroke="#8D8D8D" stroke-width="1"/>
+<text x="106" y="32" font-weight="600" text-anchor="middle">组织 1 的 Peer</text>
+<text x="106" y="51" font-size="12.5" text-anchor="middle" fill="#525252">集合成员，背书节点</text>
+<rect x="234" y="12" width="176" height="50" rx="6" fill="#F7F8FA" stroke="#8D8D8D" stroke-width="1"/>
+<text x="322" y="32" font-weight="600" text-anchor="middle">组织 2 的 Peer</text>
+<text x="322" y="51" font-size="12.5" text-anchor="middle" fill="#525252">集合成员</text>
+<rect x="430" y="12" width="124" height="50" rx="6" fill="#F7F8FA" stroke="#8D8D8D" stroke-width="1"/>
+<text x="492" y="32" font-weight="600" text-anchor="middle">排序服务</text>
+<text x="492" y="51" font-size="12.5" text-anchor="middle" fill="#525252">只见到哈希</text>
+<rect x="569" y="12" width="136" height="50" rx="6" fill="#F7F8FA" stroke="#8D8D8D" stroke-width="1"/>
+<text x="637" y="32" font-weight="600" text-anchor="middle">组织 3 的 Peer</text>
+<text x="637" y="51" font-size="12.5" text-anchor="middle" fill="#525252">不是集合成员</text>
+<rect x="12" y="80" width="696" height="24" fill="#F7F8FA"/>
+<text x="20" y="97"><tspan font-weight="600">背书时推送</tspan></text>
+<rect x="16" y="112" width="180" height="48" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="106" y="131.5" text-anchor="middle">执行链码</text>
+<text x="106" y="149.5" font-size="12.5" text-anchor="middle" fill="#525252">得到原文和哈希</text>
+<text x="214" y="181" font-size="13" text-anchor="middle">原文</text>
+<path d="M106 192H322" fill="none" stroke="#0F62FE" stroke-width="2.2" marker-end="url(#private-data-b)"/>
+<rect x="234" y="201" width="176" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="322" y="220.5" text-anchor="middle">存入临时存储</text>
+<text x="214" y="252" font-size="13" text-anchor="middle">确认收到</text>
+<path d="M322 263H106" fill="none" stroke="#6F6F6F" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#private-data-a)"/>
+<path d="M22 272H190Q196 272 196 278V302H16V278Q16 272 22 272Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="106" y="291.5" text-anchor="middle">存入临时存储，签名背书</text>
+<path d="M16 305H196V329Q196 335 190 335H22Q16 335 16 329V305Z" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="106" y="324.5" text-anchor="middle">未得到所需确认：背书失败</text>
+<text x="213" y="362" font-size="13" text-anchor="middle">交易，只含哈希（由客户端提交）</text>
+<path d="M106 373H492" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#private-data-a)"/>
+<rect x="12" y="388" width="696" height="24" fill="#F7F8FA"/>
+<text x="20" y="405"><tspan font-weight="600">提交时获取</tspan></text>
+<text x="407" y="432" font-size="13" text-anchor="middle">区块</text>
+<text x="407" y="448" font-size="12.5" text-anchor="middle" fill="#525252">只含哈希</text>
+<path d="M492 459H322" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#private-data-a)"/>
+<text x="564.5" y="432" font-size="13" text-anchor="middle">区块</text>
+<text x="564.5" y="448" font-size="12.5" text-anchor="middle" fill="#525252">只含哈希</text>
+<path d="M492 459H637" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#private-data-a)"/>
+<path d="M322 459H105" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#private-data-a)"/>
+<rect x="16" y="469" width="180" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="106" y="488.5" text-anchor="middle">取出临时存储中的原文</text>
+<rect x="234" y="469" width="176" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="322" y="488.5" text-anchor="middle">如果临时存储中没有</text>
+<rect x="569" y="469" width="136" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="637" y="488.5" text-anchor="middle">只保存哈希</text>
+<text x="214" y="520" font-size="13" text-anchor="middle">请求原文</text>
+<path d="M322 531H106" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#private-data-a)"/>
+<text x="214" y="552" font-size="13" text-anchor="middle">原文</text>
+<path d="M106 563H322" fill="none" stroke="#0F62FE" stroke-width="2.2" marker-end="url(#private-data-b)"/>
+<rect x="234" y="572" width="176" height="48" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="322" y="591.5" text-anchor="middle">核对哈希后提交</text>
+<text x="322" y="609.5" font-size="12.5" text-anchor="middle" fill="#525252">60 秒内未取得，则记录缺失</text>
+<rect x="12" y="639" width="696" height="24" fill="#F7F8FA"/>
+<text x="20" y="656"><tspan font-weight="600">后台补齐</tspan><tspan font-size="12.5" fill="#525252" dx="8">仍有缺失时，默认每分钟一次</tspan></text>
+<text x="214" y="683" font-size="13" text-anchor="middle">请求缺失的原文</text>
+<path d="M322 694H106" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#private-data-a)"/>
+<text x="214" y="715" font-size="13" text-anchor="middle">原文</text>
+<path d="M106 726H322" fill="none" stroke="#0F62FE" stroke-width="2.2" marker-end="url(#private-data-b)"/>
 </svg>

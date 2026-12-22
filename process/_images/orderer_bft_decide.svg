@@ -1,47 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="574" viewBox="0 0 1100 574" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif' role="img" aria-labelledby="title">
-  <title id="title">SmartBFT 排序节点的共识过程</title>
-  <rect width="1100" height="574" fill="#fff"/>
-  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">SmartBFT · 从请求到区块</text>
-  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   接收请求</text>
-  <text x="41" y="152" font-size="21" fill="#162f49">检查请求，放入本地请求池。</text>
-  <text x="41" y="178" font-size="21" fill="#162f49"></text>
-  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="219" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="20" y="219" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="41" y="255" font-size="22" font-weight="700" fill="#08786f">2   组装提案</text>
-  <text x="41" y="291" font-size="21" fill="#162f49">领导者从请求池取出一批请求，</text>
-  <text x="41" y="317" font-size="21" fill="#162f49">生成区块，广播 PrePrepare。</text>
-  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="358" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="20" y="358" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="41" y="394" font-size="22" font-weight="700" fill="#984f0e">3   验证提案</text>
-  <text x="41" y="430" font-size="21" fill="#162f49">各节点检查哈希链、元数据</text>
-  <text x="41" y="456" font-size="21" fill="#162f49">和每一笔交易。</text>
-  <rect x="570" y="80" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="80" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="116" font-size="22" font-weight="700" fill="#08786f">4   交换 Prepare</text>
-  <text x="591" y="152" font-size="21" fill="#162f49">收到足够的 Prepare 后，</text>
-  <text x="591" y="178" font-size="21" fill="#162f49">对区块签名，广播 Commit。</text>
-  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="219" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="219" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="255" font-size="22" font-weight="700" fill="#08786f">5   收集 Commit</text>
-  <text x="591" y="291" font-size="21" fill="#162f49">集齐法定数量的签名，</text>
-  <text x="591" y="317" font-size="21" fill="#162f49">共识完成。</text>
-  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="358" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="570" y="358" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="591" y="394" font-size="22" font-weight="700" fill="#245aa5">6   写入账本</text>
-  <text x="591" y="430" font-size="21" fill="#162f49">把签名写入区块元数据，</text>
-  <text x="591" y="456" font-size="21" fill="#162f49">追加到本地账本。</text>
-  <path d="M532 414.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
-  <path d="M20 504 H1080" stroke="#ccc"/>
-  <text x="550" y="541" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">4 个节点可容忍 1 个恶意节点，区块需要 3 个签名。</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 394" width="720" height="394" role="img" aria-labelledby="orderer-bft-decide-t orderer-bft-decide-d" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" fill="#161616">
+<title id="orderer-bft-decide-t">SmartBFT 通道中 4 个节点对一个区块达成一致</title>
+<desc id="orderer-bft-decide-d">横向为时间，四行分别是领导者、节点 2、节点 3 和无响应的节点 4。PrePrepare：领导者把区块发给其他节点。Prepare：每个节点验证区块后，把 Prepare 发给所有节点。Commit：节点收齐 3 个 Prepare 后对区块签名，签名随 Commit 发给所有节点。写入：收齐 3 个 Commit 后写入账本，3 个签名保存在区块元数据中。节点 4 不影响结果。领导者无响应或区块无效时，其他节点投诉并更换领导者。</desc>
+<defs><marker id="orderer-bft-decide-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#6F6F6F"/></marker><marker id="orderer-bft-decide-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#FA4D56"/></marker><marker id="orderer-bft-decide-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#0F62FE"/></marker></defs>
+<rect width="720" height="394" fill="#FFFFFF"/>
+<rect x="94" y="8" width="150" height="252" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="250" y="8" width="150" height="252" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="406" y="8" width="150" height="252" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="562" y="8" width="150" height="252" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<path d="M80 72H708" stroke="#A8A8A8" stroke-width="1.2"/>
+<path d="M80 124H708" stroke="#A8A8A8" stroke-width="1.2"/>
+<path d="M80 176H708" stroke="#A8A8A8" stroke-width="1.2"/>
+<path d="M80 228H708" stroke="#A8A8A8" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="169" y="29" font-weight="600" text-anchor="middle">PrePrepare</text>
+<text x="325" y="29" font-weight="600" text-anchor="middle">Prepare</text>
+<text x="481" y="29" font-weight="600" text-anchor="middle">Commit</text>
+<text x="637" y="29" font-weight="600" text-anchor="middle">写入账本</text>
+<text x="12" y="77" font-weight="600">领导者</text>
+<text x="12" y="129" font-weight="600">节点 2</text>
+<text x="12" y="181" font-weight="600">节点 3</text>
+<text x="12" y="226" font-weight="600">节点 4</text>
+<text x="12" y="243" font-size="12.5" fill="#525252">无响应</text>
+<path d="M116 72L240 124" fill="none" stroke="#6F6F6F" stroke-width="1.1" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M116 72L240 176" fill="none" stroke="#6F6F6F" stroke-width="1.1" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M116 72L240 228" fill="none" stroke="#6F6F6F" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M272 72L396 124" fill="none" stroke="#6F6F6F" stroke-width="1.1" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M272 72L396 176" fill="none" stroke="#6F6F6F" stroke-width="1.1" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M272 72L396 228" fill="none" stroke="#6F6F6F" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M272 124L396 72" fill="none" stroke="#6F6F6F" stroke-width="1.1" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M272 124L396 176" fill="none" stroke="#6F6F6F" stroke-width="1.1" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M272 124L396 228" fill="none" stroke="#6F6F6F" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M272 176L396 72" fill="none" stroke="#6F6F6F" stroke-width="1.1" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M272 176L396 124" fill="none" stroke="#6F6F6F" stroke-width="1.1" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M272 176L396 228" fill="none" stroke="#6F6F6F" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M428 72L552 124" fill="none" stroke="#6F6F6F" stroke-width="1.1" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M428 72L552 176" fill="none" stroke="#6F6F6F" stroke-width="1.1" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M428 72L552 228" fill="none" stroke="#6F6F6F" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M428 124L552 72" fill="none" stroke="#6F6F6F" stroke-width="1.1" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M428 124L552 176" fill="none" stroke="#6F6F6F" stroke-width="1.1" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M428 124L552 228" fill="none" stroke="#6F6F6F" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M428 176L552 72" fill="none" stroke="#6F6F6F" stroke-width="1.1" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M428 176L552 124" fill="none" stroke="#6F6F6F" stroke-width="1.1" marker-end="url(#orderer-bft-decide-a)"/>
+<path d="M428 176L552 228" fill="none" stroke="#6F6F6F" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#orderer-bft-decide-a)"/>
+<circle cx="116" cy="72" r="4" fill="#161616"/>
+<circle cx="272" cy="72" r="4" fill="#161616"/>
+<circle cx="272" cy="124" r="4" fill="#161616"/>
+<circle cx="272" cy="176" r="4" fill="#161616"/>
+<circle cx="428" cy="72" r="4" fill="#161616"/>
+<circle cx="428" cy="124" r="4" fill="#161616"/>
+<circle cx="428" cy="176" r="4" fill="#161616"/>
+<path d="M600 60A46 7 0 0 1 692 60V84A46 7 0 0 1 600 84Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/><path d="M600 60A46 7 0 0 0 692 60" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="646" y="80" text-anchor="middle">3 个签名</text>
+<path d="M600 112A46 7 0 0 1 692 112V136A46 7 0 0 1 600 136Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/><path d="M600 112A46 7 0 0 0 692 112" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="646" y="132" text-anchor="middle">3 个签名</text>
+<path d="M600 164A46 7 0 0 1 692 164V188A46 7 0 0 1 600 188Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/><path d="M600 164A46 7 0 0 0 692 164" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="646" y="184" text-anchor="middle">3 个签名</text>
+<text x="169" y="282" font-size="13" text-anchor="middle">从请求池取出一批</text>
+<text x="169" y="300" font-size="13" text-anchor="middle">请求，生成区块，</text>
+<text x="169" y="318" font-size="13" text-anchor="middle">发给其他节点</text>
+<text x="325" y="282" font-size="13" text-anchor="middle">每个节点验证区块</text>
+<text x="325" y="300" font-size="13" text-anchor="middle">通过后发出 Prepare</text>
+<text x="481" y="282" font-size="13" text-anchor="middle">收齐 3 个 Prepare 后</text>
+<text x="481" y="300" font-size="13" text-anchor="middle">对区块签名</text>
+<text x="481" y="318" font-size="13" text-anchor="middle">签名随 Commit 发出</text>
+<text x="637" y="282" font-size="13" text-anchor="middle">收齐 3 个 Commit 后</text>
+<text x="637" y="300" font-size="13" text-anchor="middle">写入区块，元数据中</text>
+<text x="637" y="318" font-size="13" text-anchor="middle">保存 3 个签名</text>
+<rect x="8" y="336" width="704" height="48" rx="6" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="360" y="355.5" text-anchor="middle">领导者没有响应，或区块无效：投诉领导者，3 个节点投诉后更换领导者</text>
+<text x="360" y="373.5" font-size="12.5" text-anchor="middle" fill="#525252">3 是 4 个节点时的法定数，包含本节点自己的一票</text>
 </svg>

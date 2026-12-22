@@ -2,17 +2,12 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Implements a transaction processor that satisfies the `github.com/hyperledger/fabric/core/ledger/customtx/Processor` interface.
+Implements the Processor interface in the core/ledger/customtx package. It processes configuration transactions when a block is committed.
 
 #### GenerateSimulationResults
 
-This method belongs to the `github.com/hyperledger/fabric/core/ledger/customtx/Processor` interface. It first extracts the transaction type from the envelope, then dispatches the transaction by type. It handles only two transaction types:
-
-* HeaderType\_CONFIG calls `processChannelConfigTx` to store the configuration in StateDb. If the transaction comes from the genesis block, it also stores the resource configuration seed.
-
-* PEER\_RESOURCE\_UPDATE calls `processResourceConfigTxDuringInitialization`. During normal operation, this method validates the transaction against the current resource bindings, computes the full configuration, and stores it if the transaction is valid. If `initializingLedger` is `true`, it uses the latest configuration from StateDB to compute the full configuration.
+Implements the method of the Processor interface. It gets the transaction type from the envelope and handles only the CONFIG type, for which it calls `processChannelConfigTx()`. It returns an error for any other type.
 
 #### processChannelConfigTx
 
-* Saves the channel configuration to statedb.
-* Checks whether the configuration transaction comes from the first block, the genesis block. If so, it stores the resource configuration seed.
+Gets the full channel configuration from the transaction, serializes it, and writes it to the transaction simulator. It is saved to the state database when the block is committed. The namespace is an empty string, and the key is `resourcesconfigtx.CHANNEL_CONFIG_KEY`.

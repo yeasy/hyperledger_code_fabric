@@ -2,34 +2,24 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-PeerClient，描述了跟peer通信的各种功能实现。
+PeerClient 封装与 Peer 的通信。
 
 #### NewPeerClientFromEnv
 
-根据配置文件配置，创建一个PeerClient。
-
-* 调用configFromEnv，使用配置组件viper获得全局配置中peer各种配置。
-* NewGRPCClient根据配置创建一个GRPCClient
-* 根据grpc clinet和获得的其它配置信息构建PeerClient返回
+根据配置创建 PeerClient，过程与 [NewOrdererClientFromEnv](ordererclient_go.md) 相同，只是读取 peer 相关配置。`NewPeerClientForAddress()` 则使用传入的地址和 TLS 根证书。
 
 #### Endorser
 
-使用peer address创建一个新的NewConnection，然后函数NewEndorserClient使用这个connection构造返回EndorserClient。
+连接 Peer 地址，返回 EndorserClient。
 
 #### Admin
 
-使用peer address创建一个新的NewConnection，然后函数NewAdminClient使用这个connection构造返回AdminClient。
+连接 Peer 地址，返回 AdminClient。
 
 #### GetEndorserClient
 
-* 调用NewPeerClientFromEnv获得PeerClient
-* 调用Endorser获得EndorserClient
+如果传入了地址，用 `NewPeerClientForAddress()` 创建 PeerClient，否则用 `NewPeerClientFromEnv()`，再调用 `Endorser()`。
 
 #### GetAdminClient
 
-* 调用NewPeerClientFromEnv获得PeerClient
-
-* 调用Admin获得AdminClient
-
-
-
+用 `NewPeerClientFromEnv()` 创建 PeerClient，再调用 `Admin()`。

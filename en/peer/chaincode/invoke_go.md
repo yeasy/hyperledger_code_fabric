@@ -2,27 +2,15 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Handles the `peer chaincode invoke` command by executing an operation in the specified chaincode.
+Handles the `peer chaincode invoke` command, which calls a chaincode and submits a transaction.
 
 For example,
 
 ```bash
-peer chaincode invoke -n test_cc -c '{"Args":["invoke","a","b","10"]}' -o orderer0:7050
+peer chaincode invoke -C mychannel -n test_cc -c '{"Args":["invoke","a","b","10"]}' -o orderer0:7050
 ```
 
-The command calls chaincodeInvoke.
+The handler, `chaincodeInvoke()`, calls `InitCmdFactory()` to initialize EndorserClient, Signer, BroadcastClient, and other structures. It then calls `chaincodeInvokeOrQuery()`, which is described in [common.go](common_go.md).
 
-It first calls InitCmdFactory to initialize Endosermentclient, Signer, and other structures. This step is similar for all chaincode subcommands, though some initialize different structures.
-
-It then calls chaincodeInvokeOrQuery.
-
-chaincodeInvokeOrQuery performs the following main steps.
-
-* Generates a ChaincodeSpec (CS).
-* Generates a ChaincodeInvocationSpec (CIS) from the CS, chainID, signing identity, and other information.
-* Generates a Proposal from the CIS and signs it.
-* Uses endorserClient to send the signed proposal to the specified peer.
-* Uses the Response to create a SignedTX and sends it to the orderer.
-* On success, prints a success message. Because invoke is asynchronous, the command cannot retrieve the execution result.
-
-Note the difference between invoke and query. A query returns the result and does not need to create a SignedTx or send it to the orderer.
+* If the endorsement policy needs endorsements from several organizations, use several `--peerAddresses` arguments to name the peers of those organizations.
+* The command returns once it has sent the transaction to the orderer. At that point the transaction has not been committed to the ledger, and it may still be marked invalid during validation. With `--waitForEvent`, the command waits for the transaction to be committed before it returns.

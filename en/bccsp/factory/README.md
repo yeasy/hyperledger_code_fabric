@@ -17,7 +17,8 @@ type BCCSPFactory interface {
 }
 ```
 
-The package implements two factory structures:
+The package implements three factory structures:
 
 * SWFactory creates software BCCSP instances.
-* PKCS11Factory creates BCCSP instances backed by a hardware security module.
+* PKCS11Factory creates BCCSP instances backed by a hardware security module. It is available only in binaries built with the `pkcs11` build tag.
+* PluginFactory loads a BCCSP implementation from a Go plugin.

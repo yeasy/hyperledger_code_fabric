@@ -12,7 +12,7 @@
 
 ### 策略
 
-* **`policies`** 用树状结构管理策略，路径与通道配置的层次一致，例如 `/Channel/Application/Writers`。隐式元策略（ImplicitMeta）汇总下级的同名策略，如 `MAJORITY Admins`。
+* **`policies`** 用树状结构管理策略，路径与通道配置的层次一致，例如 `/Channel/Application/Writers`。隐式元策略（ImplicitMeta）汇总下一级各组中指定名称的策略，如 `MAJORITY Admins`。
 * **`cauthdsl`** 实现签名策略，根据签名者的身份判断是否满足条件。
 * **`policydsl`** 解析策略表达式，例如 `AND('Org1MSP.member','Org2MSP.member')`。
 
@@ -24,7 +24,7 @@
 
 * **`ledger/blkstorage`** 把区块追加到文件，并建立索引，由 `common/ledger/blkstorage/blockstore.go#BlockStore` 提供读写接口。Peer 和排序节点都使用它。
 * **`deliver`** 实现区块分发。`common/deliver/deliver.go#Handler.Handle()` 处理客户端请求，过程见 [Deliver 调用](../process/orderer_deliver.md)。
-* **`deliverclient`** 是 Peer 从排序节点拉取区块的客户端，见 [Peer 提交区块过程](../process/peer_commit.md)。
+* **`deliverclient`** 是从排序节点拉取区块的客户端，供 Peer 和排序节点使用，见 [Peer 提交区块过程](../process/peer_commit.md)。
 
 ### 其他
 

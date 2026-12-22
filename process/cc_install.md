@@ -4,7 +4,9 @@
 
 链码生命周期由系统链码 `_lifecycle` 管理，分为打包、安装、批准和提交四步。**安装只把链码包保存到一个 Peer 上，不会使链码在通道中生效。**
 
-![链码生命周期](_images/chaincode_lifecycle.svg)
+下图列出每一步的作用范围，以及结果写在哪里。
+
+![链码生命周期各步的作用范围](_images/chaincode_lifecycle.svg)
 
 本章分析前两步，后两步见 [批准和提交链码定义](cc_instantiate.md)。
 

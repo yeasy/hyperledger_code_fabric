@@ -2,41 +2,41 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-peer公共变量和通用函数实现。
+`peer` 各子命令共用的变量和函数。
 
 #### init
 
-模块初始化函数，初始化了3个跟orderer通信的client和签名的函数变量。
+给 7 个函数变量赋默认值，包括创建 endorser、broadcast、deliver 客户端，获取签名身份、orderer 地址和客户端 TLS 证书的函数。单元测试可以替换这些变量。
+
+#### InitCmd
+
+在各子命令执行前初始化配置、日志和本地 MSP，参见 [main.go](../main_go.md)。
 
 #### InitConfig
 
-初始化配置管理模块viper
+通过 viper 查找并读取 `core.yaml`。
 
 #### InitCrypto
 
-初始化peer的加密功能
+初始化 BCCSP，并加载本地 MSP。
 
 #### SetBCCSPKeystorePath
 
-设置bccsp密钥保存路径。
+把 `peer.BCCSP.SW.FileKeyStore.KeyStore` 转换为绝对路径，相对路径以配置文件所在目录为基准。
 
 #### GetDefaultSigner
 
-获得默认的签名实体。
+获得本地 MSP 的默认签名身份。
 
 #### GetOrdererEndpointOfChain
 
-获得区块链上所有的orderer端点。是使用cscc chaincode调用来查询到的。
+获得指定通道的所有 orderer 地址。
 
-* 构造ChaincodeInvocationSpec描述结构，chaincode name是系统chaincode cscc
-* 创建proposal并进行签名
-* 使用endorserClient.ProcessProposal提交给endorser进行处理
-
-* 从应答结果取出配置区块，并从区块中取出所有的orderer地址进行返回
-
-
+* 构造 ChaincodeInvocationSpec，调用系统链码 cscc 的 GetConfigBlock 方法；
+* 创建提案并签名；
+* 调用 `endorserClient.ProcessProposal()` 发送给 Peer；
+* 从应答中取出配置区块，返回通道配置中的 orderer 地址。
 
 #### configFromEnv
 
-根据传入的参数使用配置模块viper从配置文件里读出各种配置。
-
+根据前缀（`peer` 或 `orderer`）从 viper 中读取地址、TLS 和连接超时等客户端配置。连接超时默认为 3 秒。

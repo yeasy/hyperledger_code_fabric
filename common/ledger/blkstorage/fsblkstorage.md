@@ -2,116 +2,114 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-fsblkstorage包下主要实现了两个对外接口：BlockStoreProvider和BlockStore，
-一个内部对象：blockfileMgr。
+fsblkstorage 包基于文件系统实现了 BlockStoreProvider 和 BlockStore 两个接口，核心是内部对象 blockfileMgr。
 
-##### fsBlockStore实现BlockStore接口
-fsBlockStore是BlockStore接口的实现，具有添加区块，查询区块链信息，各种关键字查询区块、各种关键字
-查询交易的功能。实际上它是对blockfileMgr的简单封装，实现逻辑均在blockfileMgr中。
+##### fsBlockStore 实现 BlockStore 接口
 
-##### FsBlockstoreProvider实现BlockStoreProvider接口
-BlockStore是和账本一一对应，BlockStoreProvider提供对BlockStore的管理（是非线程安全的，在使用上一个ledger
-只能调用一次OpenBlockStore，这里还能做代码上的优化）
+fsBlockStore 支持添加区块、查询区块链信息，以及按多种关键字查询区块和交易。它是对 blockfileMgr 的简单封装，具体逻辑均在 blockfileMgr 中。
 
-##### blockfileMgr内部对象
+##### FsBlockstoreProvider 实现 BlockStoreProvider 接口
 
-blockfileMgr对象实现了文件系统中区块加载、读写、索引查询功能，是这个包里的核心对象。
-这个对象方法除了组装逻辑，还依赖了其他几个重要的内部接口和数据：index，blockfileStream和checkpointInfo。
+BlockStore 与账本一一对应，由 FsBlockstoreProvider 统一管理。FsBlockstoreProvider 不是线程安全的，对同一个账本只应调用一次 OpenBlockStore。
+
+##### blockfileMgr 内部对象
+
+blockfileMgr 负责区块文件的读写和索引查询，依赖 index、blockfileStream 和 checkpointInfo 等内部接口和数据结构。
 
 ```go
 type blockfileMgr struct {
-	rootDir           string  //文件根目录（chains/{ledger_id}）
-	conf              *Conf   //配置包括其他ledger的文件根目录，blockfile文件最大大小
-	db                *leveldbhelper.DBHandle //用于在本地leveldb中存储检查点，也用来存储索引。
-	index             index //索引，实际上是一个字典，从配置而来，表示这个ledger需要支持哪些属性的索引
-	cpInfo            *checkpointInfo //检查点
-	cpInfoCond        *sync.Cond  
-	currentFileWriter *blockfileWriter //写输出流，从已经存在的文件之后写。
-	bcInfo            atomic.Value  //一个原子对象，存储了当前账本的高度（最新的区块编号+1），最新区块的头部hash，倒数第二个区块的hash
+	rootDir           string                  // 本账本的区块文件目录（chains/{ledger_id}）
+	conf              *Conf                   // 区块存储的顶层目录和单个区块文件的大小上限
+	db                *leveldbhelper.DBHandle // 本地 LevelDB 的句柄，存储检查点和索引
+	index             index                   // 索引接口，由 blockIndex 实现
+	cpInfo            *checkpointInfo         // 检查点
+	cpInfoCond        *sync.Cond              // 检查点更新时，唤醒等待新区块的迭代器
+	currentFileWriter *blockfileWriter        // 向当前区块文件追加数据
+	bcInfo            atomic.Value            // 账本高度（最新区块编号 + 1）、最新区块和前一区块的哈希
 }
 ```
 
 初始化过程：
 
-1. 加载当前的检查点，并保存到db中。
-2. 根据检查点生成写输出流，保存bcInfo。
-3. 如果链非空，同步db中的索引。
+1. 从 db 加载检查点并与区块文件同步；若 db 中没有检查点，则扫描区块文件生成。随后将检查点保存到 db。
+2. 打开最后一个区块文件，截断末尾不完整的区块。
+3. 创建索引对象。如果链非空，为尚未索引的区块补建索引。
+4. 根据最后一个区块设置 bcInfo。
 
-核心功能：
+增加区块：
 
-增加区块
+1. 检查区块编号是否等于当前高度，区块头中的 PreviousHash 是否等于最新区块的哈希。
+2. 如果写入后当前文件会超过大小上限，则调用 moveToNextFile() 切换到新文件，并更新 currentFileWriter 和 cpInfo。
+3. 写入区块的长度和内容。
+4. 将新的检查点保存到 db。
+5. 在 db 中索引区块信息。
+6. 更新内存中的 cpInfo 和 bcInfo。
 
-1. 检查区块的编号和当前的高度是否一致。
-2. 计算区块写入字节的大小 + 描述区块大小的字节数 + 文件指针偏移量是否大于规定的总大小。
-3. 如果是，blockfileMgr.moveToNextFile()，会更新currentFileWriter，cpInfo。
-4. 写入区块。
-5. 更新和保存检查点。
-6. 在db中索引区块信息。
-7. 更新bcInfo。
+第 3、4 步失败时，会将文件截断到写入前的大小。
 
-查询交易
+查询交易：
 
-1. 根据index对象查询到交易的location。
-2. 打开对应文件流，跳过offset，读取bytesLength长度。
-3. 封装成envelope结构返回。
+1. 通过 index 查到交易的位置。
+2. 打开对应文件，从 offset 处读取 bytesLength 字节。
+3. 解析为 Envelope 结构并返回。
 
 ###### 索引
-blockIndex提供了索引和查询的相关功能。
+
+blockIndex 实现索引的写入和查询。
 
 ```go
 type blockIndex struct {
-	indexItemsMap map[blkstorage.IndexableAttr]bool //需要索引的属性列表
-	db            *leveldbhelper.DBHandle            
+	indexItemsMap map[blkstorage.IndexableAttr]bool // 需要索引的属性
+	db            *leveldbhelper.DBHandle
 }
 ```
 
-核心功能： 索引区块
+索引区块时，传入的 blockIdxInfo 包含区块的编号、哈希、元数据、在文件中的位置，以及各交易在区块中的位置。对于下列 6 种索引，只写入 indexItemsMap 中启用的种类，不同种类的键以不同的首字符区分。
 
-1. 入参是blockIdxInfo，包含信息区块编号，hash值，区块在文件中的位置信息，交易在区块中的位置列表。
-2. 有6个索引，先检查索引在不在indexItemsMap字典，如果在，则需要索引。
-3. 根据索引key的不同含义(不同的索引在数据库中，key的第一个字符不同)，向db中写入record。而value一般是
-   {blockfile的编号，在文件中的偏移位置，内容的长度}，用以在文件系统中定位到某个对象（一般是是区块或者交易）。
-4. 支持的索引：区块hash值-区块位置，区块号-区块位置，交易号-交易位置，（区块号，交易号）—交易位置，交易号-区块位置
-   交易号-交易校验码
+| 键 | 值 |
+| --- | --- |
+| 区块哈希 | 区块位置 |
+| 区块编号 | 区块位置 |
+| 交易 ID | 交易位置 |
+| 区块编号 + 交易序号 | 交易位置 |
+| 交易 ID | 所在区块的位置 |
+| 交易 ID | 交易校验码 |
 
+位置由区块文件编号、在文件中的偏移和内容长度组成。交易 ID 重复时，以交易 ID 为键的索引只保留首次写入的记录。
 
+###### 检查点
 
-###### 从区块文件构建检查点信息
-
-检查点信息包含：
+检查点的结构如下：
 
 ```go
-{
-	latestFileChunkSuffixNum int //文件的最大编号
-	latestFileChunksize      int //文件中最后一个block的偏移位置
-	isChainEmpty             bool //整个系统是否无block
-	lastBlockNumber          uint64 //最后一个区块的编号
+type checkpointInfo struct {
+	latestFileChunkSuffixNum int    // 最后一个区块文件的编号
+	latestFileChunksize      int    // 该文件中完整区块的总字节数
+	isChainEmpty             bool   // 该账本是否没有区块
+	lastBlockNumber          uint64 // 最后一个区块的编号
 }
 ```
 
-1. 如果db中没有blkMgrInfo的信息
-    - 返回文件系统中blockfile_文件的最大编号
-    - 从最大编号blockfile_文件中读取最后一个block
-    - lastBlockNumber赋值为最后这个block头部中的编号
-2. 如果db中有blkMgrInfo的信息
-    - 根据提供的最后一个文件编号，读取文件，刷新检查点其他字段
-    
-检查点的信息会存在名称为这个ledgerId的db中，key是"blkMgrInfo"
+检查点以“blkMgrInfo”为键，保存在账本对应的 db 句柄中。初始化时分两种情况：
+
+* db 中没有检查点：扫描编号最大的区块文件，根据其中最后一个完整区块生成检查点；如果该文件中没有完整区块，再从前一个文件中查找最后一个区块。
+* db 中已有检查点：如果最后一个区块文件的大小与检查点不一致，则从检查点记录的位置继续扫描，并更新检查点。
 
 ###### blockfileStream
 
-blockfileStream是对单一blockfile文件，提供根据协议读出每个block字节数组，和block在文件中位置信息的对象。
-block在blockfile中存储的协议是：
+blockfileStream 从单个区块文件中依次读取区块的内容和位置。区块在文件中的存储格式如下，长度采用 varint 编码：
 
-`[ {8个字节(表示block0的大小), block0内容字节数组},..., {8个字节(表示blocki的大小), blocki内容字节数组}]`
-
-```go
-type blockfileStream struct {         
-	fileNum       int       //blockfile的编号      
-	file          *os.File  //文件对象      
-	reader        *bufio.Reader   //读文件流
-	currentOffset int64           //当前读指针偏移位置
-}                                     
+```text
+[{block0 的长度, block0 的内容}, ..., {blockN 的长度, blockN 的内容}]
 ```
 
-blockStream对象是对blockfileStream的扩展，支持从多个blockfile文件中依次读取出block内容。
+```go
+type blockfileStream struct {
+	fileNum       int           // 区块文件的编号
+	file          *os.File
+	reader        *bufio.Reader
+	currentOffset int64         // 当前读取位置
+}
+```
+
+blockStream 基于 blockfileStream 实现，支持依次读取多个区块文件。

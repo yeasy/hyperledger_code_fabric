@@ -2,4 +2,4 @@
 
 > Source version: Fabric 1.4 and earlier
 
-This package provides a few commonly used utility functions.
+This package wraps the creation of gRPC servers and clients. It also handles TLS certificates, keepalive parameters, and concurrency limits.

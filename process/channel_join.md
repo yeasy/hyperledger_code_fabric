@@ -14,7 +14,11 @@ Peer 可以从创世区块加入，也可以从账本快照加入。
 peer channel join -b mychannel.block
 ```
 
-没有创世区块文件时，可以先用 `peer channel fetch 0` 从排序服务下载。
+没有创世区块文件时，可以先从排序服务下载。不指定 `-o` 时，命令改从 Peer 获取区块：
+
+```bash
+peer channel fetch 0 mychannel.block -c mychannel -o orderer.example.com:7050
+```
 
 #### 客户端发送请求
 
@@ -32,9 +36,8 @@ peer channel join -b mychannel.block
 `CreateChannel()` 依次完成以下工作：
 
 1. `core/ledger/ledgermgmt/ledger_mgmt.go#LedgerMgr.CreateLedger()` 创建账本，提交创世区块。
-2. `createChannel()` 根据通道配置创建策略管理器、MSP、交易验证器和临时存储。
-3. `gossip/service/gossip_service.go#GossipService.InitializeChannel()` 启动该通道的状态同步、私有数据处理和区块接收。本节点负责拉取区块时，开始连接排序服务。
-4. `initChannel()` 载入该通道的链码定义，并订阅后续更新。系统链码在 Peer 启动时已统一部署。
+2. `createChannel()` 根据通道配置创建策略管理器、MSP、交易验证器和临时存储，最后调用 `gossip/service/gossip_service.go#GossipService.InitializeChannel()`，启动该通道的状态同步、私有数据处理和区块接收。本节点负责拉取区块时，开始连接排序服务。
+3. `initChannel()` 载入该通道的链码定义，并订阅后续更新。系统链码在 Peer 启动时已统一部署。
 
 命令返回成功，只表示通道已创建。Peer 还要拉取并[提交已有的区块](peer_commit.md)，追上最新高度后才能正常背书。可以用 `peer channel getinfo -c mychannel` 查看当前高度。
 
@@ -44,7 +47,7 @@ peer channel join -b mychannel.block
 
 ### 从快照加入
 
-通道的历史区块很多时，从创世区块开始处理耗时较长。从 v2.3 起，Peer 可以用快照加入：
+通道的历史区块很多时，从创世区块开始处理耗时较长。从 v2.3 起，Peer 可以用快照加入。快照目录必须位于 Peer 所在的机器上：
 
 ```bash
 peer channel joinbysnapshot --snapshotpath <快照目录>
@@ -58,7 +61,7 @@ peer channel joinbysnapshot --snapshotpath <快照目录>
 * 快照不包含私有数据的原文，需要由其他节点补齐；
 * 导入期间，不能创建其他通道的账本。
 
-因此，应当从可信的 Peer 获取快照，并与其他组织比较快照中的哈希。
+Peer 只核对快照文件的哈希，不重新执行历史交易。因此，应当从可信的 Peer 获取快照，并与其他组织比较快照的哈希。
 
 ### 与早期版本的差异
 

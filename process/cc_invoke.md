@@ -10,19 +10,21 @@
 
 Gateway 是 Peer 上的 gRPC 服务，由 `peer.gateway.enabled` 控制，默认启用，同时要求启用服务发现（`peer.discovery.enabled`）。应用程序使用 `fabric-gateway` 客户端库，只需要连接一个可信的 Peer。
 
-![通过 Gateway 调用链码](_images/gateway_invoke.svg)
+下图是一笔交易从背书到提交的过程。`Submit()` 返回时，交易还没有写入账本。
+
+![Gateway 完成背书、提交和状态查询](_images/gateway_invoke.svg)
 
 #### 背书
 
 客户端签署提案后，调用 `internal/pkg/gateway/endorse.go#Server.Endorse()`。客户端没有指定背书组织时，由 Gateway 选择：
 
-1. `planFromFirstEndorser()` 先在本组织的一个节点上执行提案。
+1. `planFromFirstEndorser()` 先在本组织的一个节点上执行提案。本组织没有可用节点时，改用其他组织的节点。
 2. 根据响应中的 `Interest` 字段，得知交易涉及哪些链码、私有数据集合和键级背书策略。
 3. 通过服务发现得到满足策略的节点组合，向其余节点请求背书。某个节点失败时，改用同一组中的其他节点，或换用其他组合。
 
 各节点的执行结果必须一致。Gateway 收集到足够的背书后，组装交易并返回给客户端。
 
-提案含有临时数据（transient data）时，Gateway 只选择有权接收这些数据的组织，以免泄露。无法确定时返回错误，由客户端指定组织。
+提案含有临时数据（transient data）时，Gateway 只选择有权接收这些数据的组织，以免泄露。本组织没有可用节点，或无法确定哪些组织有权接收时，返回错误，由客户端指定组织。
 
 #### 提交
 
@@ -55,7 +57,7 @@ peer chaincode invoke -C mychannel -n basic -c '{"Args":["CreateAsset","asset1"]
 
 ### 与早期版本的差异
 
-* **v2.5：** Gateway 从 v2.4 开始提供，过程基本相同。
+* **v2.5：** 过程基本相同，但没有 SmartBFT 的提交方式。Gateway 从 v2.4 开始提供。
 * **v1.4：** 没有 Gateway 服务，由客户端 SDK 选择背书节点、收集背书和提交交易。
 
 v1.4 的完整分析见 [`v1.4` 分支](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/process/cc_invoke.md)。

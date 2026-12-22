@@ -2,42 +2,49 @@
 
 > Source version: Fabric 1.4 and earlier
 
-This file primarily implements the Handler struct. Its handleXXX methods implement the ledger operations defined in the Chaincode interface.
+Implements the chaincode-side Handler structure, which communicates with the peer. It sends requests from ChaincodeStub to the peer and processes messages from the peer.
 
 ```go
 type Handler struct {
-	sync.RWMutex
+	//need lock to protect chaincode from attempting
+	//concurrent requests to the peer
+	sync.Mutex
+
 	//shim to peer grpc serializer. User only in serialSend
 	serialLock sync.Mutex
+
 	To         string
 	ChatStream PeerChaincodeStream
-	FSM        *fsm.FSM
 	cc         Chaincode
+	state      state
 	// Multiple queries (and one transaction) with different txids can be executing in parallel for this chaincode
 	// responseChannel is the channel on which responses are communicated by the shim to the chaincodeStub.
 	responseChannel map[string]chan pb.ChaincodeMessage
-	nextState       chan *nextStateInfo
 }
 ```
 
 The main fields are:
 
 * ChatStream is the gRPC stream used to communicate with the peer.
-* FSM is the primary state machine for event handling. It calls different methods depending on the event it receives.
-* cc is the chaincode the handler serves.
-* responseChannel is a map of local Go channels keyed by TxID. Each channel can hold messages for the caller to use later.
-* nextState is a local Go channel that can hold the next operation and its associated data.
+* cc is the chaincode implemented by the user.
+* state is the current state: created, established, or ready.
+* responseChannel is a map of Go channels. Each key is a channel ID joined with a transaction ID. It passes responses from the peer to the ChaincodeStub methods that are waiting for them.
 
-##### FSM
+##### State Changes
 
-![](../../_images/chaincode_shim_Handler_FSM.png)
+In 1.4.12 the Handler no longer uses an FSM. A state field holds one of three states: created, established, or ready. The top of the figure shows the state changes. The lower part shows how one transaction is handled in the ready state; follow the numbers.
 
-The newChaincodeHandler() method initializes the FSM.
+![State changes of the shim Handler, and how the receive loop, transaction goroutine, and responseChannel work together in the ready state](../../_images/chaincode_shim_Handler_FSM.svg)
 
-The FSM can trigger the following methods. Each first attempts to extract a ChaincodeMessage from e.Args[0]. If the attempt fails, the method returns. Otherwise, it continues.
+After the chaincode starts, it sends a REGISTER message and then receives messages from the peer in a loop. `handleMessage()` processes them. It sends a KEEPALIVE message straight back and handles other messages according to the current state.
 
-* beforeRegistered(e) receives confirmation that registration with the peer succeeded. It takes no further action.
-* afterResponse(e) places the message in responseChannel.
-* afterError(e) places the message in responseChannel.
-* beforeInit(e) receives an INIT message requesting initialization. After parsing the message, it calls Handler.handleInit(). This method parses the message's Payload into a ChaincodeInput struct, uses that information to create a stub, and calls stub.init to initialize fields such as TxID, args, handler, signedProposal, creator, transient, and binding. It then calls the user-written Init method on the Handler's chaincode instance. It wraps the result in a COMPLETED ChaincodeMessage and queues it in nextState for transmission.
-* beforeTransaction(e) receives a TRANSACTION message requesting a transaction. After parsing the message, it calls Handler.handleTransaction(). This method parses the message's Payload into a ChaincodeInput struct, uses that information to create a stub, and calls stub.init to initialize fields such as TxID, args, handler, signedProposal, creator, transient, and binding. It then calls the user-written Invoke method on the Handler's chaincode instance. It wraps the result in a COMPLETED ChaincodeMessage and queues it in nextState for transmission.
+* created: on REGISTERED, it moves to established.
+* established: on READY, it moves to ready.
+* ready: it can process the following messages.
+    * RESPONSE and ERROR are put into the matching channel in responseChannel.
+    * INIT calls `handleInit()`, which starts a goroutine that runs the `Init()` method of the user chaincode.
+    * TRANSACTION calls `handleTransaction()`, which starts a goroutine that runs the `Invoke()` method of the user chaincode.
+
+Both `handleInit()` and `handleTransaction()` parse a ChaincodeInput structure from the message's Payload, create and initialize a ChaincodeStub, and then call the user chaincode. They wrap the result in a COMPLETED message and send it to the peer. If `Init()` returns a status code of 500 or higher, an ERROR message is sent instead. An error status from `Invoke()` is still sent in a COMPLETED message, and the peer handles it.
+
+If a message is not allowed in the current state, the Handler sends an ERROR message to the peer and ends the message loop.

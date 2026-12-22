@@ -4,7 +4,9 @@
 
 The system chaincode `_lifecycle` manages chaincode in four steps: package, install, approve and commit. **Installing only stores the package on one peer. It does not make the chaincode available on a channel.**
 
-![The chaincode lifecycle](_images/chaincode_lifecycle.svg)
+The diagram shows the scope of each step and where its result is written.
+
+![The scope of each step in the chaincode lifecycle](_images/chaincode_lifecycle.svg)
 
 This chapter covers the first two steps. For the other two, see [Approving and Committing a Chaincode Definition](cc_instantiate.md).
 

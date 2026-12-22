@@ -14,7 +14,11 @@ Run this command:
 peer channel join -b mychannel.block
 ```
 
-If you do not have the genesis block, download it from the ordering service first with `peer channel fetch 0`.
+If you do not have the genesis block, download it from the ordering service first. Without `-o`, the command fetches the block from a peer instead:
+
+```bash
+peer channel fetch 0 mychannel.block -c mychannel -o orderer.example.com:7050
+```
 
 #### The Client Sends the Request
 
@@ -32,9 +36,8 @@ After the checks described in [How a Peer Endorses a Proposal](peer_endorse.md),
 `CreateChannel()` performs these steps in order:
 
 1. `core/ledger/ledgermgmt/ledger_mgmt.go#LedgerMgr.CreateLedger()` creates the ledger and commits the genesis block.
-2. `createChannel()` creates the policy manager, MSPs, transaction validator and transient store from the channel configuration.
-3. `gossip/service/gossip_service.go#GossipService.InitializeChannel()` starts state synchronization, private data handling and block delivery for the channel. If this peer is responsible for pulling blocks, it connects to the ordering service.
-4. `initChannel()` loads the chaincode definitions of the channel and subscribes to later updates. The system chaincodes were already deployed when the peer started.
+2. `createChannel()` creates the policy manager, MSPs, transaction validator and transient store from the channel configuration. It then calls `gossip/service/gossip_service.go#GossipService.InitializeChannel()`, which starts state synchronization, private data handling and block delivery for the channel. If this peer is responsible for pulling blocks, it connects to the ordering service.
+3. `initChannel()` loads the chaincode definitions of the channel and subscribes to later updates. The system chaincodes were already deployed when the peer started.
 
 A successful command only means that the channel exists on the peer. The peer still has to pull and [commit the existing blocks](peer_commit.md) before it can endorse normally. Check the current height with `peer channel getinfo -c mychannel`.
 
@@ -44,7 +47,7 @@ The ledger records which channels the peer has joined, so there is no need to jo
 
 ### Joining from a Snapshot
 
-Processing a channel from its genesis block takes a long time if it has many blocks. Since v2.3, a peer can join from a snapshot:
+Processing a channel from its genesis block takes a long time if it has many blocks. Since v2.3, a peer can join from a snapshot. The snapshot directory must be on the machine where the peer runs:
 
 ```bash
 peer channel joinbysnapshot --snapshotpath <snapshot directory>
@@ -58,7 +61,7 @@ This method has some limits:
 * A snapshot does not contain private data in clear text. Other peers must supply it.
 * The peer cannot create ledgers for other channels during the import.
 
-Therefore, obtain snapshots from a trusted peer and compare the snapshot hashes with other organizations.
+The peer checks the hashes of the snapshot files but does not run past transactions again. Therefore, obtain snapshots from a trusted peer and compare the snapshot hashes with other organizations.
 
 ### Differences from Earlier Versions
 

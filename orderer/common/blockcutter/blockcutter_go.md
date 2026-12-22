@@ -2,7 +2,7 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-区块切割功能，收到消息后根据消息长度进行切割。通过实现Receiver接口来提供功能。
+按照消息的大小和数量切割区块，对外提供 Receiver 接口。
 
 ```go
 type Receiver interface {
@@ -14,13 +14,18 @@ type Receiver interface {
 
 #### NewReceiverImpl
 
-新建一个Receiver实例，其实就是block cutter实例。
+新建一个 Receiver 实例，即区块切割器。
 
 #### Ordered
 
-按收到的消息顺序调用此函数。根据消息长度与r.sharedConfigManager.BatchSize\(\).PreferredMaxBytes比较，如果超过能支持的最大长度，则进行切割。或者等待处理消息加上此消息长度大于支持最大消息成都r.pendingBatchSizeBytes+messageSizeBytes&gt;r.sharedConfigManager.BatchSize\(\).PreferredMaxBytes也要进行切割。最后返回切割后的多个区块消息。
+按排序后的顺序逐条传入消息，根据通道配置中的 BatchSize 判断是否切割：
+
+* 如果消息大小超过 PreferredMaxBytes，则先切出待处理的消息（如果有），再将该消息单独作为一批。
+* 否则，如果加入该消息后，待处理消息的总大小会超过 PreferredMaxBytes，则先切出待处理的消息，再加入该消息。
+* 加入后，如果待处理消息的数量达到 MaxMessageCount，则切出一批。
+
+返回切出的消息批次（最多两批），以及是否仍有待处理的消息。
 
 #### Cut
 
-切割函数，将区块消息进行切割。
-
+返回当前待处理的一批消息，并开始新的一批。出块超时（BatchTimeout）时，由共识模块调用。

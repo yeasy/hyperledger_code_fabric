@@ -15,14 +15,14 @@
 | `peer snapshot` | 请求生成账本快照 |
 | `peer version` | 显示版本 |
 
-客户端命令通过 `InitCmdFactory()` 创建到 Peer 和排序节点的连接，并读取本地 MSP 作为签名身份。因此，**命令以哪个身份执行，由 `core.yaml` 或环境变量中的 MSP 目录决定。**
+`peer channel` 和 `peer chaincode` 通过 `InitCmdFactory()` 创建到 Peer 和排序节点的连接。各客户端命令都读取本地 MSP 作为签名身份。因此，**命令以哪个身份执行，由 `core.yaml` 或环境变量中的 MSP 目录决定。**
 
 ### 启动节点
 
 `peer node start` 由 `internal/peer/node/start.go#serve()` 实现，主要步骤如下，详见 [Peer 节点启动过程](../process/peer_start.md)：
 
 1. 读取配置，启动日志和运维服务。
-2. 创建账本管理器和 gRPC 服务。
+2. 创建账本管理器、gRPC 服务和 Gossip 服务。
 3. 创建链码运行环境，部署系统链码。
 4. `core/peer/peer.go#Peer.Initialize()` 打开已加入通道的账本，恢复各个通道，开始接收区块。
 5. 注册并启动对外服务。

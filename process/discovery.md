@@ -17,7 +17,7 @@
 | 背书节点 | `chaincodeQuery()` | 满足背书策略的节点组合 |
 | 本地成员 | `localMembershipResponse()` | 本节点认识的全部在线 Peer，不限于某个通道 |
 
-节点信息来自 Gossip，因此 [Gossip 配置](gossip.md)直接影响查询结果。没有设置 `externalEndpoint` 的节点，不会出现在其他组织的查询结果中。
+节点信息来自 Gossip，因此 [Gossip 配置](gossip.md)直接影响查询结果。没有设置 `externalEndpoint` 的节点不会出现在任何查询结果和背书方案中，对本组织也是如此。
 
 ### 检查权限
 
@@ -34,7 +34,9 @@
 
 ### 计算背书方案
 
-![计算背书方案](_images/discovery_endorsers.svg)
+下图以背书策略 `OR(AND(Org1, Org2), AND(Org1, Org3))` 为例，说明如何由节点和策略得到方案。
+
+![由在线节点和背书策略计算背书方案](_images/discovery_endorsers.svg)
 
 `discovery/endorsement/endorsement.go#endorsementAnalyzer.PeersForEndorsement()` 根据链码调用信息（ChaincodeInterest）计算方案。调用信息包括要调用的链码、涉及的私有数据集合和键级背书策略。
 
@@ -53,23 +55,23 @@
 * **节点分组**（EndorsersByGroups）：每组中的节点可以互相替代；
 * **方案**（Layouts）：每种方案列出需要从各组选择多少个节点。
 
-例如，背书策略为 `OR(AND(Org1, Org2), AND(Org1, Org3))` 时，结果如下：
+例如，背书策略为 `OR(AND(Org1, Org2), AND(Org1, Org3))` 时，结果示意如下：
 
-```
+```text
 分组：G1 = Org1 的节点，G2 = Org2 的节点，G3 = Org3 的节点
 方案一：G1 选 1 个，G2 选 1 个
 方案二：G1 选 1 个，G3 选 1 个
 ```
 
-最后，`filterOutUnsatisfiedLayouts()` 去掉节点不足的方案。计算节点数量时，只包括已安装该链码的节点。
+最后，`filterOutUnsatisfiedLayouts()` 去掉节点不足的方案。计算节点数量时，只包括已安装并批准全部相关链码的节点。
 
 ### Gateway 如何使用
 
 Gateway 直接调用上述函数，不经过 gRPC 接口。`internal/pkg/gateway/registry.go#registry.endorsementPlan()` 取得方案后，优先选择区块高度较高的节点。某个节点背书失败时，换用同组的其他节点；该组没有可用节点时，换用其他方案。
 
-以上是提交交易时的处理，只查询数据时，Gateway 选择一个节点执行即可。
+以上是提交交易时的处理。只查询数据时，Gateway 选择一个节点执行即可。
 
-客户端一般不必预先说明会访问哪些链码和集合。Gateway 先在一个节点上模拟执行交易，从结果中得到调用信息，再计算方案。以下情况需要由客户端指定背书组织，此时 Gateway 不使用服务发现计算的方案：
+客户端一般不必预先说明会访问哪些链码和集合。Gateway 先在一个节点上模拟执行交易，从结果中得到调用信息，再计算方案。遇到以下情况时，Gateway 返回错误，客户端需要指定背书组织后重试。此时 Gateway 不再计算方案，由客户端负责满足背书策略：
 
 * 交易包含 transient 数据，而 Gateway 所在组织没有可用的背书节点；
 * 交易包含 transient 数据，而背书策略需要集合成员以外的组织。
@@ -92,10 +94,10 @@ discover --configFile conf.yaml endorsers --channel mychannel \
 | 错误信息 | 原因 |
 |---|---|
 | `access denied` | 签名者不满足策略，或通道名称错误 |
-| `no peer combination can satisfy the endorsement policy` | 策略所需组织的节点不在线，或因 Gossip 配置错误而不可见 |
+| `no peer combination can satisfy the endorsement policy` | 策略所需组织的节点不在线、因 Gossip 配置错误而不可见，或无权访问涉及的集合 |
 | `required chaincodes are not installed on sufficient peers` | 节点在线，但没有安装或批准链码 |
 
-后两条信息只出现在 Peer 日志中。直接调用服务发现的客户端收到的是 `failed constructing descriptor for ...`，通过 Gateway 提交交易时，错误信息以 `no combination of peers can be derived which satisfy the endorsement policy` 开头。
+直接调用服务发现的客户端看不到后两条信息，只收到 `failed constructing descriptor for ...`，具体原因在 Peer 日志中。通过 Gateway 提交交易时，错误信息以 `no combination of peers can be derived which satisfy the endorsement policy` 开头，随后附有具体原因。
 
 这些错误大多不是服务发现本身的问题。应先用 `discover peers` 确认能看到哪些节点，以及节点上有哪些链码。
 

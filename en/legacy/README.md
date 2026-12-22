@@ -13,9 +13,11 @@ The most common directories have moved as follows:
 | `bccsp` | `bccsp` in the `fabric-lib-go` repository |
 | `common/flogging`, `common/metrics` | `common` in the `fabric-lib-go` repository |
 | `common/localmsp` | Removed. The `msp` package provides signing identities directly |
-| `common/tools` | `internal` and `cmd`. `protolator` moved to the `fabric-config` repository, and `idemixgen` was removed |
+| `common/tools` | `internal` and `cmd`. `protolator` moved to the `fabric-config` repository, and `idemixgen` to the `IBM/idemix` repository |
 | `core/chaincode/shim` | The `fabric-chaincode-go` repository |
 | `core/comm` | `internal/pkg/comm` |
-| `orderer/consensus/kafka` | Removed |
+| `examples` | Removed. Samples are in the `fabric-samples` repository |
+| `idemix` | The `IBM/idemix` repository |
+| `orderer/consensus/kafka`, `orderer/consensus/solo`, `token` | Removed |
 | `peer` | `internal/peer` and `cmd/peer` |
-| `protos` | The `fabric-protos` repository. Helper functions are in `protoutil` |
+| `protos` | The `fabric-protos` repository, with generated Go code in `fabric-protos-go-apiv2`. Helper functions are in `protoutil` |

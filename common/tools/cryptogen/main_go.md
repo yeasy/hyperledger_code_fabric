@@ -2,100 +2,63 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-核心代码十分简单。
+cryptogen 支持以下命令：
 
-```go
-//command line flags
-var (
-	app = kingpin.New("cryptogen", "Utility for generating Hyperledger Fabric key material")
+| 命令 | 作用 |
+| --- | --- |
+| `generate` | 生成密钥和证书，写入 `--output` 指定的目录（默认为 crypto-config） |
+| `extend` | 为 `--input` 目录中的已有网络补充生成新增组织、节点和用户的密钥和证书 |
+| `showtemplate` | 打印默认的配置模板 |
+| `version` | 打印版本信息 |
 
-	gen        = app.Command("generate", "Generate key material")
-	outputDir  = gen.Flag("output", "The output directory in which to place artifacts").Default("crypto-config").String()
-	configFile = gen.Flag("config", "The configuration template to use").File()
-
-	showtemplate = app.Command("showtemplate", "Show the default configuration template")
-)
-
-func main() {
-	kingpin.Version("0.0.1")
-	switch kingpin.MustParse(app.Parse(os.Args[1:])) {
-
-	// "generate" command
-	case gen.FullCommand():
-		generate()
-
-	// "showtemplate" command
-	case showtemplate.FullCommand():
-		fmt.Print(defaultConfig)
-		os.Exit(0)
-	}
-
-}
-```
-
+`generate` 和 `extend` 通过 `--config` 指定配置文件，未指定时使用默认配置。
 
 ##### generate
 
-主要调用 generate() 方法。
+generate() 方法的过程如下：
 
-* 首先调用 getConfig()读取本地配置或使用默认配置。
-* 使用 renderOrgSpec() 和 generatePeerOrg()方法依次生成每个 peer 类型的组织。
-* 使用 renderOrgSpec() 和 generateOrdererOrg()方法依次生成每个 orderer 类型的组织。
+* 调用 getConfig() 读取指定的配置文件或默认配置。
+* 对每个 Peer 组织，依次调用 renderOrgSpec() 和 generatePeerOrg()。
+* 对每个 Orderer 组织，依次调用 renderOrgSpec() 和 generateOrdererOrg()。
 
-renderOrgSpec()负责将模板中具体组织数据解析出来。
+renderOrgSpec() 根据模板确定组织内各节点和 CA 的主机名、证书通用名称（CN）和 SAN。
 
-##### peer 组织
-generatePeerOrg（）会具体生成每个 peer 类型的组织，结构如下。
+##### Peer 组织
 
-peerOrganizations：
-* org1：存放第一个组织的相关材料，每个组织会生成单独的根证书。
-  * ca：存放组织的根证书和对应的私钥文件，默认采用 EC 算法，证书为自签名。组织内的实体将基于该根证书作为相同的证书根。
-  * msp：存放代表该组织的身份信息
-    * admincerts：组织管理员的身份验证证书。
-    * cacerts：组织的根证书。
-    * keystore：组织的私钥文件，用来签名。
-    * signcerts：组织的签名验证证书。
-  * peers：存放该组织下的所有 peer 节点
-    * peer1：第一个 peer 的信息，包括 msp 证书和 tls 证书两类。
-      * msp：
-        * admincerts：组织管理员的身份验证证书。
-        * cacerts：存放组织的根证书。
-        * keystore：本节点的身份私钥，用来签名。
-        * signcerts：验证本节点签名的证书，被组织根证书签名。
-      * tls：存放 tls 相关的证书和私钥
-        * ca.crt：组织的根证书。
-        * server.crt：验证本节点签名的证书，被组织根证书签名。
-        * server.key：本节点的身份私钥，用来签名。
-  * users：存放属于该组织的用户的实体。
-    * Admin：管理员用户的信息，包括 msp 证书和 tls 证书两类。
-      * msp：
-        * admincerts：组织根证书作为管理者身份验证证书。
-        * cacerts：存放组织的根证书。
-        * keystore：本用户的身份私钥，用来签名。
-        * signcerts：管理员用户的身份验证证书，被组织根证书签名。
-      * tls：存放 tls 相关的证书和私钥
-        * ca.crt：组织的根证书。
-        * server.crt：管理员的用户身份验证证书，被组织根证书签名。
-        * server.key：管理员用户的身份私钥，用来签名。
-    * User1：第一个用户的信息，包括 msp 证书和 tls 证书两类。
-      * msp：
-        * admincerts：组织根证书作为管理者身份验证证书。
-        * cacerts：存放组织的根证书。
-        * keystore：本用户的身份私钥，用来签名。
-        * signcerts：验证本用户签名的身份证书，被组织根证书签名。
-      * tls：存放 tls 相关的证书和私钥
-        * ca.crt：组织的根证书。
-        * server.crt：验证用户签名的身份证书，被组织根证书签名。
-        * server.key：用户的身份私钥，用来签名。
-* org2
-  * ...
+generatePeerOrg() 为每个 Peer 组织生成如下目录结构，密钥均采用 ECDSA P-256 算法。
 
-注意每个实体（组织、节点、用户）最终都会拥有 MSP 来代表身份信息，其中包括三种证书：管理员身份的验证证书、实体信任的 CA 的根证书、自身身份验证（检查签名）的证书。此外，还包括对应身份验证的签名用的私钥。
+```text
+peerOrganizations
+└── org1.example.com
+    ├── ca                        # 组织 CA 的自签名根证书和私钥
+    ├── tlsca                     # TLS CA 的自签名根证书和私钥
+    ├── msp                       # 组织的 MSP，不含私钥
+    │   ├── admincerts            # 组织管理员的证书
+    │   ├── cacerts               # 组织 CA 的根证书
+    │   └── tlscacerts            # TLS CA 的根证书
+    ├── peers
+    │   └── peer0.org1.example.com
+    │       ├── msp
+    │       │   ├── admincerts    # 组织管理员的证书
+    │       │   ├── cacerts       # 组织 CA 的根证书
+    │       │   ├── keystore      # 节点的签名私钥
+    │       │   ├── signcerts     # 节点的身份证书，由组织 CA 签发
+    │       │   └── tlscacerts    # TLS CA 的根证书
+    │       └── tls
+    │           ├── ca.crt        # TLS CA 的根证书
+    │           ├── server.crt    # 节点的 TLS 证书，由 TLS CA 签发
+    │           └── server.key    # 节点的 TLS 私钥
+    └── users
+        ├── Admin@org1.example.com
+        └── User1@org1.example.com
+```
 
-GenerateVerifyingMSP()会生成组织的 MSP 信息。
+用户目录的结构与节点目录相同，但 admincerts 中存放用户自己的证书，TLS 证书和私钥分别为 client.crt 和 client.key。
 
-generateNodes 会针对每个实体生成所需要的 msp 和 tls 信息，证书都会被组织根证书签名，信任的根都是组织 CA 证书。
+如果启用了 EnableNodeOUs，则 admincerts 目录为空，msp 目录下会增加 config.yaml 文件，通过证书中的 OU 区分 client、peer、admin 和 orderer 身份。
 
-###### orderer 组织
-跟 peer 组织类似过程。
+组织的 MSP 由 GenerateVerifyingMSP() 生成，节点和用户的 msp、tls 目录由 generateNodes() 调用 GenerateLocalMSP() 生成。
 
+##### Orderer 组织
+
+生成过程与 Peer 组织类似，结果写入 ordererOrganizations 目录。节点位于 orderers 子目录，用户只有 Admin。

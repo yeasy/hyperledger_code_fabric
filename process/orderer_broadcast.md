@@ -4,9 +4,9 @@
 
 客户端通过 `Broadcast` 接口向排序节点提交交易或通道配置更新。请求和响应都通过双向 gRPC 流传输，客户端可以连续发送多条消息。
 
-入口是 `orderer/common/server/server.go`，它把流交给 `orderer/common/broadcast/broadcast.go#Handler.Handle()`。后者逐条读取消息，调用 `Handler.ProcessMessage()` 处理，再返回结果，如下图所示。
+入口是 `orderer/common/server/server.go`，它把流交给 `orderer/common/broadcast/broadcast.go#Handler.Handle()`。后者逐条读取消息，调用 `Handler.ProcessMessage()` 处理，再返回结果，如下图所示。红色为各步失败时返回的状态码。
 
-![Broadcast 请求的处理过程](_images/orderer_common_broadcast.svg)
+![一条 Broadcast 消息的检查和去向](_images/orderer_common_broadcast.svg)
 
 ### 查找通道
 
@@ -39,7 +39,7 @@
 配置更新由 `StandardChannel.ProcessConfigUpdateMsg()` 处理：
 
 1. 执行上述过滤器。
-2. `ProposeConfigUpdate()` 检查更新中的签名是否满足各配置项的修改策略，并计算新的完整配置，序号加 1。
+2. `ProposeConfigUpdate()` 检查更新中的签名是否满足各配置项的修改策略，并计算新的完整配置，序号加 1；再检查新配置是否合法，包括节点是否支持所需的能力、共识节点的变更是否允许。
 3. 排序节点把新配置封装成 `CONFIG` 消息并签名。
 4. 对新消息再次执行过滤器，然后由 `orderer/common/msgprocessor/maintenancefilter.go#MaintenanceFilter.Apply()` 检查共识类型迁移的规则。
 
@@ -56,20 +56,20 @@
 
 ### 提交共识
 
-`ProcessMessage()` 先调用共识模块的 `WaitReady()`。对于 Raft，领导者正在处理配置区块，未完成的区块数达到上限，或节点正在追赶区块时，该调用会阻塞，从而限制客户端的提交速度。SmartBFT 的 `WaitReady()` 直接返回，由请求池的容量限制提交速度。
+`ProcessMessage()` 先调用共识模块的 `WaitReady()`。对于 Raft，本节点是领导者时，如果正在处理配置区块，或未完成的区块数达到上限，该调用会阻塞；任何节点正在追赶区块时也会阻塞。客户端的提交速度由此受到限制。SmartBFT 的 `WaitReady()` 直接返回，由请求池的容量限制提交速度。
 
 随后，普通消息调用 `Order()`，配置消息调用 `Configure()`，见 [排序后消息的处理](orderer_consume_msg.md)。
 
 ### 返回结果
 
-**`SUCCESS` 只表示共识模块已接收消息，不代表交易已写入区块。** 领导者故障时，已接收的消息仍可能丢失。客户端应监听提交事件，超时未提交时重新提交。同一笔交易即使被排序两次，Peer 也只会把第一次视为有效。
+**`SUCCESS` 只表示共识模块已接收消息，不代表交易已写入区块。** Raft 跟随者把消息发给领导者后就返回 `SUCCESS`，不等待处理结果；领导者故障或更换时，消息可能丢失。客户端应监听提交事件，超时未提交时重新提交。同一笔交易即使被排序两次，Peer 也会把后一次标记为 `DUPLICATE_TXID`。
 
 | 状态码 | 原因 |
 |---|---|
 | `SUCCESS` | 共识模块已接收消息 |
 | `BAD_REQUEST` | 通道不存在、消息类型不受支持、消息过大、证书过期或配置更新无效 |
 | `FORBIDDEN` | 签名者没有通道的写权限 |
-| `SERVICE_UNAVAILABLE` | 通道处于维护模式、没有领导者或共识模块已停止 |
+| `SERVICE_UNAVAILABLE` | 通道处于维护模式、没有 Raft 领导者、共识模块已停止，或者 SmartBFT 请求池已满或已有该请求 |
 
 返回 `SUCCESS` 以外的状态码后，排序节点会结束这个流，客户端需要重新建立连接。
 

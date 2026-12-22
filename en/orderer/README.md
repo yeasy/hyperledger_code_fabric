@@ -13,7 +13,7 @@ The `orderer` directory implements the orderer, which receives transactions, det
 | `orderer/common/msgprocessor` | Checks the size, signature and permission of transactions | [Broadcast calls](../process/orderer_broadcast.md) |
 | `orderer/common/multichannel` | Manages channels and writes blocks | [Processing ordered messages](../process/orderer_consume_msg.md) |
 | `orderer/common/blockcutter` | Cuts blocks by count and size | [Processing ordered messages](../process/orderer_consume_msg.md) |
-| `orderer/common/channelparticipation` | The HTTP interface for joining and removing channels | [Creating a channel](../process/channel_create.md) |
+| `orderer/common/channelparticipation` | The HTTP interface for joining, removing and listing channels | [Creating a channel](../process/channel_create.md) |
 | `orderer/common/follower` | Followers, which synchronize blocks without taking part in consensus | [Creating a channel](../process/channel_create.md) |
 | `orderer/common/cluster` | Communication between orderers | [Startup](../process/orderer_start.md) |
 | `orderer/common/throttle` | Limits the request rate of clients | [Startup](../process/orderer_start.md) |

@@ -2,12 +2,11 @@
 
 > Source version: Fabric 1.4 and earlier
 
-The entry point for the `peer channel` getinfo command.
+The entry point for the `peer channel getinfo` command.
 
-The command handler, getinfo, first calls InitCmdFactory for initialization. It then calls getBlockChainInfo to retrieve the information in the following steps.
+The handler, `getinfo()`, calls InitCmdFactory for initialization and then calls `getBlockChainInfo()`, which works as follows.
 
-* Builds a ChaincodeInvocationSpec for qscc.
-* Calls CreateProposalFromCIS to create a transaction proposal.
-* Signs the proposal.
-* Uses EndorserClient.ProcessProposal to send the proposal to the endorser for endorsement.
-* Receives the chaincode execution result, decodes it into a BlockchainInfo structure, and returns it.
+* It builds a ChaincodeInvocationSpec that calls GetChainInfo on the system chaincode qscc with the channel ID.
+* It calls `CreateProposalFromCIS()` to create a proposal and signs it.
+* It calls `EndorserClient.ProcessProposal()` to send the proposal to the peer.
+* It decodes the response into a BlockchainInfo structure, which the command prints as JSON.

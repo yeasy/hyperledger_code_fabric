@@ -4,9 +4,9 @@
 
 客户端把签名后的交易提案（Transaction Proposal）发给背书节点。背书节点模拟执行提案，对结果签名，再返回给客户端。**背书不会修改账本**，交易经过排序并通过验证后，世界状态才会更新。
 
-背书的入口是 `core/endorser/endorser.go#Endorser.ProcessProposal()`，整体过程如下图所示。
+背书的入口是 `core/endorser/endorser.go#Endorser.ProcessProposal()`。下图左侧为处理步骤，右侧为各步可能提前返回的结果。
 
-![Peer 提案背书过程](_images/endorser_ProcessProposal.svg)
+![提案的处理步骤和各种返回结果](_images/endorser_ProcessProposal.svg)
 
 ### 接收请求
 
@@ -61,11 +61,7 @@ Peer 启动时，`internal/peer/node/start.go` 用 `core/handlers/auth/auth.go#C
 
 #### 运行链码
 
-`core/endorser/endorser.go#Endorser.simulateProposal()` 经 `callChaincode()` 调用 `core/endorser/support.go#SupportImpl.Execute()`。后者先用装饰器处理链码输入，再交给 `core/chaincode/chaincode_support.go#ChaincodeSupport.Execute()` 执行：
-
-1. `CheckInvocation()` 确定要运行的链码包。链码定义要求初始化时，还会检查当前版本是否已经初始化。
-2. `Launch()` 确保链码可用。链码尚未运行时，`core/chaincode/runtime_launcher.go#RuntimeLauncher.Launch()` 会先构建链码。链码作为外部服务运行时，由节点主动连接；其他情况下，节点启动链码，等待它注册。
-3. `core/chaincode/handler.go#Handler.Execute()` 把交易发给链码，等待结果。执行期间，链码通过同一个 gRPC 流读写状态。等待时间由 `chaincode.executetimeout` 限定，示例值为 30 秒。
+`core/endorser/endorser.go#Endorser.simulateProposal()` 通过 `callChaincode()` 运行链码：先确定链码包，链码尚未运行时启动它，再把交易发给链码，等待结果。具体步骤见 [链码启动过程](chaincode_start.md) 和 [链码执行过程](peer_callChaincode.md)。
 
 #### 收集结果
 

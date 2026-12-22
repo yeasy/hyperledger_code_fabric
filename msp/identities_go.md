@@ -4,7 +4,7 @@
 
 定义了 identity 和 signingidentity 私有结构。
 
-```golang
+```go
 type identity struct {
 	// id contains the identifier (MSPID and identity identifier) for this instance
 	id *IdentityIdentifier
@@ -24,6 +24,6 @@ type signingidentity struct {
 	identity
 
 	// signer corresponds to the object that can produce signatures from this identity
-	signer *signer.CryptoSigner
+	signer crypto.Signer
 }
 ```

@@ -4,7 +4,9 @@
 
 In v3.x, **creating a channel means joining orderers to it with a genesis block**. There is no system channel and no single node that handles creation requests. The administrator must join each consenter separately.
 
-![Creating a channel](_images/channel_create.svg)
+The diagram uses a Raft channel with three consenters. The channel can produce blocks only after a majority of them has joined.
+
+![Orderers join one by one, and blocks start once a majority has joined](_images/channel_create.svg)
 
 ### Generating the Genesis Block
 
@@ -28,7 +30,7 @@ osnadmin channel join --channelID mychannel --config-block mychannel.block -o or
 
 `cmd/osnadmin/main.go` confirms that the channel ID in the block matches the argument. `internal/osnadmin/join.go#Join()` then sends the HTTP request `POST /participation/v1/channels` to the admin service of the node.
 
-The admin service has its own listener, separate from the gRPC service for transactions. Enable mutual TLS in production, because **any client that can reach the admin service can join or remove channels without a channel policy check**.
+The admin service has its own listener, separate from the gRPC service for transactions. Enable TLS in production, which makes client certificates mandatory, because **any client that can reach the admin service can join or remove channels without a channel policy check**.
 
 ### How the Orderer Handles the Request
 

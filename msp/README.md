@@ -32,7 +32,7 @@ MSP 的版本由通道能力决定。启用 `V3_0` 能力后，支持 Ed25519 �
 
 该方法不检查证书是否过期。证书的有效期由调用方另行检查，例如 Peer 的 `ExpirationCheck` 过滤器。
 
-启用节点 OU（NodeOUs）后，角色由证书中的 OU 决定，分为 client、peer、admin 和 orderer。
+启用节点 OU（NodeOUs）后，角色由证书中的 OU 决定，分为 client、peer、admin 和 orderer。`admincerts` 中列出的证书仍视为管理员。
 
 ### 本地 MSP 和通道 MSP
 

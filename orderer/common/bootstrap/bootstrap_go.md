@@ -10,4 +10,6 @@ type Helper interface {
 }
 ```
 
-定义Helper接口，只有一个GenesisBlock方法，其用来返回启动分布式账本所需的创世区块信息，一般是从文件中读取出来。
+Helper 接口只有一个 GenesisBlock 方法，返回引导账本所需的创世区块，通常从文件中读取。
+
+此外还定义了 Replacer 接口，用于在迁移共识类型时替换创世区块文件。

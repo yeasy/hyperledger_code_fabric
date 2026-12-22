@@ -2,37 +2,31 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-响应 `peer chaincode instantiate` 命令，生成智能合约容器，在 peer 节点上启动。
+响应 `peer chaincode instantiate` 命令，在指定通道上实例化已安装的链码。
 
 例如
 
 ```bash
-peer chaincode instantiate -n test_cc -c '{"Args":["init","a","100","b","200"]}' -o orderer0:7050 -v 1.0
+peer chaincode instantiate -C mychannel -n test_cc -c '{"Args":["init","a","100","b","200"]}' -o orderer0:7050 -v 1.0
 ```
 
-instantiate 支持包括 policy、channel、escc、vscc 在内更多的命令行参数。
+除 README 中列出的参数外，还可以用 `--collections-config` 指定私有数据集合配置。
 
 #### instantiateCmd
 
-生成instantiateCmd，此cmd定义`peer chaincode instantiate` 命令最终调用chaincodeDeploy 函数。此函数会被chaincode cmd子命令注册时调用。
+创建 `peer chaincode instantiate` 命令，其处理函数为 `chaincodeDeploy()`。
 
 #### chaincodeDeploy
 
-命令调用 chaincodeDeploy 方法。
+首先调用 `InitCmdFactory()`，初始化 EndorserClient、Signer、BroadcastClient 等结构，然后调用 `instantiate()`，流程如下：
 
-首先会调用 InitCmdFactory 方法，初始化 EndosermentClient、Signer、BroadcastClient 等结构。这一步对于所有 chaincode 子命令来说都是类似的，个别会初始化不同的结构。
+* 根据命令参数，生成 ChaincodeSpec 和 ChaincodeDeploymentSpec（CDS）。CDS 中不包括代码，Peer 会使用本地已安装的代码。
+* 创建一个调用 lscc 的 ChaincodeInvocationSpec，参数依次为 deploy、通道 ID、CDS、背书策略、escc、vscc，以及可选的私有数据集合配置，再基于它创建提案（Proposal）。
+* 对提案签名，通过 EndorserClient 发送给一个 Peer。Peer 在处理提案时启动链码容器，并执行链码的 `Init()` 方法。
+* 根据 Peer 的应答，创建签名的信封（Envelope）结构。
 
-之后，会调用 instantiate 方法，instantiate 方法的流程如下：
+最后，`chaincodeDeploy()` 通过 BroadcastClient 将信封发送给 orderer。
 
-* 根据传入的各种参数，生成 ChaincodeSpec，注意 instantiate 和 upgrade 是支持 policy、escc、vscc 等参数。
-* 生成 ChaincodeDeploymentSpec 结构。
-* 根据 CDS、签名实体、策略、通道、escc、vscc 等信息，创建一个 LSCC 的 ChaincodeInvocationSpec，根据这个 CIS，添加上 TxID（随机数+签名实体，进行 hash），创建一个 Proposal 出来。
-* 根据签名实体，对 Proposal 进行签名。
-* 调用 EndorserClient，发送 gprc 消息，将签名后 Proposal 发给指定的 peer。
-* 根据 peer 的返回，创建一个 Envelop 结构并进行签名。
-* 将 Envelop 通过 grpc 通道发给 orderer。
+整体流程如下图所示。提案只发给一个 Peer；命令收到 SUCCESS 后结束，此时链码还不可用，要等区块提交。
 
-整体流程如下图所示。
-
-![peer chaincode instantiate 过程](../_images/peer_chaincode_instantiate.png)
-
+![peer chaincode instantiate 的执行过程：取得背书、提交排序、验证并提交](../_images/peer_chaincode_instantiate.svg)

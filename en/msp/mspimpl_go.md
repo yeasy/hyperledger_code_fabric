@@ -2,24 +2,17 @@
 
 > Source version: Fabric 1.4 and earlier
 
-The bccspmsp struct implements the MSP interface. NewBccspMsp() creates an instance of this struct.
-
-bccspmsp provides a default MSP implementation with the following settings:
-
-* Type is `FABRIC = 0`.
-* bccsp uses SHA-2 256.
-
+The bccspmsp struct is the default implementation of the MSP interface. Calling `msp.New()` with BCCSPNewOpts creates an instance of it. The BCCSP returned by `factory.GetDefault()` performs its cryptographic operations, so the algorithms depend on the configuration.
 
 The main methods are:
 
 * Setup() initializes the MSP with the supplied configuration.
-* GetType() returns the type, currently `FABRIC` (0).
+* GetType() returns the type, `FABRIC` (0).
 * GetIdentifier() returns the name of the MSP.
-* GetDefaultSigningIdentity() retrieves the default signing identity for this MSP.
-* GetSigningIdentity() retrieves a signing identity from this MSP.
+* GetDefaultSigningIdentity() returns the default signing identity for this MSP.
+* GetSigningIdentity() is not implemented and always returns an error.
 * Validate() validates the supplied Identity object.
 * DeserializeIdentity() reconstructs an Identity object from its serialized form.
-* SatisfiesPrincipal() checks whether an Identity satisfies the specified policy.
-
-* getIdentityFromConf() parses X.509 certificate information, including the public key, from the local configuration file and uses it to create an Identity object.
-* getSigningIdentityFromConf() parses X.509 certificate information, including the public key, from the local configuration file and uses it to create an Identity object that can sign messages.
+* SatisfiesPrincipal() checks whether an Identity matches the specified principal (MSPPrincipal).
+* getIdentityFromConf() parses a PEM-encoded X.509 certificate from the MSP configuration and creates an Identity object.
+* getSigningIdentityFromConf() does the same and also obtains the corresponding private key to create an Identity object that can sign messages. It looks for the key in the BCCSP keystore first and imports it from the configuration if it is not found there.

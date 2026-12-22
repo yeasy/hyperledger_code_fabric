@@ -4,10 +4,8 @@
 
 The entry point for the `peer channel update` command.
 
-The command handler, update, first calls InitCmdFactory for initialization. It then performs the following steps.
+The handler, `update()`, calls InitCmdFactory for initialization and then does the following.
 
-* Reads the configtx file.
-* Calls UnmarshalEnvelope to decode the file contents into an envelope structure.
-* Calls sanityCheckAndSignConfigTx to sign the envelope.
-* Encodes the signed envelope.
-* Calls broadcastClient.Send to request that the orderer apply the update.
+* It reads the configuration update transaction file given with `-f` and decodes it into an Envelope structure with `UnmarshalEnvelope()`.
+* It calls `sanityCheckAndSignConfigTx()` to check the transaction and append a signature.
+* It calls `broadcastClient.Send()` to send the transaction to the orderer.

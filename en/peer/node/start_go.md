@@ -2,101 +2,84 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Handles the `peer node start` command.
+Handles the `peer node start` command. The entry point is `func serve(args []string) error`, which initializes components such as the ledger and the chaincode runtime and starts the following gRPC services.
 
-The central function, `func serve(args []string) error`, starts the peer, primarily by starting the gRPC servers for EventsServer, chaincodesupport, admin, endorser, and gossip.
+* The deliver service (core/peer/deliverevents.go) streams blocks and filtered blocks to clients.
+* The chaincode service (core/chaincode.ChaincodeSupport) accepts registrations from chaincode containers. The two sides then communicate over that connection.
+* The admin service (core/admin.ServerAdmin) reports the peer's status and reads and changes log levels. It accepts requests only from admins of the local MSP.
+* The endorser service (core/endorser.Endorser) processes transaction proposals.
+* The gossip service (gossip/service) spreads blocks, private data, and membership information among peers.
 
-* The EventsServer service (events.producer.EventsServer) provides the Chat gRPC call.
-* The ChaincodeSupport service (core.chaincode.ChaincodeSupport) provides methods such as Execute, Launch, Register, and Stop.
-* The ServerAdmin service (core.ServerAdmin) provides methods such as GetStatus, StartServer, StopServer, GetModuleLogLevel, and SetModuleLogLevel.
-* The Endorser service (core.endorser.Endorser) provides the ProcessProposal method.
-* The GossipService service (gossip.service.GossipService) provides the NewConfigEventer, InitializeChannel, GetBlock, and AddPayload methods.
+If `peer.discovery.enabled` is true, the peer also registers the discovery service, which clients use to query channel members, chaincode endorsers, and similar information.
 
-The startCmd\(\) method calls serve\(\).
+The following diagram shows the overall flow. The three columns on the right show when each server is created and when it begins to serve requests. The peer server starts only after the system chaincodes are deployed and existing channels are restored.
 
-The following diagram shows the overall flow.
+![Startup steps of peer node start, and when the peer, chaincode, and operations servers start](../_images/peer_node_start.svg)
 
-![Overall flow of peer node start](../_images/peer_node_start.png)
+Earlier versions also had an eventHub service that listened separately on port 7053. It was removed in v1.3, and the deliver service now provides block events.
 
 #### Reading and Caching the Configuration
 
-The peer first reads the configuration, builds a cache structure from the settings and computed values, and detects peer information. The core.peer package handles most of this work.
+`serve()` first checks the local MSP type, starts the operations service, and initializes ledger management.
+
+It then calls `peer.CacheConfiguration()` to compute and cache the peer's address, and reads the peer endpoint and the gRPC server configuration.
 
 ```go
-    if err := peer.CacheConfiguration(); err != nil {
-        return err
-    }
+	if err := peer.CacheConfiguration(); err != nil {
+		return err
+	}
 
-    peerEndpoint, err := peer.GetPeerEndpoint()
-    if err != nil {
-        err = fmt.Errorf("Failed to get Peer Endpoint: %s", err)
-        return err
-    }
-```
-
-#### Creating the eventHub Service
-
-The eventHub service listens on port 7053 and runs only on validating peers (VPs).
-
-The `createEventHubServer` method performs the following steps.
-
-The call to createEventHubServer\(\) creates the EventHub service. This is also a gRPC service and runs only on VPs.
-
-```go
-    lis, err = net.Listen("tcp", viper.GetString("peer.validator.events.address"))
-    if err != nil {
-        return nil, nil, fmt.Errorf("failed to listen: %v", err)
-    }
-
-    //TODO - do we need different SSL material for events ?
-    var opts []grpc.ServerOption
-    if comm.TLSEnabled() {
-        creds, err := credentials.NewServerTLSFromFile(viper.GetString("peer.tls.cert.file"), viper.GetString("peer.tls.key.file"))
-        if err != nil {
-            return nil, nil, fmt.Errorf("Failed to generate credentials %v", err)
-        }
-        opts = []grpc.ServerOption{grpc.Creds(creds)}
-    }
-
-    grpcServer = grpc.NewServer(opts...)
-    ehServer := producer.NewEventsServer(uint(viper.GetInt("peer.validator.events.buffersize")), viper.GetInt("peer.validator.events.timeout"))
-    pb.RegisterEventsServer(grpcServer, ehServer)
-```
-
-The eventHub service supports the Chat method.
-
-```golang
-type EventsServer interface {
-    // event chatting using Event
-    Chat(Events_ChatServer) error
-}
+	peerEndpoint, err := peer.GetPeerEndpoint()
+	if err != nil {
+		err = fmt.Errorf("Failed to get Peer Endpoint: %s", err)
+		return err
+	}
+	// ...
+	listenAddr := viper.GetString("peer.listenAddress")
+	serverConfig, err := peer.GetServerConfig()
 ```
 
 #### Creating the gRPC Server and Registering Services
 
-The peer creates a gRPC server and registers services including deliver, chaincode, admin, endorser, and gossip. It also initializes and registers the chainless system chaincode and creates the genesis block.
+The main steps are shown below, without error handling.
 
-```golang
-grpcServer := grpc.NewServer(opts...)
+```go
+peerServer, err := peer.NewPeerServer(listenAddr, serverConfig)
 
+abServer := peer.NewDeliverEventsServer(mutualTLS, policyCheckerProvider, &peer.DeliverChainManager{}, metricsProvider)
 pb.RegisterDeliverServer(peerServer.Server(), abServer)
 
-registerChaincodeSupport(grpcServer)
+// Initialize chaincode service
+chaincodeSupport, ccp, sccp, packageProvider := startChaincodeServer(peerHost, aclProvider, pr, opsSystem)
 
-logger.Debugf("Running peer")
+// Start the Admin server
+startAdminServer(listenAddr, peerServer.Server(), serverConfig)
 
-// Register the Admin server
-pb.RegisterAdminServer(grpcServer, core.NewAdminServer())
-
-// Register the Endorser server
-serverEndorser := endorser.NewEndorserServer()
-pb.RegisterEndorserServer(grpcServer, serverEndorser)
+serverEndorser := endorser.NewEndorserServer(privDataDist, endorserSupport, pr, metricsProvider)
 
 // Initialize gossip component
-bootstrap := viper.GetStringSlice("peer.gossip.bootstrap")
-service.InitGossipService(peerEndpoint.Address, grpcServer, bootstrap...)
+err = initGossipService(policyMgr, metricsProvider, peerServer, serializedIdentity, peerEndpoint.Address)
 defer service.GetGossipService().Stop()
+
+// deploy system chaincodes
+sccp.DeploySysCCs("", ccp)
+
+// this brings up all the channels
+peer.Initialize(func(cid string) {
+	sccp.DeploySysCCs(cid, ccp)
+	// ...
+}, ccp, sccp, txvalidator.MapBasedPluginMapper(validationPluginsByName),
+	pr, deployedCCInfoProvider, membershipInfoProvider, metricsProvider)
+
+auth := authHandler.ChainFilters(serverEndorser, authFilters...)
+pb.RegisterEndorserServer(peerServer.Server(), auth)
 ```
+
+Note the following points.
+
+* The chaincode service has its own gRPC server. It listens on `peer.chaincodeListenAddress`, or on port 7052 if that is not set, and `startChaincodeServer()` starts it right away.
+* The admin service shares `peerServer` with the other services by default. It gets its own server if the port in `peer.adminService.listenAddress` differs from the peer's listening port.
+* `peer.Initialize()` restores the channels the peer has joined from the local ledgers and deploys the system chaincodes on each channel.
 
 The deliver service supports the following methods.
 
@@ -113,66 +96,60 @@ type DeliverServer interface {
 
 The chaincode service supports the following method.
 
-```golang
+```go
 type ChaincodeSupportServer interface {
-    Register(ChaincodeSupport_RegisterServer) error
+	Register(ChaincodeSupport_RegisterServer) error
 }
 ```
 
 The admin service supports the following methods.
 
-```golang
+```go
 type AdminServer interface {
-    // Return the serve status.
-    GetStatus(context.Context, *google_protobuf1.Empty) (*ServerStatus, error)
-    StartServer(context.Context, *google_protobuf1.Empty) (*ServerStatus, error)
-    StopServer(context.Context, *google_protobuf1.Empty) (*ServerStatus, error)
-    GetModuleLogLevel(context.Context, *LogLevelRequest) (*LogLevelResponse, error)
-    SetModuleLogLevel(context.Context, *LogLevelRequest) (*LogLevelResponse, error)
+	GetStatus(context.Context, *common.Envelope) (*ServerStatus, error)
+	StartServer(context.Context, *common.Envelope) (*ServerStatus, error)
+	GetModuleLogLevel(context.Context, *common.Envelope) (*LogLevelResponse, error)
+	SetModuleLogLevel(context.Context, *common.Envelope) (*LogLevelResponse, error)
+	RevertLogLevels(context.Context, *common.Envelope) (*empty.Empty, error)
+	GetLogSpec(context.Context, *common.Envelope) (*LogSpecResponse, error)
+	SetLogSpec(context.Context, *common.Envelope) (*LogSpecResponse, error)
 }
 ```
 
 The endorser service supports the following method.
 
-```golang
+```go
 type EndorserServer interface {
-    ProcessProposal(context.Context, *SignedProposal) (*ProposalResponse, error)
+	ProcessProposal(context.Context, *SignedProposal) (*ProposalResponse, error)
 }
 ```
 
 The gossip service supports the following methods.
 
-```golang
+```go
 type GossipServer interface {
-    // GossipStream is the gRPC stream used for sending and receiving messages
-    GossipStream(Gossip_GossipStreamServer) error
-    // Ping is used to probe a remote peer's aliveness
-    Ping(context.Context, *Empty) (*Empty, error)
+	// GossipStream is the gRPC stream used for sending and receiving messages
+	GossipStream(Gossip_GossipStreamServer) error
+	// Ping is used to probe a remote peer's aliveness
+	Ping(context.Context, *Empty) (*Empty, error)
 }
 ```
 
-#### Starting the gRPC Server and the eventHub Service
+#### Starting the gRPC Server
 
-The peer then starts the gRPC server, which listens on port 7051.
-
-```go
-go func() {
-        var grpcErr error
-        if grpcErr = grpcServer.Serve(lis); grpcErr != nil {
-            grpcErr = fmt.Errorf("grpc server exited with error: %s", grpcErr)
-        } else {
-            logger.Info("grpc server exited")
-        }
-        serve <- grpcErr
-    }()
-```
-
-Next, it starts the eventHub service.
+Finally, `serve()` starts `peerServer`, which listens on `peer.listenAddress` (`0.0.0.0:7051` in the sample configuration). It then blocks until the server exits or the process receives SIGINT or SIGTERM.
 
 ```go
-if ehubGrpcServer != nil && ehubLis != nil {
-        go ehubGrpcServer.Serve(ehubLis)
-    }
+	go func() {
+		var grpcErr error
+		if grpcErr = peerServer.Start(); grpcErr != nil {
+			grpcErr = fmt.Errorf("grpc server exited with error: %s", grpcErr)
+		}
+		serve <- grpcErr
+	}()
+
+	// Block until grpc server exits
+	return <-serve
 ```
 
-Finally, if profiling is enabled, the peer also starts a profiling listener.
+If `peer.profile.enabled` is true, an HTTP server for profiling is started before this step.

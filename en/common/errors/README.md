@@ -2,4 +2,4 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Code for handling errors.
+Defines error types for transaction validation.

@@ -4,4 +4,4 @@
 
 The entry point for the `peer version` subcommand.
 
-Calls GetInfo to retrieve and print version information.
+Calls `GetInfo()` and prints the version, commit SHA, Go version, OS and architecture, and chaincode base image information.

@@ -2,31 +2,24 @@
 
 > Source version: Fabric 1.4 and earlier
 
-PeerClient implements the operations used to communicate with a peer.
+PeerClient wraps communication with a peer.
 
 #### NewPeerClientFromEnv
 
-Creates a PeerClient using settings from the configuration file.
-
-* Calls configFromEnv to retrieve the peer settings from the global configuration through viper.
-* Calls NewGRPCClient to create a GRPCClient from the settings.
-* Builds and returns a PeerClient using the gRPC client and the remaining settings.
+Creates a PeerClient from the configuration. The steps are the same as in [NewOrdererClientFromEnv](ordererclient_go.md), but it reads the peer settings. `NewPeerClientForAddress()` uses the address and TLS root certificate passed to it instead.
 
 #### Endorser
 
-Calls NewConnection with the peer address, then passes the connection to NewEndorserClient to create and return an EndorserClient.
+Connects to the peer address and returns an EndorserClient.
 
 #### Admin
 
-Calls NewConnection with the peer address, then passes the connection to NewAdminClient to create and return an AdminClient.
+Connects to the peer address and returns an AdminClient.
 
 #### GetEndorserClient
 
-* Calls NewPeerClientFromEnv to obtain a PeerClient.
-* Calls Endorser to obtain an EndorserClient.
+Creates a PeerClient with `NewPeerClientForAddress()` if an address is given, or with `NewPeerClientFromEnv()` otherwise, and then calls `Endorser()`.
 
 #### GetAdminClient
 
-* Calls NewPeerClientFromEnv to obtain a PeerClient.
-
-* Calls Admin to obtain an AdminClient.
+Creates a PeerClient with `NewPeerClientFromEnv()` and then calls `Admin()`.

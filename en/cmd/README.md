@@ -2,7 +2,7 @@
 
 > Source version: Fabric v3.1.5
 
-The `cmd` directory contains the entry points of the executables, one per subdirectory. An entry point only parses the command line. Most implementations are in the `internal` directory.
+The `cmd` directory contains the entry points of the executables, one per subdirectory except `common`. An entry point only parses the command line. Most implementations are in the `internal` directory.
 
 | Program | Purpose | Implementation |
 |---|---|---|

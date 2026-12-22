@@ -2,4 +2,4 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-golang 格式的 chaincode。
+支持用 Go 语言编写的链码。

@@ -2,4 +2,4 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Finds all `.proto` files and compiles them into `.go` files with gRPC support.
+Finds the `.proto` files in the project, excluding directories such as vendor, and compiles them into `.go` files with gRPC support.

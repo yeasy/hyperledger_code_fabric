@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 484" width="720" height="484" role="img" aria-labelledby="proto-peer-chaincode-t proto-peer-chaincode-d" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#161616">
+<title id="proto-peer-chaincode-t">The two ChaincodeSpec layers in an install request</title>
+<desc id="proto-peer-chaincode-d">The outer ChaincodeInvocationSpec calls the install function of lscc. Its second argument is the ChaincodeDeploymentSpec, whose own ChaincodeSpec describes the chaincode to install and whose CodePackage holds the code.</desc>
+<defs><marker id="proto-peer-chaincode-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#6F6F6F"/></marker><marker id="proto-peer-chaincode-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#FA4D56"/></marker></defs>
+<rect width="720" height="484" fill="#FFFFFF"/>
+<rect x="8" y="8" width="704" height="468" rx="6" fill="#F7F8FA" stroke="#A8A8A8"/>
+<text x="18" y="27"><tspan font-weight="600">ChaincodeInvocationSpec</tspan></text>
+<rect x="18" y="36" width="684" height="430" rx="6" fill="#FFFFFF" stroke="#A8A8A8"/>
+<text x="28" y="55"><tspan font-weight="600">ChaincodeSpec</tspan></text>
+<text x="28" y="73" font-size="12.5" fill="#525252">outer layer: the system chaincode to call</text>
+<rect x="28" y="81" width="664" height="28" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="38" y="99.5" font-size="13">Type<tspan dx="8" font-size="12.5" fill="#525252">GOLANG</tspan></text>
+<rect x="28" y="117" width="664" height="28" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="38" y="135.5" font-size="13">ChaincodeId.Name<tspan dx="8" font-size="12.5" fill="#525252">lscc</tspan></text>
+<rect x="28" y="153" width="664" height="303" rx="6" fill="#F7F8FA" stroke="#A8A8A8"/>
+<text x="38" y="172"><tspan font-size="12.5" fill="#525252">Input</tspan><tspan font-weight="600" dx="8">ChaincodeInput</tspan></text>
+<rect x="38" y="181" width="644" height="28" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="48" y="199.5" font-size="13">Args[0]<tspan dx="8" font-size="12.5" fill="#525252">&quot;install&quot;</tspan></text>
+<rect x="38" y="217" width="644" height="229" rx="6" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
+<text x="48" y="236"><tspan font-size="12.5" fill="#525252">Args[1]</tspan><tspan font-weight="600" dx="8">ChaincodeDeploymentSpec</tspan></text>
+<rect x="48" y="245" width="320.32" height="191" rx="6" fill="#F7F8FA" stroke="#A8A8A8"/>
+<text x="58" y="264"><tspan font-weight="600">ChaincodeSpec</tspan></text>
+<text x="58" y="282" font-size="12.5" fill="#525252">the chaincode to install</text>
+<rect x="58" y="290" width="300.32" height="28" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="68" y="308.5" font-size="13">Type<tspan dx="8" font-size="12.5" fill="#525252">chaincode language</tspan></text>
+<rect x="58" y="326" width="300.32" height="28" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="68" y="344.5" font-size="13">ChaincodeId<tspan dx="8" font-size="12.5" fill="#525252">path, name, version</tspan></text>
+<rect x="58" y="362" width="300.32" height="28" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="68" y="380.5" font-size="13">Input<tspan dx="8" font-size="12.5" fill="#525252">arguments from the command line</tspan></text>
+<rect x="58" y="398" width="300.32" height="28" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="68" y="416.5" font-size="13">Timeout</text>
+<rect x="376.32" y="245" width="295.68" height="44" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="386.32" y="263" font-size="13">CodePackage</text>
+<text x="386.32" y="281" font-size="12.5" fill="#525252">archive of the source files</text>
+<rect x="376.32" y="297" width="295.68" height="44" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="386.32" y="315" font-size="13">ExecEnv</text>
+<text x="386.32" y="333" font-size="12.5" fill="#525252">execution environment, DOCKER by default</text>
+</svg>

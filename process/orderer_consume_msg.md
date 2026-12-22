@@ -8,9 +8,9 @@
 
 ### Raft
 
-Raft 模块基于 etcd 的 Raft 库实现。每个通道运行一个独立的 Raft 集群，核心是 `orderer/consensus/etcdraft/chain.go#Chain.run()` 中的主循环，过程如下图所示。
+Raft 模块基于 etcd 的 Raft 库实现。每个通道运行一个独立的 Raft 集群，核心是 `orderer/consensus/etcdraft/chain.go#Chain.run()` 中的主循环，过程如下图所示。图中的白色方框是协程，连线上的名称是协程之间的通道。
 
-![Raft 排序节点处理消息的过程](_images/orderer_raft_run.svg)
+![Raft 排序节点内部的协程和通道](_images/orderer_raft_run.svg)
 
 #### 接收和复查消息
 
@@ -30,7 +30,7 @@ Raft 模块基于 etcd 的 Raft 库实现。每个通道运行一个独立的 Ra
 * 加入该消息会使总大小超过 `PreferredMaxBytes` 时，先切割已有的消息，再把该消息放入新的一批；
 * 消息条数达到 `MaxMessageCount` 时，立即切割。
 
-剩余消息等待 `BatchTimeout` 到期后切割。计时从一批消息中的第一条开始。
+剩余消息等待 `BatchTimeout` 到期后切割。计时从第一条待切割的消息开始。因总大小超限而切割时不重新计时，新的一批可能提前切割。
 
 配置消息先切割已有的消息，再单独成块。
 
@@ -73,9 +73,9 @@ Raft 模块基于 etcd 的 Raft 库实现。每个通道运行一个独立的 Ra
 
 SmartBFT 能容忍节点的恶意行为。集群有 n 个节点时，最多容忍 f = ⌊(n - 1) / 3⌋ 个故障节点，法定数量为 ⌈(n + f + 1) / 2⌉。例如，4 个节点可容忍 1 个，法定数量为 3。
 
-共识协议由 [SmartBFT 库](https://github.com/hyperledger-labs/SmartBFT)实现，`orderer/consensus/smartbft/chain.go#BFTChain` 负责与 Fabric 对接，过程如下图所示。
+共识协议由 [SmartBFT 库](https://github.com/hyperledger-labs/SmartBFT)实现，`orderer/consensus/smartbft/chain.go#BFTChain` 负责与 Fabric 对接。下图以 4 个节点为例，其中一个没有响应。
 
-![SmartBFT 排序节点的共识过程](_images/orderer_bft_decide.svg)
+![SmartBFT 通道中 4 个节点对一个区块达成一致](_images/orderer_bft_decide.svg)
 
 #### 接收请求
 
@@ -86,6 +86,8 @@ SmartBFT 能容忍节点的恶意行为。集群有 n 个节点时，最多容�
 1. 等待超过 `RequestForwardTimeout` 后，节点把请求转发给领导者；
 2. 再等待 `RequestComplainTimeout` 后，节点投诉领导者。投诉的节点足够多时，集群执行视图变更（view change），更换领导者；
 3. 再等待 `RequestAutoRemoveTimeout` 后，从请求池中删除该请求。
+
+超过 `LeaderHeartbeatTimeout` 没有收到领导者的心跳时，节点也会投诉领导者。
 
 SmartBFT 库支持定期轮换领导者，但 Fabric v3.1.5 要求关闭该功能。
 

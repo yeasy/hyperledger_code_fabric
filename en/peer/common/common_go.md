@@ -2,40 +2,41 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Defines shared variables and utility functions for the peer.
+Variables and functions shared by the `peer` subcommands.
 
 #### init
 
-The module initializer sets up three function variables for creating clients that communicate with the orderer and for signing.
+Assigns default values to seven function variables. These functions create endorser, broadcast, and deliver clients, and get the signing identity, the orderer endpoints, and the client TLS certificate. Unit tests can replace the variables.
+
+#### InitCmd
+
+Initializes the configuration, logging, and local MSP before a subcommand runs. See [main.go](../main_go.md).
 
 #### InitConfig
 
-Initializes viper, the configuration management module.
+Finds and reads `core.yaml` through viper.
 
 #### InitCrypto
 
-Initializes the peer's cryptographic capabilities.
+Initializes BCCSP and loads the local MSP.
 
 #### SetBCCSPKeystorePath
 
-Sets the path to the BCCSP key store.
+Converts `peer.BCCSP.SW.FileKeyStore.KeyStore` to an absolute path. A relative path is resolved against the directory that contains the configuration file.
 
 #### GetDefaultSigner
 
-Returns the default signing identity.
+Returns the default signing identity of the local MSP.
 
 #### GetOrdererEndpointOfChain
 
-Retrieves all orderer endpoints for the blockchain by invoking the cscc chaincode.
+Returns all orderer endpoints of the given channel.
 
-* Builds a ChaincodeInvocationSpec with the system chaincode cscc as the chaincode name.
+* Builds a ChaincodeInvocationSpec that calls GetConfigBlock on the system chaincode cscc.
 * Creates and signs a proposal.
-* Calls endorserClient.ProcessProposal to submit the proposal to the endorser for processing.
-
-* Extracts the configuration block from the response and returns all orderer addresses in the block.
-
-
+* Calls `endorserClient.ProcessProposal()` to send the proposal to the peer.
+* Extracts the configuration block from the response and returns the orderer addresses in the channel configuration.
 
 #### configFromEnv
 
-Uses the supplied arguments to read settings from the configuration file through viper.
+Reads client settings such as the address, TLS options, and connection timeout from viper, using the given prefix (`peer` or `orderer`). The connection timeout defaults to 3 seconds.

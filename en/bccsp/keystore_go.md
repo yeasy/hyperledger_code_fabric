@@ -4,7 +4,7 @@
 
 This file defines the KeyStore interface for storing keys.
 
-```golang
+```go
 type KeyStore interface {
 
 	// ReadOnly returns true if this KeyStore is read only, false otherwise.

@@ -2,13 +2,9 @@
 
 > Source version: Fabric 1.4 and earlier
 
-As with the other commands, initialization begins with a call to InitCmdFactory.
+The entry point for the `peer channel list` command. The main steps are as follows.
 
-
-The main steps are as follows.
-
-* The client first creates a ChaincodeSpec (CS). The first element of Args in its input is CSCC.GetChannels, which specifies the configuration chaincode operation to invoke.
-* The client uses the CS to build a ChaincodeInvocationSpec (CIS).
-* It uses the CIS to create and sign a Proposal with a channel header of type ENDORSER_TRANSACTION.
-* The client sends the Proposal to the endorser (the target peer) over gRPC and calls ProcessProposal() to process it. The endorser uses the configuration system chaincode to query and return information about local blockchains.
-* On success, the client receives a response from the peer, extracts the list of application channels, and prints it.
+* The client creates a ChaincodeSpec whose Input.Args has a single element, cscc.GetChannels, and uses it to build a ChaincodeInvocationSpec.
+* It creates and signs a Proposal whose channel header has the type ENDORSER\_TRANSACTION.
+* The client calls the peer's `ProcessProposal()` method over gRPC, and the system chaincode cscc looks up and returns the local channels. The proposal signer must be a member of the local MSP.
+* The client extracts the channel list from the response and prints it.

@@ -2,7 +2,7 @@
 
 > Source version: Fabric v3.1.5
 
-The main Fabric repository contains the peer, the orderer and their tools. Excluding tests, mocks and test data, it has more than 700 Go files and about 140,000 lines.
+The main Fabric repository contains the peer, the orderer and their tools. Excluding third-party dependencies, tests (including `integration`) and mocks, it has more than 700 Go files and about 140,000 lines.
 
 ### Directories
 
@@ -28,7 +28,7 @@ The `vendor` directory holds third-party dependencies. You can ignore it when re
 
 ### Related Repositories
 
-Some code has moved out of the main repository:
+Some code has moved out of the main repository, and related components have repositories of their own:
 
 | Repository | Contents |
 |---|---|
@@ -38,7 +38,7 @@ Some code has moved out of the main repository:
 | [fabric-contract-api-go](https://github.com/hyperledger/fabric-contract-api-go) | The Go contract programming interface |
 | [fabric-gateway](https://github.com/hyperledger/fabric-gateway) | Client libraries for applications |
 | [fabric-ca](https://github.com/hyperledger/fabric-ca) | The certificate authority |
-| [fabric-samples](https://github.com/hyperledger/fabric-samples) | Samples, formerly `examples` |
+| [fabric-samples](https://github.com/hyperledger/fabric-samples) | A test network, sample chaincode and applications |
 
 ### Reading Order
 

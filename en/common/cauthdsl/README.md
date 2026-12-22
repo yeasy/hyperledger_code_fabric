@@ -2,20 +2,19 @@
 
 > Source version: Fabric 1.4 and earlier
 
-This package implements Policy data structures and methods, including those for validation and construction.
+This package parses, constructs, and evaluates signature policies (SignaturePolicy).
 
-Fabric has two main types of policies: signature policies (SignaturePolicy) and implicit meta policies (ImplicitMetaPolicy).
+Fabric has two main types of policies: signature policies and implicit meta policies (ImplicitMetaPolicy). The [common/policies](../policies/README.md) package implements the latter.
 
-The most common type, the signature policy, uses the SignaturePolicyEnvelope structure defined in [protos/common/policies.pb.go](https://github.com/hyperledger/fabric/blob/v1.0.0/protos/common/policies.pb.go#L94-L98).
+A signature policy is expressed as a SignaturePolicyEnvelope structure, defined in [protos/common/policies.pb.go](https://github.com/hyperledger/fabric/blob/v1.4.12/protos/common/policies.pb.go#L126-L133).
 
 ```go
 type SignaturePolicyEnvelope struct {
-	Version    int32                   `protobuf:"varint,1,opt,name=version" json:"version,omitempty"`
-	Rule       *SignaturePolicy        `protobuf:"bytes,2,opt,name=rule" json:"rule,omitempty"`
-	Identities []*common1.MSPPrincipal `protobuf:"bytes,3,rep,name=identities" json:"identities,omitempty"`
+	Version    int32
+	Rule       *SignaturePolicy
+	Identities []*msp.MSPPrincipal
+	// protobuf tags and internal fields omitted
 }
 ```
 
-A signature policy checks whether signatures satisfy the requirements of the specified principal, such as a particular individual or identity.
-
-The more general implicit meta policy has a recursive structure. It can depend on other policies, with signature policies at the lowest level.
+Rule refers to the principals in Identities by index and specifies which of them must sign. A principal can be a member or administrator of an organization, or a specific identity.

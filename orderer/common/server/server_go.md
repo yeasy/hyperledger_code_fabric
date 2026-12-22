@@ -2,34 +2,45 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-orderer提供的服务实现，包含broadcast和deliver接口。
-
-### NewServer
-
-新建一个 Server 结构，包括一个 broadcast 的处理句柄，以及一个 deliver 的处理句柄。
+实现 Orderer 对外提供的 gRPC 服务，包含 Broadcast 和 Deliver 两个接口。
 
 ```go
 type server struct {
-	bh    broadcast.Handler
-	dh    deliver.Handler
+	bh    *broadcast.Handler
+	dh    *deliver.Handler
 	debug *localconfig.Debug
 	*multichannel.Registrar
 }
 ```
 
-NewServer 分别初始化这两个句柄，挂载上前面初始化的 multichannel.Registrar 结构。broadcast 句柄还需要初始化一个配置更新的处理器，负责处理 CONFIG\_UPDATE 交易。
+#### NewServer
+
+新建一个 server 结构，其中 bh 和 dh 分别是 Broadcast 和 Deliver 请求的处理句柄，两者都通过 multichannel.Registrar 访问各通道的资源。
 
 ```go
-func NewServer(r *multichannel.Registrar, _ crypto.LocalSigner, debug *localconfig.Debug, timeWindow time.Duration, mutualTLS bool) ab.AtomicBroadcastServer {
+func NewServer(
+	r *multichannel.Registrar,
+	metricsProvider metrics.Provider,
+	debug *localconfig.Debug,
+	timeWindow time.Duration,
+	mutualTLS bool,
+	expirationCheckDisabled bool,
+) ab.AtomicBroadcastServer {
 	s := &server{
-		dh:        deliver.NewHandlerImpl(deliverSupport{Registrar: r}, timeWindow, mutualTLS),
-		bh:        broadcast.NewHandlerImpl(broadcastSupport{Registrar: r}),
+		dh: deliver.NewHandler(
+			deliverSupport{Registrar: r},
+			timeWindow,
+			mutualTLS,
+			deliver.NewMetrics(metricsProvider),
+			expirationCheckDisabled,
+		),
+		bh: &broadcast.Handler{
+			SupportRegistrar: broadcastSupport{Registrar: r},
+			Metrics:          broadcast.NewMetrics(metricsProvider),
+		},
 		debug:     debug,
 		Registrar: r,
 	}
 	return s
 }
 ```
-
-
-

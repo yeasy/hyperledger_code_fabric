@@ -1,61 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="713" viewBox="0 0 1100 713" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif' role="img" aria-labelledby="title">
-  <title id="title">Raft 排序节点处理消息的过程</title>
-  <rect width="1100" height="713" fill="#fff"/>
-  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">Raft · Chain.run()</text>
-  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   接收消息</text>
-  <text x="41" y="152" font-size="21" fill="#162f49">消息进入 submitC。非领导者</text>
-  <text x="41" y="178" font-size="21" fill="#162f49">把消息转发给领导者。</text>
-  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="219" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="20" y="219" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="41" y="255" font-size="22" font-weight="700" fill="#984f0e">2   复查消息</text>
-  <text x="41" y="291" font-size="21" fill="#162f49">通道配置已变化时，</text>
-  <text x="41" y="317" font-size="21" fill="#162f49">重新检查消息。</text>
-  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="358" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="20" y="358" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="41" y="394" font-size="22" font-weight="700" fill="#08786f">3   切割消息</text>
-  <text x="41" y="430" font-size="21" fill="#162f49">按条数和大小切割。未满一批时，</text>
-  <text x="41" y="456" font-size="21" fill="#162f49">等待定时器到期。</text>
-  <path d="M275 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="497" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="20" y="497" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="41" y="533" font-size="22" font-weight="700" fill="#08786f">4   创建并提议区块</text>
-  <text x="41" y="569" font-size="21" fill="#162f49">由 blockCreator 生成区块，</text>
-  <text x="41" y="595" font-size="21" fill="#162f49">交给 Raft 节点复制。</text>
-  <rect x="570" y="80" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="80" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="116" font-size="22" font-weight="700" fill="#08786f">5   持久化并复制</text>
-  <text x="591" y="152" font-size="21" fill="#162f49">各节点先把日志写入 WAL，</text>
-  <text x="591" y="178" font-size="21" fill="#162f49">再发送消息。</text>
-  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="219" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="219" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="255" font-size="22" font-weight="700" fill="#08786f">6   应用已提交的日志</text>
-  <text x="591" y="291" font-size="21" fill="#162f49">多数节点保存后，</text>
-  <text x="591" y="317" font-size="21" fill="#162f49">从 applyC 取出区块。</text>
-  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="358" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="570" y="358" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="591" y="394" font-size="22" font-weight="700" fill="#245aa5">7   写入账本</text>
-  <text x="591" y="430" font-size="21" fill="#162f49">各节点对区块签名，</text>
-  <text x="591" y="456" font-size="21" fill="#162f49">追加到本地账本。</text>
-  <path d="M825 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="497" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="570" y="497" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="591" y="533" font-size="22" font-weight="700" fill="#245aa5">8   更新快照</text>
-  <text x="591" y="569" font-size="21" fill="#162f49">累计数据超过阈值时，</text>
-  <text x="591" y="595" font-size="21" fill="#162f49">生成快照并清理日志。</text>
-  <path d="M532 553.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
-  <path d="M20 643 H1080" stroke="#ccc"/>
-  <text x="550" y="680" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">前四步由领导者完成，后四步由每个节点完成。</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 598" width="720" height="598" role="img" aria-labelledby="orderer-raft-run-t orderer-raft-run-d" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" fill="#161616">
+<title id="orderer-raft-run-t">Raft 排序节点内部的协程和通道</title>
+<desc id="orderer-raft-run-d">上半部分是领导者。Submit() 把交易送入 submitC；run() 主循环切割并生成区块，经 propC 交给提议协程，再进入 Raft 库；node.run() 依次写入 WAL、把已提交的区块送入 applyC、向跟随者发送日志；run() 取出已提交的区块，签名后写入账本。未提交的区块过多时，领导者的 run() 停止读取 submitC，Submit() 阻塞。下半部分是跟随者：Submit() 把交易转发给领导者；node.run() 同样先写 WAL，再把已提交的区块交给 run() 写入自己的账本。</desc>
+<defs><marker id="orderer-raft-run-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#6F6F6F"/></marker><marker id="orderer-raft-run-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#FA4D56"/></marker><marker id="orderer-raft-run-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#0F62FE"/></marker></defs>
+<rect width="720" height="598" fill="#FFFFFF"/>
+<rect x="8" y="8" width="704" height="318" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="8" y="378" width="704" height="210" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<text x="44" y="30" font-weight="600">领导者</text>
+<rect x="44" y="44" width="160" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="124" y="64.5" text-anchor="middle">Submit()</text>
+<text x="124" y="82.5" font-size="12.5" text-anchor="middle" fill="#525252">每个请求一个协程</text>
+<rect x="286" y="44" width="170" height="270" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="371" y="64" font-weight="600" text-anchor="middle">run()</text>
+<text x="371" y="82" font-size="12.5" text-anchor="middle" fill="#525252">主循环</text>
+<rect x="296" y="94" width="150" height="46" rx="6" fill="#E8EAED" stroke="#A8A8A8" stroke-width="1"/>
+<text x="371" y="121.5" font-size="13.5" text-anchor="middle">切割并生成区块</text>
+<rect x="296" y="238" width="150" height="46" rx="6" fill="#E8EAED" stroke="#A8A8A8" stroke-width="1"/>
+<text x="371" y="265.5" font-size="13.5" text-anchor="middle">取出已提交的区块</text>
+<rect x="536" y="44" width="166" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="619" y="64.5" text-anchor="middle">提议协程</text>
+<text x="619" y="82.5" font-size="12.5" text-anchor="middle" fill="#525252">Node.Propose()</text>
+<rect x="536" y="136" width="166" height="178" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="619" y="157" font-weight="600" text-anchor="middle">node.run()</text>
+<rect x="546" y="170" width="146" height="34" rx="6" fill="#E8EAED" stroke="#A8A8A8" stroke-width="1"/>
+<text x="619" y="191.5" font-size="13" text-anchor="middle">1. 写入 WAL</text>
+<rect x="546" y="216" width="146" height="34" rx="6" fill="#E8EAED" stroke="#A8A8A8" stroke-width="1"/>
+<text x="619" y="237.5" font-size="13" text-anchor="middle">2. 交出已提交的区块</text>
+<rect x="546" y="262" width="146" height="34" rx="6" fill="#E8EAED" stroke="#A8A8A8" stroke-width="1"/>
+<text x="619" y="283.5" font-size="13" text-anchor="middle">3. 向跟随者发送日志</text>
+<path d="M204 69H245V117H295" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-raft-run-a)"/>
+<text x="245" y="62" font-size="13" text-anchor="middle">submitC</text>
+<path d="M446 117H496V69H535" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-raft-run-a)"/>
+<text x="496" y="62" font-size="13" text-anchor="middle">propC</text>
+<path d="M619.0 94V135" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-raft-run-a)"/>
+<text x="627" y="119" font-size="12.5" fill="#525252">Raft 库</text>
+<path d="M546 233H496V261H447" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-raft-run-a)"/>
+<text x="496" y="226" font-size="13" text-anchor="middle">applyC</text>
+<path d="M44 235A80 7 0 0 1 204 235V287A80 7 0 0 1 44 287Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/><path d="M44 235A80 7 0 0 0 204 235" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="124" y="260" font-weight="600" text-anchor="middle">账本</text>
+<text x="124" y="278" font-size="12.5" text-anchor="middle" fill="#525252">签名后写入</text>
+<path d="M296 261H205" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-raft-run-a)"/>
+<rect x="44" y="124" width="160" height="84" rx="6" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
+<text x="124" y="143.5" font-weight="600" text-anchor="middle">背压</text>
+<text x="124" y="161.5" font-size="12.5" text-anchor="middle" fill="#525252">未提交的区块过多时</text>
+<text x="124" y="179.5" font-size="12.5" text-anchor="middle" fill="#525252">run() 不读取 submitC</text>
+<text x="124" y="197.5" font-size="12.5" text-anchor="middle" fill="#525252">Submit() 阻塞</text>
+<path d="M124.0 124V95" fill="none" stroke="#4589FF" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#orderer-raft-run-a)"/>
+<text x="44" y="400" font-weight="600">跟随者</text>
+<path d="M44 419A80 7 0 0 1 204 419V471A80 7 0 0 1 44 471Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/><path d="M44 419A80 7 0 0 0 204 419" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="124" y="444" font-weight="600" text-anchor="middle">账本</text>
+<text x="124" y="462" font-size="12.5" text-anchor="middle" fill="#525252">签名后写入</text>
+<rect x="286" y="412" width="170" height="66" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="371" y="440.5" font-weight="600" text-anchor="middle">run()</text>
+<text x="371" y="458.5" font-size="12.5" text-anchor="middle" fill="#525252">取出已提交的区块</text>
+<rect x="536" y="398" width="166" height="178" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="619" y="419" font-weight="600" text-anchor="middle">node.run()</text>
+<rect x="546" y="432" width="146" height="34" rx="6" fill="#E8EAED" stroke="#A8A8A8" stroke-width="1"/>
+<text x="619" y="453.5" font-size="13" text-anchor="middle">1. 写入 WAL</text>
+<rect x="546" y="478" width="146" height="34" rx="6" fill="#E8EAED" stroke="#A8A8A8" stroke-width="1"/>
+<text x="619" y="499.5" font-size="13" text-anchor="middle">2. 交出已提交的区块</text>
+<rect x="546" y="524" width="146" height="34" rx="6" fill="#E8EAED" stroke="#A8A8A8" stroke-width="1"/>
+<text x="619" y="545.5" font-size="13" text-anchor="middle">3. 向领导者确认</text>
+<path d="M546 495H496V445H457" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-raft-run-a)"/>
+<text x="496" y="438" font-size="13" text-anchor="middle">applyC</text>
+<path d="M286 445H205" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-raft-run-a)"/>
+<rect x="44" y="516" width="160" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="124" y="536.5" text-anchor="middle">Submit()</text>
+<text x="124" y="554.5" font-size="12.5" text-anchor="middle" fill="#525252">把交易转发给领导者</text>
+<path d="M44 541H26V69H43" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-raft-run-a)"/>
+<path d="M619.0 315V397" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-raft-run-a)" marker-start="url(#orderer-raft-run-a)"/>
+<text x="627" y="356" font-size="12.5" fill="#393939">日志、确认</text>
+<text x="36" y="356" font-size="12.5" fill="#393939">多数节点把日志写入 WAL 后，区块即为已提交</text>
 </svg>

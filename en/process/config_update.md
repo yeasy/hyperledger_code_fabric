@@ -4,13 +4,15 @@
 
 Adding an organization, changing the block size and changing access control all require a channel configuration update. **Every configuration element has its own modification policy, and an update takes effect only if its signatures satisfy the policy of each element it changes.** This chapter covers the structure of the configuration and the update process, then explains how policies are evaluated.
 
-![Channel configuration update](_images/config_update.svg)
+The diagram uses the addition of organization 3 as an example and shows the contents of the update and how it is processed.
+
+![What a config update contains and how it is checked when adding organization 3](_images/config_update.svg)
 
 ### Structure of the Configuration
 
 The channel configuration is a tree stored in configuration blocks. Each group (ConfigGroup) has subgroups, values and policies:
 
-```
+```text
 Channel
 ├── Orderer             Block parameters, consensus type, consenters
 │   └── Orderer org     MSP, orderer addresses
@@ -53,9 +55,9 @@ On the orderer, `common/configtx/validator.go#ValidatorImpl.ProposeConfigUpdate(
 4. `verifyDeltaSet()` checks each of them. The version must be exactly one higher, and the signatures must satisfy the **current** `mod_policy`. A new element has version 0, and the check on its parent group covers it.
 5. The changes are merged into the current configuration to produce the new one, and the sequence number goes up by 1.
 
-`orderer/common/multichannel/chainsupport.go#ChainSupport.ProposeConfigUpdate()` then creates a `Bundle` from the new configuration and calls `common/channelconfig/bundle.go#Bundle.ValidateNew()` to reject changes that are never allowed, such as changing the MSP ID of an organization. It also checks that the orderer supports the required capabilities and that the consensus metadata is valid. An update with enough signatures can therefore still be rejected.
+`orderer/common/multichannel/chainsupport.go#ChainSupport.ProposeConfigUpdate()` then creates a `Bundle` from the new configuration and confirms that the orderer supports the required capabilities. It calls `common/channelconfig/bundle.go#Bundle.ValidateNew()` to reject changes that are never allowed, such as changing the MSP ID of an organization, and finally checks the consensus metadata. An update with enough signatures can therefore still be rejected.
 
-If an update changes several elements, the signatures must satisfy the policy of each one. Submit unrelated changes separately, so that fewer organizations need to sign.
+Submit unrelated changes separately, so that fewer organizations need to sign each update.
 
 ### Applying the Configuration
 
@@ -64,7 +66,7 @@ A configuration that passes the checks gets its own block, which goes through co
 * **Orderers** update their configuration and then write the block, in `orderer/common/multichannel/blockwriter.go#BlockWriter.WriteConfigBlock()`.
 * **Peers** check the update again while validating the block. `core/peer/channel.go#Channel.Apply()` confirms that the update produces the configuration in the block and then replaces the current one.
 
-`common/channelconfig/bundlesource.go#BundleSource.Update()` then calls the registered callbacks, which update gossip membership, TLS root certificates and MSPs. No restart is needed.
+When the configuration is replaced, `common/channelconfig/bundlesource.go#BundleSource.Update()` calls the registered callbacks. On a peer, for example, they update gossip membership, TLS root certificates and MSPs. No restart is needed.
 
 A new configuration may require a capability that the running version does not support. The orderer that receives the update checks the channel and orderer capabilities and rejects the update if it does not support them. Once the update is in a block, any node without the required support stops when it applies the configuration. Orderers check the channel and orderer capabilities, and peers check the channel and application capabilities. Therefore, **upgrade every node before enabling a new capability.**
 
@@ -75,7 +77,7 @@ A policy decides whether a set of signatures is sufficient. Channel configuratio
 | Type | Example | Meaning |
 |---|---|---|
 | Signature | `OR('Org1MSP.admin')` | Lists the identities that must sign |
-| ImplicitMeta | `MAJORITY Admins` | Combines the policies with the same name one level down |
+| ImplicitMeta | `MAJORITY Admins` | Combines the policies with the given name one level down, here `Admins` |
 
 ImplicitMeta policies support three rules: `ANY` needs one of the policies, `ALL` needs all of them, and `MAJORITY` needs more than half. If there are no groups one level down, all three rules pass. In the sample configuration, the most common policies are:
 
@@ -118,7 +120,7 @@ The function goes through the conditions in order and gives each one the first i
 | Error | Cause |
 |---|---|
 | `policy for ... not satisfied` | Not enough signatures, or a signer is not an administrator |
-| `proposed update requires that key ... be at version` | Another update has changed the configuration. Compute the update again. |
+| `proposed update requires that key ... be at version`, `attempt to set key ... to version` | Another update has changed the configuration. Compute the update again. |
 | `delta set was empty` | The update changes nothing |
 | `no differences detected` | The two configurations are the same. Returned by `configtxlator`. |
 

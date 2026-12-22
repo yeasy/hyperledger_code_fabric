@@ -34,7 +34,7 @@ Fabric 用 Protocol Buffers 定义消息和 gRPC 服务。**这些定义已从�
 * `protoutil/proputils.go#CreateChaincodeProposal()`：生成交易提案；
 * `protoutil/txutils.go#CreateSignedTx()`：检查各背书结果是否一致，组装并签名交易；
 * `protoutil/proputils.go#ComputeTxID()`：根据随机数和创建者计算交易 ID；
-* `protoutil/blockutils.go#BlockHeaderHash()`：计算区块头的哈希。
+* `protoutil/blockutils.go#BlockHeaderHash()`：把区块头按 ASN.1 编码，再计算哈希。
 
 Protocol Buffers 不保证同一消息的编码结果始终相同。因此，签名和哈希都针对已经编码的字节，不能重新编码后再计算。
 

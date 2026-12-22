@@ -4,9 +4,9 @@
 
 排序服务（Ordering Service）接收客户端提交的交易，按通道确定交易顺序，打包成区块，再分发给 Peer 节点。**它只负责排序，不执行链码，也不判断交易是否有效**，验证由 Peer 完成。
 
-整体过程如下图所示。
+下图对照两种共识机制下一笔交易的路径，主要区别是交易发给哪些节点、谁检查区块，以及区块带有几个签名。
 
-![排序服务的工作过程](_images/orderer_workflow.svg)
+![Raft 与 SmartBFT 通道中一笔交易的路径](_images/orderer_workflow.svg)
 
 ### 对外接口
 
@@ -15,7 +15,7 @@
 * `Broadcast`：客户端提交交易或配置更新，见 [Broadcast 请求的处理](orderer_broadcast.md)；
 * `Deliver`：Peer 或客户端按范围拉取区块，见 [Deliver 请求的处理](orderer_deliver.md)。
 
-加入、移除和查询通道由单独的管理服务提供，不经过这两个接口。
+加入、移除和查询通道由单独的管理服务提供。从 v3.1.2 起，该服务还可以提交配置更新和获取区块。
 
 ### 通道与共识模块
 
@@ -24,7 +24,7 @@
 * **共识节点（consenter）：** 参与共识，对应一个 `orderer/common/multichannel/chainsupport.go#ChainSupport` 对象。它包含该通道的配置、账本、消息处理器、消息切割器、区块写入器和共识模块。
 * **跟随者（follower）：** 不参与共识，只从其他排序节点拉取区块，对应 `orderer/common/follower/follower_chain.go#Chain`。
 
-跟随者不处理 `Broadcast` 和 `Deliver` 请求。当它从配置区块中发现自己已成为共识节点，会调用 `orderer/common/multichannel/registrar.go#Registrar.SwitchFollowerToChain()` 切换角色。Raft 通道的共识节点被移出通道后，则通过 `Registrar.SwitchChainToFollower()` 切换为跟随者。
+跟随者不处理 `Broadcast` 和 `Deliver` 请求。当它从配置区块中发现自己已成为共识节点，会调用 `orderer/common/multichannel/registrar.go#Registrar.SwitchFollowerToChain()` 切换角色。Raft 通道的共识节点被移出通道后，则通过 `Registrar.SwitchChainToFollower()` 切换为跟随者。SmartBFT 节点被移出后只停止共识，重启后才成为跟随者。
 
 共识模块以插件形式实现 `orderer/consensus/consensus.go#Chain` 接口，由通道配置中的 `ConsensusType` 选择：
 

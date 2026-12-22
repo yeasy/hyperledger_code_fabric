@@ -2,11 +2,6 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-`peer logging`revertlevels命令的入口。
+`peer logging revertlevels` 命令的入口。
 
-命令处理函数是revertLevels，首先通过 InitCmdFactory 进行初始化，然后使用grpc调用peer功能。
-
-* 使用grpc client AdminClient.RevertLogLevels向peer请求恢复到上一次启动前log等级
-
-
-
+处理函数 `revertLevels()` 调用 `AdminClient.RevertLogLevels()`，请求 Peer 把日志级别恢复为启动时的配置。

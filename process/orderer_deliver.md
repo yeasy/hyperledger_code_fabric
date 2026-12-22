@@ -4,9 +4,9 @@
 
 Peer 和客户端通过 `Deliver` 接口拉取区块。请求中的 `SeekInfo` 指定起止位置，排序节点按顺序返回区块。终点可以设为尚未产生的区块，这样**一次请求就能持续接收新区块**。
 
-`orderer/common/server/server.go` 中的 `server.Deliver()` 设置权限检查方式，再把流交给 `common/deliver/deliver.go#Handler.Handle()`。后者逐个读取请求，由 `Handler.deliverBlocks()` 处理，如下图所示。Peer 的事件服务也使用这套代码。
+`orderer/common/server/server.go` 中的 `server.Deliver()` 设置权限检查方式，再把流交给 `common/deliver/deliver.go#Handler.Handle()`。后者逐个读取请求，由 `Handler.deliverBlocks()` 处理，如下图所示。Peer 的事件服务也使用这套代码。图中左侧的步骤对每个请求执行一次，右侧的步骤对每个区块执行一次。
 
-![Deliver 请求的处理过程](_images/orderer_common_deliver.svg)
+![一个 Deliver 请求的处理过程](_images/orderer_common_deliver.svg)
 
 ### 检查请求
 
@@ -48,11 +48,11 @@ Peer 和客户端通过 `Deliver` 接口拉取区块。请求中的 `SeekInfo` �
 | `BAD_REQUEST` | 请求格式错误、时间戳超出范围、证书哈希不符，或起止位置无效 |
 | `FORBIDDEN` | 签名者没有读权限，或者权限在发送期间失效 |
 | `NOT_FOUND` | 通道不存在、本节点只是跟随者，或者区块尚未产生 |
-| `SERVICE_UNAVAILABLE` | 共识模块异常 |
+| `SERVICE_UNAVAILABLE` | 共识模块异常，或读取账本失败 |
 
 ### 与早期版本的差异
 
 * **v2.5：** 没有 `HEADER_WITH_SIG`，只能发送完整区块。
-* **v1.4：** 处理流程基本相同，区别在于通道来自 Kafka 等早期共识模块。
+* **v1.4：** 处理流程基本相同，同样只能发送完整区块。
 
 v1.4 的完整分析见 [`v1.4` 分支](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/process/orderer_deliver.md)。

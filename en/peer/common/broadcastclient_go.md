@@ -2,7 +2,7 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Defines and implements the BroadcastClient interface that endorsers use to send transactions to orderers.
+Defines and implements the BroadcastClient interface that the `peer` command uses to send transactions to an orderer.
 
 ```go
 type BroadcastClient interface {
@@ -18,22 +18,19 @@ type broadcastClient struct {
 
 #### GetBroadcastClient
 
-Creates an implementation of the BroadcastClient interface to communicate with the orderer.
+Creates a BroadcastClient instance for communicating with the orderer.
 
-* NewOrdererClientFromEnv uses the orderer configuration file to create an RPC client that communicates with the orderer over gRPC. It then constructs an orderclient instance.
-
-* Calls the Broadcast method of orderclient to obtain an AtomicBroadcast\_BroadcastClient instance.
-
-
+* `NewOrdererClientFromEnv()` creates an OrdererClient from the orderer settings.
+* The OrdererClient's `Broadcast()` method opens the gRPC stream.
 
 #### getAck
 
-broadcastClient calls the Recv method of AtomicBroadcast\_BroadcastClient to receive an acknowledgment.
+Reads the acknowledgment from the stream and returns an error if the status is not SUCCESS.
 
 #### Send
 
-broadcastClient calls the Send method of AtomicBroadcast\_BroadcastClient to send data, then calls Recv to receive an acknowledgment.
+Sends the envelope on the stream, then calls `getAck()` to wait for the acknowledgment.
 
 #### Close
 
-broadcastClient calls the CloseSend method of AtomicBroadcast\_BroadcastClient to close the sending side of the stream.
+Calls `CloseSend()` to close the sending side of the stream.

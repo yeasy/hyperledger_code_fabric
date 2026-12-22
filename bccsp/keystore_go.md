@@ -2,9 +2,9 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-定义 KeyStore 接口，存储秘钥。
+定义 KeyStore 接口，用于存储密钥。
 
-```golang
+```go
 type KeyStore interface {
 
 	// ReadOnly returns true if this KeyStore is read only, false otherwise.

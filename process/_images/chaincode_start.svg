@@ -1,47 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="574" viewBox="0 0 1100 574" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif' role="img" aria-labelledby="title">
-  <title id="title">链码启动过程</title>
-  <rect width="1100" height="574" fill="#fff"/>
-  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">Peer 与链码 · 从启动到就绪</text>
-  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   确定链码包</text>
-  <text x="41" y="152" font-size="21" fill="#162f49">根据链码定义找到</text>
-  <text x="41" y="178" font-size="21" fill="#162f49">本组织批准的链码包 ID。</text>
-  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="219" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="219" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="255" font-size="22" font-weight="700" fill="#245aa5">2   构建链码</text>
-  <text x="41" y="291" font-size="21" fill="#162f49">优先使用外部构建器，</text>
-  <text x="41" y="317" font-size="21" fill="#162f49">否则构建 Docker 镜像。</text>
-  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="358" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="20" y="358" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="41" y="394" font-size="22" font-weight="700" fill="#08786f">3   建立连接</text>
-  <text x="41" y="430" font-size="21" fill="#162f49">链码主动连接 Peer，或由</text>
-  <text x="41" y="456" font-size="21" fill="#162f49">Peer 连接外部链码服务。</text>
-  <rect x="570" y="80" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="570" y="80" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="591" y="116" font-size="22" font-weight="700" fill="#984f0e">4   注册</text>
-  <text x="591" y="152" font-size="21" fill="#162f49">链码发送 REGISTER，</text>
-  <text x="591" y="178" font-size="21" fill="#162f49">Peer 返回 REGISTERED。</text>
-  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="219" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="570" y="219" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="591" y="255" font-size="22" font-weight="700" fill="#984f0e">5   就绪</text>
-  <text x="591" y="291" font-size="21" fill="#162f49">Peer 发送 READY，</text>
-  <text x="591" y="317" font-size="21" fill="#162f49">链码可以处理交易。</text>
-  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="358" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="358" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="394" font-size="22" font-weight="700" fill="#08786f">6   执行交易</text>
-  <text x="591" y="430" font-size="21" fill="#162f49">双方通过同一个 gRPC 流</text>
-  <text x="591" y="456" font-size="21" fill="#162f49">交换读写请求和结果。</text>
-  <path d="M532 414.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
-  <path d="M20 504 H1080" stroke="#ccc"/>
-  <text x="550" y="541" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">链码启动一次后持续运行，之后的交易复用同一个连接。</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 552" width="720" height="552" role="img" aria-labelledby="chaincode-start-t chaincode-start-d" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" fill="#161616">
+<title id="chaincode-start-t">Peer 与链码建立连接的两种方式</title>
+<desc id="chaincode-start-d">Peer 先构建链码：依次询问外部构建器，没有匹配的就用 Docker。构建结果中没有 connection.json 时，Peer 启动链码进程，由链码连接 Peer 的 7052 端口。有 connection.json 时，链码服务已经在运行，由 Peer 按其中的地址连接。建立双向流后两种方式相同：链码发送 REGISTER，Peer 返回 REGISTERED 和 READY，然后开始处理交易。从开始构建算起，超过 startuptimeout 仍未就绪则启动失败。</desc>
+<defs><marker id="chaincode-start-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#6F6F6F"/></marker><marker id="chaincode-start-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#FA4D56"/></marker><marker id="chaincode-start-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#0F62FE"/></marker></defs>
+<rect width="720" height="552" fill="#FFFFFF"/>
+<rect x="8" y="150" width="344" height="112" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="368" y="150" width="344" height="112" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="8" y="290" width="704" height="212" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<path d="M180 354V492" stroke="#C6C6C6" stroke-width="1.2"/>
+<path d="M540 354V492" stroke="#C6C6C6" stroke-width="1.2"/>
+<rect x="200" y="8" width="320" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="360" y="28.5" text-anchor="middle">Peer 构建链码</text>
+<text x="360" y="46.5" font-size="12.5" text-anchor="middle" fill="#525252">先询问外部构建器，都不匹配时用 Docker</text>
+<path d="M360 58V73" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#chaincode-start-a)"/>
+<path d="M214 74H506L520 93L506 112H214L200 93Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="360" y="97.5" text-anchor="middle">构建结果中有 connection.json？</text>
+<path d="M200 93H180V149" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#chaincode-start-a)"/>
+<path d="M520 93H540V149" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#chaincode-start-a)"/>
+<text x="172" y="112" font-size="12.5" text-anchor="end" fill="#393939">没有</text>
+<text x="548" y="112" font-size="12.5" fill="#393939">有</text>
+<text x="20" y="171"><tspan font-weight="600">Peer 启动链码</tspan></text>
+<rect x="20" y="184" width="88" height="66" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="64" y="221.5" font-weight="600" text-anchor="middle">Peer</text>
+<rect x="252" y="184" width="88" height="66" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="296" y="221.5" font-weight="600" text-anchor="middle">链码</text>
+<text x="380" y="171"><tspan font-weight="600">链码作为外部服务运行</tspan></text>
+<rect x="380" y="184" width="88" height="66" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="424" y="221.5" font-weight="600" text-anchor="middle">Peer</text>
+<rect x="612" y="184" width="88" height="66" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="656" y="212.5" font-weight="600" text-anchor="middle">链码服务</text>
+<text x="656" y="230.5" font-size="12.5" text-anchor="middle" fill="#525252">已在运行</text>
+<text x="180" y="198" font-size="12.5" text-anchor="middle" fill="#393939">启动容器，或执行 run</text>
+<path d="M108 204H251" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#chaincode-start-a)"/>
+<text x="180" y="226" font-size="12.5" text-anchor="middle" fill="#393939">连接 7052 端口</text>
+<path d="M252 232H109" fill="none" stroke="#0F62FE" stroke-width="1.8" marker-end="url(#chaincode-start-b)"/>
+<text x="540" y="212" font-size="12.5" text-anchor="middle" fill="#393939">按文件中的地址连接</text>
+<path d="M468 218H611" fill="none" stroke="#0F62FE" stroke-width="1.8" marker-end="url(#chaincode-start-b)"/>
+<path d="M180 262V289" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#chaincode-start-a)"/>
+<path d="M540 262V289" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#chaincode-start-a)"/>
+<text x="20" y="311"><tspan font-weight="600">双向流建立后，两种方式相同</tspan></text>
+<rect x="110" y="324" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="180" y="343.5" font-weight="600" text-anchor="middle">Peer</text>
+<rect x="470" y="324" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="540" y="343.5" font-weight="600" text-anchor="middle">链码</text>
+<text x="360" y="372" font-size="13" text-anchor="middle">REGISTER，携带链码包 ID</text>
+<path d="M540 378H181" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#chaincode-start-a)"/>
+<text x="360" y="404" font-size="13" text-anchor="middle">REGISTERED</text>
+<path d="M180 410H539" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#chaincode-start-a)"/>
+<text x="360" y="436" font-size="13" text-anchor="middle">READY，链码可以使用</text>
+<path d="M180 442H539" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#chaincode-start-a)"/>
+<text x="360" y="468" font-size="13" text-anchor="middle">TRANSACTION，执行期间可多次读写状态</text>
+<path d="M180 474H539" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#chaincode-start-a)"/>
+<rect x="8" y="512" width="704" height="30" rx="6" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="360" y="531.5" font-size="13" text-anchor="middle">从开始构建算起，超过 startuptimeout（示例值 300 秒）仍未就绪时，启动失败，等待的交易返回错误</text>
 </svg>

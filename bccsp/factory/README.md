@@ -17,7 +17,8 @@ type BCCSPFactory interface {
 }
 ```
 
-实现了两个工厂结构：
+实现了三个工厂结构：
 
-* SWFactory：软件 bccsp 的工厂；
-* PKCS11Factory：基于硬件安全模块的实现。
+* SWFactory：创建软件实现的 BCCSP；
+* PKCS11Factory：创建基于硬件安全模块的 BCCSP，仅在编译时指定 `pkcs11` 构建标签后可用；
+* PluginFactory：以 Go 插件形式加载 BCCSP 实现。

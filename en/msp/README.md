@@ -32,7 +32,7 @@ The channel capabilities determine the MSP version. With the `V3_0` capability, 
 
 This method does not check whether the certificate has expired. Callers check that separately, for example with the `ExpirationCheck` filter on the peer.
 
-With NodeOUs enabled, the OU in the certificate determines the role: client, peer, admin or orderer.
+With NodeOUs enabled, the OU in the certificate determines the role: client, peer, admin or orderer. Certificates listed in `admincerts` still count as administrators.
 
 ### Local MSP and Channel MSP
 

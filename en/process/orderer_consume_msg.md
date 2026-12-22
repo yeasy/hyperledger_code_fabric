@@ -8,9 +8,9 @@
 
 ### Raft
 
-The Raft module uses the etcd Raft library. Each channel runs its own Raft cluster. The core is the main loop in `orderer/consensus/etcdraft/chain.go#Chain.run()`, as the diagram shows.
+The Raft module uses the etcd Raft library. Each channel runs its own Raft cluster. The core is the main loop in `orderer/consensus/etcdraft/chain.go#Chain.run()`, as the diagram shows. The white boxes are goroutines, and the names on the lines are the Go channels between them.
 
-![How a Raft orderer processes messages](_images/orderer_raft_run.svg)
+![Goroutines and channels inside a Raft orderer](_images/orderer_raft_run.svg)
 
 #### Receiving and Rechecking Messages
 
@@ -30,7 +30,7 @@ The leader processes the message in `ordered()`. If the channel configuration ha
 * If adding the message would exceed `PreferredMaxBytes`, cut the pending messages first, then start a new batch with this message.
 * If the number of messages reaches `MaxMessageCount`, cut immediately.
 
-Any remaining messages are cut when `BatchTimeout` expires. The timer starts with the first message in the batch.
+Any remaining messages are cut when `BatchTimeout` expires. The timer starts with the first pending message. It is not reset when a batch is cut for exceeding the size limit, so the next batch may be cut early.
 
 For a config message, the leader cuts the pending messages first and then puts the config message in a block of its own.
 
@@ -73,9 +73,9 @@ If a lagging node receives a snapshot, `catchUp()` pulls the missing blocks one 
 
 SmartBFT tolerates malicious nodes. A cluster of n nodes tolerates at most f = ⌊(n - 1) / 3⌋ faulty nodes, with a quorum of ⌈(n + f + 1) / 2⌉. For example, four nodes tolerate one faulty node and have a quorum of three.
 
-The [SmartBFT library](https://github.com/hyperledger-labs/SmartBFT) implements the protocol, and `orderer/consensus/smartbft/chain.go#BFTChain` connects it to Fabric. The diagram shows the process.
+The [SmartBFT library](https://github.com/hyperledger-labs/SmartBFT) implements the protocol, and `orderer/consensus/smartbft/chain.go#BFTChain` connects it to Fabric. The diagram uses four nodes, one of which does not respond.
 
-![How SmartBFT orderers agree on a block](_images/orderer_bft_decide.svg)
+![Four nodes agree on one block in a SmartBFT channel](_images/orderer_bft_decide.svg)
 
 #### Receiving Requests
 
@@ -86,6 +86,8 @@ Clients usually send a transaction to all nodes, so every pool contains it. If t
 1. After `RequestForwardTimeout`, the node forwards the request to the leader.
 2. After a further `RequestComplainTimeout`, the node complains about the leader. When enough nodes complain, the cluster performs a view change and replaces the leader.
 3. After a further `RequestAutoRemoveTimeout`, the node removes the request from its pool.
+
+A node also complains if it receives no heartbeat from the leader within `LeaderHeartbeatTimeout`.
 
 The SmartBFT library can rotate the leader regularly, but Fabric v3.1.5 requires this feature to be off.
 

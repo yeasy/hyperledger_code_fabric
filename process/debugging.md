@@ -37,7 +37,7 @@ go test ./core/ledger/kvledger/...
 make integration-test INTEGRATION_TEST_SUITE=raft
 ```
 
-首次运行时会构建镜像，需要较长时间。
+首次运行时会构建并拉取镜像，需要较长时间。
 
 ### 单步调试
 
@@ -47,7 +47,7 @@ make integration-test INTEGRATION_TEST_SUITE=raft
 go build -gcflags="all=-N -l" -o build/bin/peer ./cmd/peer
 ```
 
-这样编译的程序没有版本号。以 Docker 方式构建链码时，它会使用标签为 `latest` 的 `fabric-ccenv` 镜像，需要事先准备。
+这样编译的程序没有版本号。按示例配置以 Docker 方式构建 Go 链码时，它会使用标签为 `latest` 的 `fabric-ccenv` 和 `fabric-baseos` 镜像，需要事先准备。
 
 再用 `dlv exec` 启动程序，`--` 之后是程序自己的参数：
 
@@ -123,7 +123,7 @@ curl -X PUT -d '{"spec":"info:gossip.privdata=debug"}' http://127.0.0.1:9443/log
 
 Peer 每提交一个区块，也会在日志中记录总时间和各阶段的耗时：
 
-```
+```text
 [mychannel] Committed block [12] with 10 transaction(s) in 35ms
 (state_validation=5ms block_and_pvtdata_commit=12ms state_commit=15ms) commitHash=[...]
 ```
@@ -138,7 +138,7 @@ go tool pprof http://127.0.0.1:6060/debug/pprof/profile?seconds=30
 
 排序节点对应的配置是 `General.Profile.Enabled`。**该接口没有访问控制，示例配置又监听所有网络地址**，在生产环境启用时应改为只监听本机。
 
-节点没有响应时，可以发送 `SIGUSR1` 信号。节点会把所有 goroutine 的调用栈写入日志，然后继续运行。Peer 在恢复全部通道后才响应该信号。
+节点没有响应时，可以发送 `SIGUSR1` 信号。节点会把所有 goroutine 的调用栈写入日志，然后继续运行。节点启动时，恢复全部通道后才响应该信号。
 
 ### 按阶段定位问题
 

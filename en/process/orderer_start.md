@@ -2,9 +2,9 @@
 
 > Source version: Fabric v3.1.5
 
-The `orderer` command starts in `cmd/orderer/main.go`, which only calls `orderer/common/server/main.go#Main()`. The diagram shows the overall process.
+The `orderer` command starts in `cmd/orderer/main.go`, which only calls `orderer/common/server/main.go#Main()`. The diagram shows the five startup stages. Blue means that an interface is available, and a dashed outline means that it does not serve requests yet.
 
-![Orderer startup](_images/orderer_common_server_Start.svg)
+![When each orderer interface becomes available during startup](_images/orderer_common_server_Start.svg)
 
 The command has two subcommands. `start` starts the node and is the default. `version` prints version information.
 
@@ -21,7 +21,7 @@ The command has two subcommands. `start` starts the node and is the default. `ve
 
 **Fabric v3.x no longer supports the system channel.** The next action depends on `General.BootstrapMethod`:
 
-* `none`: `verifyNoSystemChannel()` and `verifyNoSystemChannelJoinBlock()` confirm that neither the ledgers nor the pending joins contain a system channel. If one does, startup stops.
+* `none` (the default): `verifyNoSystemChannel()` and `verifyNoSystemChannelJoinBlock()` confirm that neither the ledgers nor the pending joins contain a system channel. If one does, startup stops.
 * `file`: startup fails immediately. Earlier versions used this method to create the system channel from a genesis block.
 
 A network that still has a system channel must therefore remove it before upgrading to v3.x.
@@ -56,7 +56,7 @@ Orderers also talk to each other over gRPC and require mutual TLS. `reuseListene
 1. `newAdminServer()` creates the admin service and registers the channel participation API (`/participation/v1/`). It listens on `127.0.0.1:9443` in the sample configuration. The `osnadmin` command calls this API.
 2. `NewServer()` creates the object that handles `Broadcast` and `Deliver` requests.
 3. If the cluster has its own listener, the cluster server starts.
-4. If `General.Throttling.Rate` is greater than 0, `ThrottlingAtomicBroadcast` limits the submission rate per client and per organization. It identifies clients by certificate, so it only applies to mutual TLS connections.
+4. If `General.Throttling.Rate` is greater than 0, `ThrottlingAtomicBroadcast` limits submissions. The value is the total number of transactions per second. It is divided evenly among active clients and, separately, among their organizations. Clients are identified by certificate, so throttling only applies to mutual TLS connections.
 5. The node registers the `AtomicBroadcast` service, starts the gRPC server and begins to handle requests.
 
 ### Differences from Earlier Versions

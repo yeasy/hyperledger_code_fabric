@@ -4,9 +4,9 @@
 
 A client sends a signed transaction proposal to an endorsing peer. The peer simulates the proposal, signs the result, and returns it to the client. **Endorsement does not change the ledger.** The world state is updated only after the transaction has been ordered and validated.
 
-Endorsement starts at `core/endorser/endorser.go#Endorser.ProcessProposal()`. The following diagram shows the main steps.
+Endorsement starts at `core/endorser/endorser.go#Endorser.ProcessProposal()`. In the diagram, the steps are on the left and the results that each step may return early are on the right.
 
-![How a peer endorses a proposal](_images/endorser_ProcessProposal.svg)
+![Steps of handling a proposal and the possible results](_images/endorser_ProcessProposal.svg)
 
 ### Receiving the Request
 
@@ -61,11 +61,7 @@ If `_lifecycle` has no definition for the chaincode, or the channel has not enab
 
 #### Running the Chaincode
 
-`core/endorser/endorser.go#Endorser.simulateProposal()` uses `callChaincode()` to call `core/endorser/support.go#SupportImpl.Execute()`. That method applies decorators to the chaincode input, then passes it to `core/chaincode/chaincode_support.go#ChaincodeSupport.Execute()`:
-
-1. `CheckInvocation()` determines which chaincode package to run. If the definition requires initialization, it also checks whether the current version has been initialized.
-2. `Launch()` makes sure the chaincode is available. If it is not running, `core/chaincode/runtime_launcher.go#RuntimeLauncher.Launch()` builds it first. The peer connects to chaincode that runs as an external service. Otherwise, the peer starts the chaincode and waits for it to register.
-3. `core/chaincode/handler.go#Handler.Execute()` sends the transaction to the chaincode and waits for the result. During execution, the chaincode reads and writes state over the same gRPC stream. `chaincode.executetimeout` limits the wait, which is 30 seconds in the sample configuration.
+`core/endorser/endorser.go#Endorser.simulateProposal()` runs the chaincode through `callChaincode()`. It determines the chaincode package, starts the chaincode if it is not running, sends it the transaction and waits for the result. For the details, see [Chaincode Startup](chaincode_start.md) and [Chaincode Execution](peer_callChaincode.md).
 
 #### Collecting the Results
 

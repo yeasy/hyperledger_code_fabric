@@ -2,69 +2,74 @@
 
 > Source version: Fabric 1.4 and earlier
 
-The main service and entry point for all peer commands.
+The entry point for all `peer` commands.
 
-Each subpackage handles its corresponding subcommands. Examples include
+`main()` sets the environment variable prefix to `CORE_`, calls `mainCmd.AddCommand()` to register five subcommands, and then calls `mainCmd.Execute()` to run the command entered by the user. Each subcommand is handled in its own subpackage.
 
-* node for node subcommands
-* chaincode for chaincode subcommands
-* channel for channel subcommands
+* version prints version information.
+* node manages the peer node.
+* chaincode operates on chaincodes.
+* logging reads and changes log levels. Its package is clilogging.
+* channel operates on channels.
 
-The main function registers the subcommands and initializes the configuration to prepare the execution environment. It performs the following steps.
+For example, the peer Docker image runs `peer node start` by default, which enters the node subpackage.
 
-* Calls mainCmd.AddCommand\(\) to register each subcommand.
-* Calls InitConfig\(\) to read peer command settings from local YAML files, environment variables, and command-line options.
-* Calls InitCrypto\(\) to load the local MSP configuration files and BCCSP settings and initialize the MSP. Initialization creates a local bccspmsp structure (msp.mspimpl.go), then initializes it with the locally loaded MSP material, including certificates and private keys, and the BCCSP settings.
-* Finally, calls mainCmd.Execute\(\) to run the specified peer command. For example, the startup script in the Fabric peer Docker image automatically runs peer node start to start the peer.
+Every subcommand except version calls `common.InitCmd()` through cobra's `PersistentPreRun` to prepare the environment before it runs.
 
-The peer reads the path to its MSP files from `peer.mspConfigPath`. It resolves relative paths against the configuration file's directory. The default is $FABRIC\_CFG\_PATH/msp. The `peer.localMspId` setting specifies the mspID and defaults to DEFAULT. The peer reads the BCCSP settings from `peer.BCCSP`.
+* `InitConfig()` finds and reads `core.yaml`. Environment variables and command-line options can override its settings.
+* Logging is initialized from the environment variables `FABRIC_LOGGING_SPEC` and `FABRIC_LOGGING_FORMAT`.
+* `InitCrypto()` reads the MSP files and the BCCSP settings and initializes the local MSP.
+
+`peer.mspConfigPath` sets the MSP directory. A relative path is resolved against the directory that contains `core.yaml`, and the sample value is `msp`. `peer.localMspId` sets the MSP ID, and the sample value is `SampleOrg`.
 
 ### MSP Initialization
 
-![MSP configuration structure](_images/mspconfig.png)
+The figure below maps the contents of the MSP directory to the MSPConfig fields they fill. The private key is not copied into the configuration; BCCSP looks it up by the signing certificate.
 
-The InitCrypto method in peer/common/common.go initializes the MSP.
+![How MSP directory files map to MSPConfig fields](_images/mspconfig.svg)
+
+`InitCrypto()` in `peer/common/common.go` initializes the MSP. The main code is shown below, without the checks on the directory and the MSP ID.
 
 ```go
-func InitCrypto(mspMgrConfigDir string, localMSPID string) error {
+func InitCrypto(mspMgrConfigDir, localMSPID, localMSPType string) error {
+    var err error
+    // ...
+
     // Init the BCCSP
+    SetBCCSPKeystorePath()
     var bccspConfig *factory.FactoryOpts
-    err := viperutil.EnhancedExactUnmarshalKey("peer.BCCSP", &bccspConfig)
+    err = viperutil.EnhancedExactUnmarshalKey("peer.BCCSP", &bccspConfig)
     if err != nil {
-        return fmt.Errorf("Could not parse YAML config [%s]", err)
+        return errors.WithMessage(err, "could not parse YAML config")
     }
 
-    err = mspmgmt.LoadLocalMsp(mspMgrConfigDir, bccspConfig, localMSPID)
+    err = mspmgmt.LoadLocalMspWithType(mspMgrConfigDir, bccspConfig, localMSPID, localMSPType)
     if err != nil {
-        return fmt.Errorf("Fatal error when setting up MSP from directory %s: err %s\n", mspMgrConfigDir, err)
+        return errors.WithMessage(err, fmt.Sprintf("error when setting up MSP of type %s from directory %s", localMSPType, mspMgrConfigDir))
     }
 
     return nil
 }
 ```
 
-The default BCCSP configuration comes from `peer.BCCSP`. The following example shows the settings.
+The BCCSP configuration comes from `peer.BCCSP`. The sample settings are shown below, without the PKCS11 section.
 
 ```yaml
 BCCSP:
-        Default: SW
-        SW:
-            # TODO: The default Hash and Security level needs refactoring to be
-            # fully configurable. Changing these defaults requires coordination
-            # SHA2 is hardcoded in several places, not only BCCSP
-            Hash: SHA2
-            Security: 256
-            # Location of Key Store, can be subdirectory of SbftLocal.DataDir
-            FileKeyStore:
-                # If "", defaults to 'mspConfigPath'/keystore
-                # TODO: Ensure this is read with fabric/core/config.GetPath() once ready
-                KeyStore:
+    Default: SW
+    SW:
+        # TODO: The default Hash and Security level needs refactoring to be
+        # fully configurable. Changing these defaults requires coordination
+        # SHA2 is hardcoded in several places, not only BCCSP
+        Hash: SHA2
+        Security: 256
+        # Location of Key Store
+        FileKeyStore:
+            # If "", defaults to 'mspConfigPath'/keystore
+            KeyStore:
 ```
 
-The LoadLocalMsp method in msp/mgmt/mgmt.go imports the MSP files and settings. LoadLocalMsp first reads the files and prepares the configuration, then uses that configuration to initialize the MSP.
+`LoadLocalMspWithType()` in `msp/mgmt/mgmt.go` loads the MSP in two steps.
 
-First, it calls GetLocalMspConfig in msp/cofnigbuilder.go, which in turn calls getMspConfig. The getMspConfig method imports all supplied PEM-encoded certificate and key files. It also looks for config.yaml in the MSP configuration directory and reads the OUIdentifier information.
-
-Next, `GetLocalMSP().Setup(conf)` applies the configuration. GetLocalMSP\(\) calls msp.NewBccspMsp\(\) to create an msp.bccspmsp object. The Setup method in msp/mspimpl.go then populates the msp.bccspmsp object with the loaded certificates and other settings.
-
-This completes MSP initialization.
+* It reads the configuration. For the default MSP type, `bccsp`, this ends in `getMspConfig()` in `msp/configbuilder.go`, which reads PEM files such as the signing certificate, CA certificates, admin certificates, certificate revocation lists, and TLS CA certificates. It also reads the organizational unit (OU) and NodeOUs settings from `config.yaml`. The private key is not read here. BCCSP later looks it up in the key store by the certificate's public key.
+* It initializes the MSP. `GetLocalMSP()` creates a `bccspmsp` object and wraps it in a cache. `Setup()` in `msp/mspimpl.go` then writes the configuration from the first step into that object.

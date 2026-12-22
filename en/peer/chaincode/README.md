@@ -2,23 +2,24 @@
 
 > Source version: Fabric 1.4 and earlier
 
-The install, instantiate, invoke, query, and related commands follow a similar sequence. They create a Proposal, send it to a peer, and receive a Response.
+Handles the `peer chaincode` subcommands.
 
-Subcommands such as instantiate, upgrade, and invoke also use the Response to create a SignedTX and send it to the orderer.
+* install, instantiate, upgrade, invoke, query, and list work in a similar way. They create a proposal, sign it, send it to a peer, and process the ProposalResponse that comes back.
+* instantiate, upgrade, and invoke also use the response to create a signed transaction (SignedTX) and send it to the orderer.
+* package and signpackage run locally.
 
-The package and signpackage subcommands run locally.
+The following table shows the main arguments of each subcommand.
 
-The following table shows which global options each subcommand supports.
-
-| Command | -C Channel | -c Chaincode arguments | -E escc | -n Name | -o Orderer | -p Path | -P policy | -v Version | -V vscc |
+| Command | -C Channel | -c Chaincode arguments | -E escc | -n Name | -o orderer | -p Path | -P Endorsement policy | -v Version | -V vscc |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| install | Unsupported | Supported | Unsupported | Required | Unsupported | Required | Unsupported | Required | Unsupported |
-| instantiate | Required | Required | Supported | Required | Supported | Unsupported | Supported | Required | Supported |
-| upgrade | Required | Required | Supported | Required | Supported | Unsupported | Unsupported | Required | Supported |
-| package | Unsupported | Supported | Unsupported | Required | Unsupported | Required | Unsupported | Required | Unsupported |
-| invoke | Supported | Required | Unsupported | Required | Supported | Unsupported | Unsupported | Unsupported | Unsupported |
-| query | Supported | Required | Unsupported | Required | Unsupported | Unsupported | Unsupported | Unsupported | Unsupported |
+| install | Unsupported | Optional | Unsupported | Required | Ignored | Required | Unsupported | Required | Unsupported |
+| instantiate | Required | Required | Optional | Required | Optional | Unsupported | Optional | Required | Optional |
+| upgrade | Required | Required | Optional | Required | Optional | Ignored | Optional | Required | Optional |
+| package | Unsupported | Optional | Unsupported | Required | Ignored | Required | Unsupported | Required | Unsupported |
+| invoke | Required | Required | Unsupported | Required | Optional | Unsupported | Unsupported | Unsupported | Unsupported |
+| query | Required | Required | Unsupported | Required | Ignored | Unsupported | Unsupported | Unsupported | Unsupported |
 
-* Unsupported means the command ignores the option even if specified.
-* Supported means the command accepts the option. If omitted, the command may use a default value or determine the value automatically.
-* Required means the option must be specified.
+* Unsupported: the command reports an error if the argument is given.
+* Ignored: the command accepts the argument, but it has no effect.
+* Optional: if the argument is omitted, the command uses a default value or finds the value itself. Without `-o`, it takes the orderer address from the channel configuration.
+* Required: the argument must be given. install does not need `-n`, `-p`, or `-v` when it installs an existing package file.

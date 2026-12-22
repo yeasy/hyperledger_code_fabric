@@ -15,14 +15,14 @@ The `peer` program is both the peer node and a command-line management tool. Its
 | `peer snapshot` | Requests ledger snapshots |
 | `peer version` | Shows the version |
 
-Client commands use `InitCmdFactory()` to connect to peers and orderers, and they read the local MSP as the signing identity. Therefore, **the MSP directory in `core.yaml` or the environment variables determines the identity that a command uses.**
+`peer channel` and `peer chaincode` use `InitCmdFactory()` to connect to peers and orderers. All client commands read the local MSP as the signing identity. Therefore, **the MSP directory in `core.yaml` or the environment variables determines the identity that a command uses.**
 
 ### Starting the Node
 
 `internal/peer/node/start.go#serve()` implements `peer node start`. The main steps are listed below. For details, see [Peer Startup](../process/peer_start.md).
 
 1. Read the configuration and start logging and the operations service.
-2. Create the ledger manager and the gRPC server.
+2. Create the ledger manager, the gRPC server and the gossip service.
 3. Create the chaincode runtime and deploy the system chaincodes.
 4. `core/peer/peer.go#Peer.Initialize()` opens the ledgers of the joined channels, restores the channels and starts to receive blocks.
 5. Register and start the external services.

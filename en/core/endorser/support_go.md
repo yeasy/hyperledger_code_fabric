@@ -2,55 +2,60 @@
 
 > Source version: Fabric 1.4 and earlier
 
-This file implements the endorser.Support interface and provides common endorser operations.
+The SupportImpl structure implements the endorser.Support interface. It wraps the functions of other components that Endorser needs.
 
 #### IsSysCCAndNotInvokableExternal
 
-Returns whether the chaincode is system chaincode that cannot be invoked externally.
+Checks whether the chaincode is a system chaincode that cannot be called from outside.
 
 #### GetTxSimulator
 
-Returns a transaction simulator for the peer's ledger. A client can have multiple transaction simulators, distinguished by txid.
+Returns a transaction simulator for the ledger of the given channel. Each transaction uses its own simulator, identified by txid.
 
 #### GetHistoryQueryExecutor
 
-Returns the HistoryQueryExecutor for the peer's ledger.
+Returns the HistoryQueryExecutor for the ledger of the given channel.
 
 #### GetTransactionByID
 
-Retrieves transaction information by txid.
+Gets transaction information by txid.
+
+#### GetLedgerHeight
+
+Returns the block height of the ledger of the given channel.
 
 #### IsSysCC
 
-Returns whether the chaincode is system chaincode.
+Checks whether the chaincode is a system chaincode.
+
+#### GetChaincodeDeploymentSpecFS
+
+Reads the ChaincodeDeploymentSpec of an installed chaincode from the local file system.
 
 #### Execute
 
-Executes a proposal.
+Runs the configured decorators on the chaincode input and then calls `ChaincodeSupport.Execute()` to execute the chaincode.
 
-* For chaincode deployment, call Execute.
-* For chaincode invocation, first decorate the chaincode input, then call ExecuteChaincode.
+#### ExecuteLegacyInit
+
+Starts the chaincode and runs its `Init()` method during instantiation or upgrade.
 
 #### GetChaincodeDefinition
 
-Returns the resourcesconfig.ChaincodeDefinition struct for the chaincode.
+Returns the ccprovider.ChaincodeDefinition structure of the chaincode.
 
 #### CheckACL
 
-Checks whether the signed proposal satisfies the ACL policy.
+Checks whether the signed proposal satisfies the channel's ACL policy.
 
 #### IsJavaCC
 
-Returns whether the chaincode is written in Java.
+Checks whether the chaincode is written in Java.
 
 #### CheckInstantiationPolicy
 
-Checks whether the instantiation policy on the ledger matches the one in the chaincode's ChaincodeDefinition.
+Checks whether the instantiation policy in the chaincode definition matches the one in the locally installed package.
 
 #### GetApplicationConfig
 
-Retrieves the channel's SharedConfig settings.
-
-#### shorttxid
-
-Truncates txid to at most 8 characters.
+Gets the Application configuration of the channel.

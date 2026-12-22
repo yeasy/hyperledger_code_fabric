@@ -2,7 +2,7 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Implements the system channel filter.
+Implements the system channel filter, which checks channel creation transactions.
 
 ```go
 // ChainCreator defines the methods necessary to simulate channel creation.
@@ -33,8 +33,7 @@ NewSystemChannelFilter creates a system channel filter.
 
 #### Apply
 
-The filter processes messages as follows.
-
-* Extracts the ChannelHeader from the message header. If the type is not HeaderType\_ORDERER\_TRANSACTION, the filter skips all further checks.
-* Retrieves the current channel count and the maximum number of channels the orderer supports. It returns an error if the count exceeds the limit.
-* Extracts the configuration from the envelope payload and calls authorizeAndInspect to authorize the channel and inject the configuration.
+* Parses the ChannelHeader of the message. If the type is not ORDERER_TRANSACTION, the message passes without further checks.
+* Returns an error if a maximum number of channels is configured and the current count exceeds it.
+* Returns an error if the system channel is in the maintenance state for a consensus migration.
+* Extracts the inner configuration transaction and calls authorizeAndInspect. That function recomputes the new channel's configuration from the template and verifies that the configuration update is authorized, that the result matches the configuration in the message, and that the orderer supports the required capabilities.

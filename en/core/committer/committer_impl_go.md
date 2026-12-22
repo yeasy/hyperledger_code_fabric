@@ -2,31 +2,26 @@
 
 > Source version: Fabric 1.4 and earlier
 
-The LedgerCommitter struct implements the Committer interface.
+The LedgerCommitter structure implements the Committer interface.
 
 ```go
 type LedgerCommitter struct {
-	ledger.PeerLedger
+	PeerLedgerSupport
 	eventer ConfigBlockEventer
 }
 ```
 
-Its methods delegate to methods on the embedded ledger.
+Most of its methods simply call the embedded PeerLedgerSupport, which is the ledger.
 
-In version 1.0, the main commit method was `Commit(block *common.Block) error`. Version 1.1 split the process into two stages, preCommit and postCommit, to finalize block validation and commit the block.
+#### NewLedgerCommitter and NewLedgerCommitterReactive
 
-#### NewLedgerCommitter
-
-#### NewLedgerCommitterReactive
-
-This factory function creates a committer instance. The peer calls it when initializing the ledger for each channel. See peer.go.
+These functions create a LedgerCommitter instance. The second one also takes a callback, eventer, which is called when a configuration block arrives. The peer uses the second one when it creates the resources for each channel. See core/peer/peer.go.
 
 #### CommitWithPvtData
 
-This method commits a block in three steps:
+Commits a block and its private data as follows.
 
-* preCommit validates the block and updates the block configuration before the commit.
+* It calls `preCommit()`. For a configuration block, this calls eventer to update the current configuration block kept by the peer.
+* It calls the ledger's `CommitWithPvtData()` method to commit the data.
 
-* lc.PeerLedger.CommitWithPvtData calls the ledger's commit method to commit the block.
-
-* postCommit creates and broadcasts a block event after the block has been committed to the ledger.
+This method does not validate transactions. [txvalidator](txvalidator/README.md) validates them before the commit.

@@ -1,61 +1,93 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="713" viewBox="0 0 1100 713" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif' role="img" aria-labelledby="title">
-  <title id="title">Peer 提交区块的过程</title>
-  <rect width="1100" height="713" fill="#fff"/>
-  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">Peer · 从接收到提交</text>
-  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   接收并验证区块</text>
-  <text x="41" y="152" font-size="21" fill="#162f49">检查区块编号、哈希链和</text>
-  <text x="41" y="178" font-size="21" fill="#162f49">排序节点的签名。</text>
-  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="219" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="219" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="255" font-size="22" font-weight="700" fill="#245aa5">2   放入缓冲区</text>
-  <text x="41" y="291" font-size="21" fill="#162f49">按区块编号排序，</text>
-  <text x="41" y="317" font-size="21" fill="#162f49">依次取出。</text>
-  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="358" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="20" y="358" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="41" y="394" font-size="22" font-weight="700" fill="#984f0e">3   验证交易</text>
-  <text x="41" y="430" font-size="21" fill="#162f49">并发检查格式、签名、重复交易</text>
-  <text x="41" y="456" font-size="21" fill="#162f49">和背书策略。</text>
-  <path d="M275 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="497" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="20" y="497" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="41" y="533" font-size="22" font-weight="700" fill="#08786f">4   收集私有数据</text>
-  <text x="41" y="569" font-size="21" fill="#162f49">依次从缓存、临时存储和</text>
-  <text x="41" y="595" font-size="21" fill="#162f49">其他 Peer 获取。</text>
-  <rect x="570" y="80" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="570" y="80" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="591" y="116" font-size="22" font-weight="700" fill="#984f0e">5   检查读写冲突</text>
-  <text x="591" y="152" font-size="21" fill="#162f49">按交易顺序比较读集版本，</text>
-  <text x="591" y="178" font-size="21" fill="#162f49">生成状态更新。</text>
-  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="219" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="219" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="255" font-size="22" font-weight="700" fill="#08786f">6   保存区块</text>
-  <text x="591" y="291" font-size="21" fill="#162f49">先保存私有数据，</text>
-  <text x="591" y="317" font-size="21" fill="#162f49">再把区块写入区块文件。</text>
-  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="358" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="358" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="394" font-size="22" font-weight="700" fill="#08786f">7   更新数据库</text>
-  <text x="591" y="430" font-size="21" fill="#162f49">更新状态数据库和</text>
-  <text x="591" y="456" font-size="21" fill="#162f49">历史数据库。</text>
-  <path d="M825 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="497" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="570" y="497" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="591" y="533" font-size="22" font-weight="700" fill="#245aa5">8   通知客户端</text>
-  <text x="591" y="569" font-size="21" fill="#162f49">通过 Gateway 发送提交状态，</text>
-  <text x="591" y="595" font-size="21" fill="#162f49">事件服务发送区块。</text>
-  <path d="M532 553.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
-  <path d="M20 643 H1080" stroke="#ccc"/>
-  <text x="550" y="680" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">无效交易也保存在区块中，但不会更新世界状态。</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 544" width="720" height="544" role="img" aria-labelledby="peer-commit-t peer-commit-d" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" fill="#161616">
+<title id="peer-commit-t">一个区块从接收到写入的过程</title>
+<desc id="peer-commit-d">五个阶段自上而下。接收：检查区块编号、哈希链和签名，放入缓冲区，按编号逐个取出。验证交易：多笔交易并发检查签名和背书，再去除重复的交易 ID。私有数据：依次从随区块收到的数据、临时存储、其他成员节点查找，超时后记录缺失并继续。读写冲突：按交易顺序逐笔比较读集版本，并重新执行范围查询，前面的写入影响后面的结果。写入存储：依次写入私有数据库、区块文件、状态数据库和历史数据库，更新状态时持有写锁。</desc>
+<defs><marker id="peer-commit-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#6F6F6F"/></marker><marker id="peer-commit-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#FA4D56"/></marker><marker id="peer-commit-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#0F62FE"/></marker></defs>
+<rect width="720" height="544" fill="#FFFFFF"/>
+<rect x="8" y="8" width="704" height="70" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="8" y="94" width="704" height="94" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="8" y="204" width="704" height="94" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="8" y="314" width="704" height="94" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="8" y="424" width="704" height="112" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<text x="18" y="40" font-weight="600">接收</text>
+<text x="18" y="58" font-size="12.5" fill="#525252">逐个处理区块</text>
+<rect x="118" y="18" width="184" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="210" y="38.5" text-anchor="middle">接收区块</text>
+<text x="210" y="56.5" font-size="12.5" text-anchor="middle" fill="#525252">来自排序节点</text>
+<path d="M302 43H318" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<rect x="319" y="18" width="184" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="411" y="38.5" text-anchor="middle">检查区块</text>
+<text x="411" y="56.5" font-size="12.5" text-anchor="middle" fill="#525252">编号、哈希链、签名</text>
+<path d="M503 43H519" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<rect x="520" y="18" width="184" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="612" y="38.5" text-anchor="middle">按编号取出</text>
+<text x="612" y="56.5" font-size="12.5" text-anchor="middle" fill="#525252">同一时间只处理一个</text>
+<text x="18" y="138" font-weight="600">验证交易</text>
+<text x="18" y="156" font-size="12.5" fill="#525252">多笔并发</text>
+<rect x="113" y="99" width="390" height="56" rx="8" fill="#E8EAED" stroke="#A8A8A8" stroke-width="1"/>
+<rect x="118" y="104" width="122" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="179" y="122.5" text-anchor="middle">交易 1</text>
+<text x="179" y="140.5" font-size="12.5" text-anchor="middle" fill="#525252">签名、背书</text>
+<rect x="247" y="104" width="122" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="308" y="122.5" text-anchor="middle">交易 2</text>
+<text x="308" y="140.5" font-size="12.5" text-anchor="middle" fill="#525252">签名、背书</text>
+<rect x="376" y="104" width="122" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="437" y="122.5" text-anchor="middle">交易 3</text>
+<text x="437" y="140.5" font-size="12.5" text-anchor="middle" fill="#525252">签名、背书</text>
+<rect x="520" y="104" width="184" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="612" y="122.5" text-anchor="middle">去除重复的交易 ID</text>
+<text x="612" y="140.5" font-size="12.5" text-anchor="middle" fill="#525252">只保留第一笔</text>
+<path d="M503 127H519" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<text x="314" y="174" font-size="12.5" text-anchor="middle" fill="#393939">同时检查，并发数默认等于 CPU 核数</text>
+<text x="18" y="248" font-weight="600">私有数据</text>
+<text x="18" y="266" font-size="12.5" fill="#525252">依次查找</text>
+<rect x="118" y="214" width="114" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="175" y="241.5" font-size="13.5" text-anchor="middle">随区块收到</text>
+<path d="M232 237H254" fill="none" stroke="#6F6F6F" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#peer-commit-a)"/>
+<rect x="255" y="214" width="114" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="312" y="241.5" font-size="13.5" text-anchor="middle">临时存储</text>
+<path d="M369 237H391" fill="none" stroke="#6F6F6F" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#peer-commit-a)"/>
+<rect x="392" y="214" width="114" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="449" y="241.5" font-size="13.5" text-anchor="middle">其他成员节点</text>
+<path d="M506 237H519" fill="none" stroke="#6F6F6F" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#peer-commit-a)"/>
+<rect x="520" y="214" width="184" height="46" rx="6" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
+<text x="612" y="232.5" text-anchor="middle">记录缺失，继续提交</text>
+<text x="612" y="250.5" font-size="12.5" text-anchor="middle" fill="#525252">稍后由后台补齐</text>
+<text x="314" y="284" font-size="12.5" text-anchor="middle" fill="#393939">找不到时才查下一处；向其他节点获取最长 60 秒</text>
+<text x="18" y="358" font-weight="600">读写冲突</text>
+<text x="18" y="376" font-size="12.5" fill="#525252">按交易顺序</text>
+<rect x="118" y="324" width="114" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="175" y="351.5" text-anchor="middle">交易 1</text>
+<path d="M232 347H254" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<rect x="255" y="324" width="114" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="312" y="351.5" text-anchor="middle">交易 2</text>
+<path d="M369 347H391" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<rect x="392" y="324" width="114" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="449" y="351.5" text-anchor="middle">交易 3</text>
+<path d="M506 347H519" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<rect x="520" y="324" width="184" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="612" y="342.5" text-anchor="middle">得到有效交易的写集</text>
+<text x="612" y="360.5" font-size="12.5" text-anchor="middle" fill="#525252">合并为一批更新</text>
+<text x="314" y="394" font-size="12.5" text-anchor="middle" fill="#393939">比较读集中的版本，重新执行范围查询；前面的写入影响后面</text>
+<text x="18" y="477" font-weight="600">写入存储</text>
+<text x="18" y="495" font-size="12.5" fill="#525252">按固定顺序</text>
+<path d="M118 441A65 7 0 0 1 248 441V489A65 7 0 0 1 118 489Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/><path d="M118 441A65 7 0 0 0 248 441" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="183" y="464" font-weight="600" text-anchor="middle">私有数据库</text>
+<text x="183" y="482" font-size="12.5" text-anchor="middle" fill="#525252">原文</text>
+<path d="M248 468H269" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<path d="M270 441A65 7 0 0 1 400 441V489A65 7 0 0 1 270 489Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/><path d="M270 441A65 7 0 0 0 400 441" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="335" y="464" font-weight="600" text-anchor="middle">区块文件</text>
+<text x="335" y="482" font-size="12.5" text-anchor="middle" fill="#525252">含无效交易</text>
+<path d="M400 468H421" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<path d="M422 441A65 7 0 0 1 552 441V489A65 7 0 0 1 422 489Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/><path d="M422 441A65 7 0 0 0 552 441" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="487" y="464" font-weight="600" text-anchor="middle">状态数据库</text>
+<text x="487" y="482" font-size="12.5" text-anchor="middle" fill="#525252">持有写锁</text>
+<path d="M552 468H573" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<path d="M574 441A65 7 0 0 1 704 441V489A65 7 0 0 1 574 489Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/><path d="M574 441A65 7 0 0 0 704 441" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="639" y="464" font-weight="600" text-anchor="middle">历史数据库</text>
+<text x="639" y="482" font-size="12.5" text-anchor="middle" fill="#525252">可关闭</text>
+<text x="411" y="521" font-size="12.5" text-anchor="middle" fill="#393939">更新状态数据库期间，新的模拟执行需要等待</text>
+<path d="M360 78V93" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<path d="M360 188V203" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<path d="M360 298V313" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
+<path d="M360 408V423" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#peer-commit-a)"/>
 </svg>

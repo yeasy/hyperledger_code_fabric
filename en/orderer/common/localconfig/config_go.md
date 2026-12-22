@@ -2,33 +2,29 @@
 
 > Source version: Fabric 1.4 and earlier
 
-```go
-// Load parses the orderer.yaml file and environment, producing a struct suitable for config use
-func Load() *TopLevel {
-	config := viper.New()
-	cf.InitViper(config, configName)
+The Load function reads the orderer's local configuration from orderer.yaml and from environment variables prefixed with ORDERER. It fills in default values for options that are not set and returns a TopLevel struct.
 
-	// for environment variables
+```go
+// Load parses the orderer YAML file and environment, producing
+// a struct suitable for config use, returning error on failure.
+func Load() (*TopLevel, error) {
+	config := viper.New()
+	coreconfig.InitViper(config, "orderer")
 	config.SetEnvPrefix(Prefix)
 	config.AutomaticEnv()
 	replacer := strings.NewReplacer(".", "_")
 	config.SetEnvKeyReplacer(replacer)
 
-	err := config.ReadInConfig()
-	if err != nil {
-		logger.Panic("Error reading configuration:", err)
+	if err := config.ReadInConfig(); err != nil {
+		return nil, fmt.Errorf("Error reading configuration: %s", err)
 	}
 
 	var uconf TopLevel
-	err = viperutil.EnhancedExactUnmarshal(config, &uconf)
-	if err != nil {
-		logger.Panic("Error unmarshaling config into struct:", err)
+	if err := viperutil.EnhancedExactUnmarshal(config, &uconf); err != nil {
+		return nil, fmt.Errorf("Error unmarshaling config into struct: %s", err)
 	}
 
 	uconf.completeInitialization(filepath.Dir(config.ConfigFileUsed()))
-
-	return &uconf
+	return &uconf, nil
 }
 ```
-
-Load reads the orderer configuration from orderer.yaml and environment variables and builds a configuration tree.

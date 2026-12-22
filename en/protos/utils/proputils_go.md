@@ -4,9 +4,11 @@
 
 #### CreateChaincodeProposal
 
-* Serialize the node's identity certificate and use it with a nonce to compute the transaction ID.
-* Build a ChaincodeHeaderExtension containing the ChaincodeID.
-* Build a ChaincodeProposalPayload containing the ChaincodeSpec.
-* Get the timestamp.
-* Build the Header.
-* Return the Proposal.
+Builds a transaction proposal from a ChaincodeInvocationSpec:
+
+1. Generate a nonce, concatenate it with the caller's serialized identity, and compute the SHA-256 hash of the result to obtain the transaction ID.
+2. Build a ChaincodeHeaderExtension containing the ChaincodeID.
+3. Build a ChaincodeProposalPayload containing the ChaincodeInvocationSpec.
+4. Get the timestamp.
+5. Build the Header.
+6. Return the Proposal and the transaction ID.

@@ -10,19 +10,21 @@ Invoking chaincode creates a transaction that is endorsed, ordered and committed
 
 The Gateway is a gRPC service on the peer. `peer.gateway.enabled` controls it, and it is enabled by default. It also requires service discovery (`peer.discovery.enabled`). Applications use the `fabric-gateway` client library and need to connect to only one trusted peer.
 
-![Invoking chaincode through the Gateway](_images/gateway_invoke.svg)
+The diagram follows a transaction from endorsement to commit. When `Submit()` returns, the transaction is not yet on the ledger.
+
+![The Gateway handles endorsement, submission and commit status](_images/gateway_invoke.svg)
 
 #### Endorsing
 
 The client signs a proposal and calls `internal/pkg/gateway/endorse.go#Server.Endorse()`. If the client does not name the endorsing organizations, the Gateway chooses them:
 
-1. `planFromFirstEndorser()` first runs the proposal on a peer of its own organization.
+1. `planFromFirstEndorser()` first runs the proposal on a peer of its own organization, or on a peer of another organization if none is available.
 2. The `Interest` field in the response shows which chaincodes, private data collections and key-level endorsement policies are involved.
 3. Service discovery returns combinations of peers that satisfy the policies, and the Gateway asks the remaining peers to endorse. If a peer fails, it tries another peer in the same group or another combination.
 
 All peers must produce the same result. Once the Gateway has enough endorsements, it assembles the transaction and returns it to the client.
 
-If the proposal contains transient data, the Gateway chooses only organizations that are allowed to receive it, so that the data does not leak. If it cannot be sure, it returns an error and the client must name the organizations.
+If the proposal contains transient data, the Gateway chooses only organizations that are allowed to receive it, so that the data does not leak. If its own organization has no available peer, or if it cannot tell which organizations are allowed, it returns an error and the client must name the organizations.
 
 #### Submitting
 
@@ -55,7 +57,7 @@ The command-line tool does not choose endorsing peers, so you must name enough o
 
 ### Differences from Earlier Versions
 
-* **v2.5:** The process is largely the same. The Gateway was introduced in v2.4.
+* **v2.5:** The process is largely the same, but there is no submission path for SmartBFT. The Gateway was introduced in v2.4.
 * **v1.4:** There is no Gateway service. The client SDK chooses the endorsing peers, collects endorsements and submits the transaction.
 
 For the full v1.4 analysis, see the [`v1.4` branch](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/en/process/cc_invoke.md).

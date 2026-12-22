@@ -2,6 +2,4 @@
 
 > Source version: Fabric 1.4 and earlier
 
-This package defines data structures and handles processing for configuration transactions that create or update configurations.
-
-It provides methods for operations such as updates and validation.
+This package processes the configuration transactions that create or update channels. It defines the related data structures and provides methods for updating and validating configurations.

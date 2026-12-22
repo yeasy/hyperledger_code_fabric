@@ -2,62 +2,60 @@
 
 > Source version: Fabric 1.4 and earlier
 
-The fsblkstorage package implements two public interfaces, BlockStoreProvider and BlockStore,
-and one internal object, blockfileMgr.
+The fsblkstorage package implements the BlockStoreProvider and BlockStore interfaces on top of the file system. Its core is an internal object, blockfileMgr.
 
 ##### fsBlockStore Implements the BlockStore Interface
-fsBlockStore implements the BlockStore interface. It supports adding blocks, retrieving blockchain information,
-and looking up blocks and transactions by various keys. It is a thin wrapper around blockfileMgr,
-which contains all the implementation logic.
+
+fsBlockStore supports adding blocks, retrieving blockchain information, and looking up blocks and transactions by various keys. It is a thin wrapper around blockfileMgr, which contains all the implementation logic.
 
 ##### FsBlockstoreProvider Implements the BlockStoreProvider Interface
-Each ledger has its own BlockStore. BlockStoreProvider manages these instances. (It is not thread-safe,
-so callers can invoke OpenBlockStore only once per ledger. The implementation could be improved here.)
+
+Each ledger has its own BlockStore, and FsBlockstoreProvider manages these instances. FsBlockstoreProvider is not thread-safe, and OpenBlockStore should be called only once per ledger.
 
 ##### The Internal blockfileMgr Object
 
-blockfileMgr is the core object in this package. It loads, reads, and writes blocks in the file system and performs index lookups.
-Its methods coordinate these operations and rely on several other key internal interfaces and data structures: index, blockfileStream, and checkpointInfo.
+blockfileMgr reads and writes block files and performs index lookups. It relies on internal interfaces and data structures such as index, blockfileStream, and checkpointInfo.
 
 ```go
 type blockfileMgr struct {
-	rootDir           string  // Root directory for files (chains/{ledger_id})
-	conf              *Conf   // Configuration, including the root directory for other ledgers' files and the maximum blockfile size
-	db                *leveldbhelper.DBHandle // Stores checkpoints and indexes in the local LevelDB database.
-	index             index // A configuration-derived map specifying which attributes this ledger must index
-	cpInfo            *checkpointInfo // Checkpoint
-	cpInfoCond        *sync.Cond
-	currentFileWriter *blockfileWriter // Output stream that appends to the existing file.
-	bcInfo            atomic.Value  // Atomic value storing the current ledger height (latest block number + 1), the latest block's header hash, and the previous block's hash
+	rootDir           string                  // Directory for this ledger's block files (chains/{ledger_id})
+	conf              *Conf                   // Top-level block storage directory and maximum block file size
+	db                *leveldbhelper.DBHandle // Handle to the local LevelDB, which stores the checkpoint and indexes
+	index             index                   // Index interface, implemented by blockIndex
+	cpInfo            *checkpointInfo         // Checkpoint
+	cpInfoCond        *sync.Cond              // Wakes iterators waiting for new blocks when the checkpoint changes
+	currentFileWriter *blockfileWriter        // Appends data to the current block file
+	bcInfo            atomic.Value            // Ledger height (latest block number + 1) and the hashes of the latest and previous blocks
 }
 ```
 
 Initialization:
 
-1. Load the current checkpoint and save it to db.
-2. Create an output stream based on the checkpoint and save bcInfo.
-3. If the chain is not empty, synchronize the indexes in db.
+1. Load the checkpoint from db and synchronize it with the block files. If db has no checkpoint, build one by scanning the block files. Then save the checkpoint to db.
+2. Open the last block file and truncate any incomplete block at its end.
+3. Create the index object. If the chain is not empty, index any blocks that have not been indexed yet.
+4. Set bcInfo based on the last block.
 
-Core operations:
+Adding a block:
 
-Adding a block
+1. Check that the block number equals the current height and that PreviousHash in the block header equals the hash of the latest block.
+2. If the write would push the current file over the size limit, call moveToNextFile() to switch to a new file, which updates currentFileWriter and cpInfo.
+3. Write the block's length and contents.
+4. Save the new checkpoint to db.
+5. Index the block information in db.
+6. Update cpInfo and bcInfo in memory.
 
-1. Check that the block number matches the current ledger height.
-2. Check whether the sum of the block size in bytes, the number of bytes used to encode that size, and the current file offset exceeds the maximum file size.
-3. If it does, call blockfileMgr.moveToNextFile(), which updates currentFileWriter and cpInfo.
-4. Write the block.
-5. Update and save the checkpoint.
-6. Index the block information in db.
-7. Update bcInfo.
+If step 3 or 4 fails, the file is truncated to its size before the write.
 
-Looking up a transaction
+Looking up a transaction:
 
-1. Use the index object to look up the transaction's location.
-2. Open the corresponding file stream, skip offset bytes, and read bytesLength bytes.
-3. Wrap the result in an envelope structure and return it.
+1. Use index to find the transaction's location.
+2. Open the corresponding file and read bytesLength bytes starting at offset.
+3. Parse the result into an Envelope structure and return it.
 
 ###### Indexes
-blockIndex provides indexing and lookup functions.
+
+blockIndex writes and queries the indexes.
 
 ```go
 type blockIndex struct {
@@ -66,53 +64,52 @@ type blockIndex struct {
 }
 ```
 
-Core operation: Indexing a block
+To index a block, the caller passes a blockIdxInfo object containing the block's number, hash, metadata, and location in the file, along with the location of each transaction within the block. There are 6 types of index. Only the types enabled in indexItemsMap are written, and the first character of the key identifies the type.
 
-1. The input is a blockIdxInfo object containing the block number, hash, location in the file, and a list of transaction locations within the block.
-2. There are 6 indexes. For each one, check whether it appears in the indexItemsMap map. If it does, create an index entry.
-3. Write a record to db using the appropriate index key. The first character of the database key differs for each index. The value is typically
-   {blockfile number, offset within the file, content length}. It identifies the location of an object, usually a block or transaction, in the file system.
-4. Supported indexes: block hash to block location, block number to block location, transaction ID to transaction location, (block number, transaction number) to transaction location, transaction ID to block location,
-   and transaction ID to transaction validation code.
+| Key | Value |
+| --- | --- |
+| Block hash | Block location |
+| Block number | Block location |
+| Transaction ID | Transaction location |
+| Block number + transaction number | Transaction location |
+| Transaction ID | Location of the containing block |
+| Transaction ID | Transaction validation code |
 
+A location consists of the block file number, the offset within the file, and the content length. If a transaction ID is repeated, the indexes keyed by transaction ID keep only the first record.
 
+###### Checkpoint
 
-###### Building Checkpoint Information from Block Files
-
-A checkpoint contains the following information:
+A checkpoint has the following structure:
 
 ```go
-{
-	latestFileChunkSuffixNum int // Highest file number
-	latestFileChunksize      int // Offset of the last block in the file
-	isChainEmpty             bool // Whether the entire system contains no blocks
+type checkpointInfo struct {
+	latestFileChunkSuffixNum int    // Number of the last block file
+	latestFileChunksize      int    // Total size in bytes of the complete blocks in that file
+	isChainEmpty             bool   // Whether this ledger has no blocks
 	lastBlockNumber          uint64 // Number of the last block
 }
 ```
 
-1. If db has no blkMgrInfo entry:
-    - Return the highest file number among the blockfile_ files in the file system.
-    - Read the last block from the highest-numbered blockfile_ file.
-    - Set lastBlockNumber to the number in that block's header.
-2. If db has a blkMgrInfo entry:
-    - Read the file identified by the recorded last file number and refresh the remaining checkpoint fields.
+The checkpoint is stored under the key "blkMgrInfo" through the ledger's db handle. Initialization handles two cases:
 
-Checkpoint information is stored under the key "blkMgrInfo" in the database named after this ledgerId.
+* If db has no checkpoint, the highest-numbered block file is scanned and a checkpoint is built from its last complete block. If that file contains no complete block, the last block is located in the preceding file.
+* If db has a checkpoint, the size of the last block file is compared with it. If they differ, scanning resumes from the recorded position and the checkpoint is updated.
 
 ###### blockfileStream
 
-blockfileStream reads a single blockfile according to its storage format, returning each block's byte array and location in the file.
-The storage format for blocks in a blockfile is:
+blockfileStream reads the contents and locations of blocks sequentially from a single block file. Blocks are stored in the following format, with lengths encoded as varints:
 
-`[ {8 bytes (size of block0), byte array containing block0},..., {8 bytes (size of blocki), byte array containing blocki}]`
+```text
+[{length of block0, contents of block0}, ..., {length of blockN, contents of blockN}]
+```
 
 ```go
 type blockfileStream struct {
-	fileNum       int       // Blockfile number
-	file          *os.File  // File object
-	reader        *bufio.Reader   // File input stream
-	currentOffset int64           // Current read offset
+	fileNum       int           // Block file number
+	file          *os.File
+	reader        *bufio.Reader
+	currentOffset int64         // Current read position
 }
 ```
 
-The blockStream object extends blockfileStream to read blocks sequentially across multiple blockfiles.
+blockStream builds on blockfileStream to read blocks sequentially across multiple block files.

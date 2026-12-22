@@ -2,9 +2,9 @@
 
 > Source version: Fabric 1.4 and earlier
 
-This file defines several core interfaces.
+This file defines the core interfaces for Membership Service Providers (MSPs):
 
-* MSPManager manages MSPs.
-* MSP abstracts a service provider and supports operations such as signing and validation.
-* Identity supports certificate operations, including retrieving and validating certificate contents.
+* MSPManager manages multiple MSPs.
+* MSP abstracts a membership service provider. It deserializes and validates identities, checks whether an identity matches a given principal, and retrieves signing identities.
+* Identity represents an identity and supports operations such as validating its certificate, verifying signatures, and serialization.
 * SigningIdentity extends Identity with signing capabilities.

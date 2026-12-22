@@ -11,16 +11,16 @@ This chapter starts at `core/endorser/endorser.go#Endorser.callChaincode()`. For
 The call passes through these functions:
 
 1. `core/endorser/support.go#SupportImpl.Execute()` runs the decorators on the chaincode input.
-2. `core/chaincode/chaincode_support.go#ChaincodeSupport.Invoke()` finds the chaincode package and makes sure that the chaincode is running.
+2. `core/chaincode/chaincode_support.go#ChaincodeSupport.Invoke()` finds the chaincode package with `CheckInvocation()` and makes sure that the chaincode is running with `Launch()`.
 3. `core/chaincode/handler.go#Handler.Execute()` creates a transaction context, sends the message to the chaincode and waits for the result.
 
 The transaction context (`TransactionContext`) holds the transaction simulator, the history query executor and the proposal. It is identified by the channel ID and transaction ID, so one chaincode connection can process several transactions at the same time.
 
-The message type is normally `TRANSACTION`, which calls `Invoke()` in the chaincode. If the chaincode definition requires initialization, the first call to each new version must specify `--isInit`. Its message type is `INIT`, which calls `Init()`.
+The message type is normally `TRANSACTION`, which calls `Invoke()` in the chaincode. If the chaincode definition requires initialization, the first call to each new version must set `IsInit` (`--isInit` on the command line). Its message type is `INIT`, which calls `Init()`.
 
 ### Handling Chaincode Requests
 
-Each time the chaincode reads or writes state, it sends a message to the peer and waits for a response. `HandleTransaction()` finds the transaction context and calls the matching function of `Handler`:
+Except with the batch interfaces, the chaincode sends a message to the peer and waits for a response each time it reads or writes state. `HandleTransaction()` finds the transaction context and calls the matching function of `Handler`:
 
 | Operation | Message type | Function |
 |---|---|---|
@@ -39,7 +39,7 @@ Keep these points in mind:
 
 * **A transaction cannot read its own uncommitted writes.** `GetState()` always returns the committed value.
 * Each transaction can have only one outstanding request at a time. Do not access state from several goroutines concurrently.
-* Every read or write takes a network round trip. To access many keys, use the batch interfaces. After `StartWriteBatch()`, the chaincode collects writes locally and sends them together. `GetMultipleStates()` reads several keys in one request.
+* Every read or write takes a network round trip. To access many keys, use the batch interfaces. After `StartWriteBatch()`, the chaincode collects writes locally and sends them together. `GetMultipleStates()` reads several keys in one request. If the matching switch in `chaincode.runtimeParams` is not on, requests are still sent one by one.
 * Query results are returned in batches of at most 100 records. `ledger.state.totalQueryLimit` limits the total.
 
 ### Calling Another Chaincode
@@ -72,7 +72,7 @@ A timeout only makes the peer stop waiting. **It does not stop the function that
 
 ### Differences from Earlier Versions
 
-* **v2.5:** It has no batch read or write messages. Both were added in v3.1.
+* **v2.5:** It has no batch reads or writes. Both were added in v3.1 and require `fabric-chaincode-go` v2.2.0 or later in the chaincode.
 * **v1.4:** It cannot purge private data.
 
 For the full v1.4 analysis, see the [`v1.4` branch](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/en/process/peer_callChaincode.md).

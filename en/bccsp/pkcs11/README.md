@@ -2,4 +2,4 @@
 
 > Source version: Fabric 1.4 and earlier
 
-This package implements signing under PKCS11, one of the Public-Key Cryptography Standards (PKCS), which supports hardware security modules.
+This package implements the BCCSP interface on top of the PKCS #11 standard. A hardware security module (HSM) generates ECDSA keys and performs ECDSA signing and verification. An embedded software BCCSP handles all other operations.

@@ -2,4 +2,4 @@
 
 > Source version: Fabric 1.4 and earlier
 
-This package defines the Endorser interface. Parts of the implementation call methods in the peer package.
+Implements the endorser service. It receives transaction proposals from clients, simulates the chaincode, and endorses the results.

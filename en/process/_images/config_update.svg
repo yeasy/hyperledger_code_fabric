@@ -1,47 +1,90 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="574" viewBox="0 0 1100 574" font-family='Arial, Helvetica, sans-serif' role="img" aria-labelledby="title">
-  <title id="title">Channel configuration update</title>
-  <rect width="1100" height="574" fill="#fff"/>
-  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">From editing the configuration to applying it</text>
-  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   Get the configuration</text>
-  <text x="41" y="152" font-size="21" fill="#162f49">Fetch the latest configuration block</text>
-  <text x="41" y="178" font-size="21" fill="#162f49">and extract the configuration.</text>
-  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="219" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="219" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="255" font-size="22" font-weight="700" fill="#245aa5">2   Compute the update</text>
-  <text x="41" y="291" font-size="21" fill="#162f49">Edit the configuration and generate</text>
-  <text x="41" y="317" font-size="21" fill="#162f49">the update with configtxlator.</text>
-  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="358" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="358" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="394" font-size="22" font-weight="700" fill="#245aa5">3   Collect signatures</text>
-  <text x="41" y="430" font-size="21" fill="#162f49">Administrators of the organizations</text>
-  <text x="41" y="456" font-size="21" fill="#162f49">involved sign the update in turn.</text>
-  <rect x="570" y="80" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="570" y="80" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="591" y="116" font-size="22" font-weight="700" fill="#984f0e">4   Check permissions</text>
-  <text x="591" y="152" font-size="21" fill="#162f49">The orderer checks versions and policies</text>
-  <text x="591" y="178" font-size="21" fill="#162f49">and computes the new configuration.</text>
-  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="219" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="570" y="219" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="591" y="255" font-size="22" font-weight="700" fill="#984f0e">5   Order</text>
-  <text x="591" y="291" font-size="21" fill="#162f49">The new configuration gets its own block</text>
-  <text x="591" y="317" font-size="21" fill="#162f49">and goes through consensus.</text>
-  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="358" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="358" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="394" font-size="22" font-weight="700" fill="#08786f">6   Apply</text>
-  <text x="591" y="430" font-size="21" fill="#162f49">Peers check the update again and replace</text>
-  <text x="591" y="456" font-size="21" fill="#162f49">the configuration in memory.</text>
-  <path d="M532 414.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
-  <path d="M20 504 H1080" stroke="#ccc"/>
-  <text x="550" y="541" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">Orderers and peers both check that the update produces the new configuration.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 833" width="720" height="833" role="img" aria-labelledby="config-update-t config-update-d" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#161616">
+<title id="config-update-t">What a config update contains and how it is checked when adding organization 3</title>
+<desc id="config-update-d">The upper part uses the addition of organization 3 as an example. In the current config the Application group has version 1. The read set records Application version 1 with organizations 1 and 2. In the write set Application has version 2 and contains the new organization 3. The lower part is the process. Administrators sign the CONFIG_UPDATE and submit it. The orderer checks the read set versions, then checks that each modified item has its version increased by 1 and that the signatures satisfy its current mod_policy. It then builds the complete new config and puts it alone in a block. The orderer updates its local config and then writes the block. The peer recomputes the config by the same rules, compares it, and then replaces its current config.</desc>
+<defs><marker id="config-update-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#6F6F6F"/></marker><marker id="config-update-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#FA4D56"/></marker><marker id="config-update-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#0F62FE"/></marker></defs>
+<rect width="720" height="833" fill="#FFFFFF"/>
+<rect x="8" y="8" width="704" height="158" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<path d="M104 234V823" stroke="#C6C6C6" stroke-width="1.2"/>
+<path d="M368 234V823" stroke="#C6C6C6" stroke-width="1.2"/>
+<path d="M614 234V823" stroke="#C6C6C6" stroke-width="1.2"/>
+<rect x="8" y="184" width="192" height="50" rx="6" fill="#F7F8FA" stroke="#8D8D8D" stroke-width="1"/>
+<text x="104" y="204" font-weight="600" text-anchor="middle">Administrators</text>
+<text x="104" y="223" font-size="12.5" text-anchor="middle" fill="#525252">sign in turn</text>
+<rect x="252" y="184" width="232" height="50" rx="6" fill="#F7F8FA" stroke="#8D8D8D" stroke-width="1"/>
+<text x="368" y="204" font-weight="600" text-anchor="middle">Orderer</text>
+<text x="368" y="223" font-size="12.5" text-anchor="middle" fill="#525252">checks, builds the config</text>
+<rect x="516" y="184" width="196" height="50" rx="6" fill="#F7F8FA" stroke="#8D8D8D" stroke-width="1"/>
+<text x="614" y="204" font-weight="600" text-anchor="middle">Peer</text>
+<text x="614" y="223" font-size="12.5" text-anchor="middle" fill="#525252">verifies and applies</text>
+<text x="20" y="29"><tspan font-weight="600">Example: adding organization 3</tspan><tspan font-size="12.5" fill="#525252" dx="8">relevant items only</tspan></text>
+<text x="24" y="56" font-weight="600">Current config</text>
+<rect x="24" y="64" width="208" height="21" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="32" y="79" font-size="13">Application</text>
+<text x="224" y="79" font-size="12.5" text-anchor="end" fill="#525252">version 1</text>
+<rect x="46" y="88" width="186" height="21" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="54" y="103" font-size="13">Org 1</text>
+<text x="224" y="103" font-size="12.5" text-anchor="end" fill="#525252">version 0</text>
+<path d="M34 85V98.5H46" fill="none" stroke="#A8A8A8"/>
+<rect x="46" y="112" width="186" height="21" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="54" y="127" font-size="13">Org 2</text>
+<text x="224" y="127" font-size="12.5" text-anchor="end" fill="#525252">version 0</text>
+<path d="M34 98V122.5H46" fill="none" stroke="#A8A8A8"/>
+<text x="256" y="56" font-weight="600">Read set</text>
+<rect x="256" y="64" width="208" height="21" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="264" y="79" font-size="13">Application</text>
+<text x="456" y="79" font-size="12.5" text-anchor="end" fill="#525252">version 1</text>
+<rect x="278" y="88" width="186" height="21" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="286" y="103" font-size="13">Org 1</text>
+<text x="456" y="103" font-size="12.5" text-anchor="end" fill="#525252">version 0</text>
+<path d="M266 85V98.5H278" fill="none" stroke="#A8A8A8"/>
+<rect x="278" y="112" width="186" height="21" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="286" y="127" font-size="13">Org 2</text>
+<text x="456" y="127" font-size="12.5" text-anchor="end" fill="#525252">version 0</text>
+<path d="M266 98V122.5H278" fill="none" stroke="#A8A8A8"/>
+<text x="488" y="56" font-weight="600">Write set</text>
+<rect x="488" y="64" width="208" height="21" rx="4" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
+<text x="496" y="79" font-size="13">Application</text>
+<text x="688" y="79" font-size="12.5" font-weight="600" text-anchor="end" fill="#161616">version 2</text>
+<rect x="510" y="88" width="186" height="21" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="518" y="103" font-size="13">Org 1</text>
+<text x="688" y="103" font-size="12.5" text-anchor="end" fill="#525252">version 0</text>
+<path d="M498 85V98.5H510" fill="none" stroke="#A8A8A8"/>
+<rect x="510" y="112" width="186" height="21" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="518" y="127" font-size="13">Org 2</text>
+<text x="688" y="127" font-size="12.5" text-anchor="end" fill="#525252">version 0</text>
+<path d="M498 98V122.5H510" fill="none" stroke="#A8A8A8"/>
+<rect x="510" y="136" width="186" height="21" rx="4" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
+<text x="518" y="151" font-size="13">Org 3</text>
+<text x="688" y="151" font-size="12.5" text-anchor="end" fill="#161616">version 0</text>
+<path d="M498 122V146.5H510" fill="none" stroke="#A8A8A8"/>
+<rect x="8" y="248" width="192" height="48" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="104" y="267.5" text-anchor="middle">Sign the update</text>
+<text x="104" y="285.5" font-size="12.5" text-anchor="middle" fill="#525252">read set and write set</text>
+<text x="236" y="320" font-size="13" text-anchor="middle">CONFIG_UPDATE</text>
+<text x="236" y="336" font-size="12.5" text-anchor="middle" fill="#525252">update, signatures</text>
+<path d="M104 347H368" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#config-update-a)"/>
+<rect x="252" y="359" width="232" height="48" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="368" y="378.5" text-anchor="middle">Check read set versions</text>
+<text x="368" y="396.5" font-size="12.5" text-anchor="middle" fill="#525252">equal to the current config</text>
+<rect x="252" y="419" width="232" height="84" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="368" y="438.5" text-anchor="middle">Check the changed items</text>
+<text x="368" y="456.5" font-size="12.5" text-anchor="middle" fill="#525252">version is exactly one higher</text>
+<text x="368" y="474.5" font-size="12.5" text-anchor="middle" fill="#525252">signatures meet its current mod_policy</text>
+<text x="368" y="492.5" font-size="12.5" text-anchor="middle" fill="#525252">here /Channel/Application/Admins</text>
+<path d="M258 515H478Q484 515 484 521V545H252V521Q252 515 258 515Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="368" y="534.5" text-anchor="middle">Build the full config, sequence + 1</text>
+<path d="M252 548H484V572Q484 578 478 578H258Q252 578 252 572V548Z" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="368" y="567.5" text-anchor="middle">Any failed check: reject</text>
+<rect x="252" y="590" width="232" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="368" y="609.5" text-anchor="middle">Order it, alone in its block</text>
+<rect x="252" y="632" width="232" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="368" y="651.5" text-anchor="middle">Update local config, write the block</text>
+<text x="491" y="686" font-size="13" text-anchor="middle">config block</text>
+<text x="491" y="702" font-size="12.5" text-anchor="middle" fill="#525252">config and update</text>
+<path d="M368 713H614" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#config-update-a)"/>
+<rect x="516" y="725" width="196" height="48" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="614" y="744.5" text-anchor="middle">Recompute by the same rules</text>
+<text x="614" y="762.5" font-size="12.5" text-anchor="middle" fill="#525252">compare with the block</text>
+<rect x="516" y="785" width="196" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="614" y="804.5" text-anchor="middle">Replace the config if equal</text>
 </svg>

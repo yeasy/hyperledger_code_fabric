@@ -2,103 +2,86 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-负责 `peer node start` 命令。
+负责 `peer node start` 命令，入口是 `func serve(args []string) error`。该函数初始化账本、链码（chaincode）运行环境等组件，并启动以下 gRPC 服务：
 
-最重要的是 `func serve(args []string) error` 函数，启动一个节点服务，主要是启动各个 GRPC 的服务端。包括 EventsServer 服务、chaincodesupport 服务、admin 服务、endorser 服务、gossip 服务。
+* deliver 服务（core/peer/deliverevents.go）：向客户端推送区块和过滤后的区块。
+* chaincode 服务（core/chaincode.ChaincodeSupport）：接受链码容器的注册，之后双方通过该连接交互。
+* admin 服务（core/admin.ServerAdmin）：查询节点状态，查看和修改日志级别。只接受本地 MSP 管理员的请求。
+* endorser 服务（core/endorser.Endorser）：处理交易提案。
+* gossip 服务（gossip/service）：在 Peer 之间传播区块、私有数据和成员信息。
 
-* EventsServer 服务（events.producer.EventsServer）：提供 Chat GRPC 调用。
-* ChaincodeSupport（core.chaincode.ChaincodeSupport）服务：提供 Execute、Launch、Register、Stop 等方法。
-* ServerAdmin 服务（core.ServerAdmin）：提供 GetStatus、StartServer、StopServer、GetModuleLogLevel、SetModuleLogLevel 等方法。
-* Endorser 服务（core.endorser.Endorser）：提供 ProcessProposal 方法。
-* GossipService 服务（gossip.service.GossipService）：提供 NewConfigEventer、InitializeChannel、GetBlock、AddPayload 方法。
+如果 `peer.discovery.enabled` 为 true，还会注册 discovery 服务，供客户端查询通道成员、链码背书节点等信息。
 
-startCmd\(\) 方法调用 serve\(\) 方法。
+整体流程如下图所示，右侧三列标出各服务何时创建、何时开始处理请求。Peer 服务要等系统链码部署完、已有通道恢复后才启动。
 
-整体流程如下图所示。
+![peer node start 的启动步骤，以及 Peer、链码、运维三个服务的启动时机](../_images/peer_node_start.svg)
 
-![peer node start 整体流程](../_images/peer_node_start.png)
+早期版本另有 eventHub 服务，单独监听 7053 端口，已在 v1.3 中移除，区块事件改由 deliver 服务提供。
 
 #### 配置读取和缓存
 
-首先是进行配置管理，根据配置信息和一些计算来构建 cache 结构，探测节点信息等。主要调用 core.peer 包来实现。
+`serve()` 首先检查本地 MSP 类型，启动运维（operations）服务，并初始化账本管理模块。
+
+随后调用 `peer.CacheConfiguration()`，根据配置计算 Peer 地址并缓存，再读取节点信息和 gRPC 服务配置。
 
 ```go
-    if err := peer.CacheConfiguration(); err != nil {
-        return err
-    }
+	if err := peer.CacheConfiguration(); err != nil {
+		return err
+	}
 
-    peerEndpoint, err := peer.GetPeerEndpoint()
-    if err != nil {
-        err = fmt.Errorf("Failed to get Peer Endpoint: %s", err)
-        return err
-    }
+	peerEndpoint, err := peer.GetPeerEndpoint()
+	if err != nil {
+		err = fmt.Errorf("Failed to get Peer Endpoint: %s", err)
+		return err
+	}
+	// ...
+	listenAddr := viper.GetString("peer.listenAddress")
+	serverConfig, err := peer.GetServerConfig()
 ```
 
-#### 创建 eventHub 服务
+#### 创建和注册 gRPC 服务
 
-eventHub 服务监听到 7053 端口，仅在 VP 节点上打开。
-
-调用 `createEventHubServer` 方法实现，主要过程为：
-
-创建 EventHub 服务，通过调用 createEventHubServer\(\) 方法来实现，该服务也是 grpc，只有 vp 节点才开启。
+以下为主要步骤，省略了错误处理。
 
 ```go
-    lis, err = net.Listen("tcp", viper.GetString("peer.validator.events.address"))
-    if err != nil {
-        return nil, nil, fmt.Errorf("failed to listen: %v", err)
-    }
+peerServer, err := peer.NewPeerServer(listenAddr, serverConfig)
 
-    //TODO - do we need different SSL material for events ?
-    var opts []grpc.ServerOption
-    if comm.TLSEnabled() {
-        creds, err := credentials.NewServerTLSFromFile(viper.GetString("peer.tls.cert.file"), viper.GetString("peer.tls.key.file"))
-        if err != nil {
-            return nil, nil, fmt.Errorf("Failed to generate credentials %v", err)
-        }
-        opts = []grpc.ServerOption{grpc.Creds(creds)}
-    }
-
-    grpcServer = grpc.NewServer(opts...)
-    ehServer := producer.NewEventsServer(uint(viper.GetInt("peer.validator.events.buffersize")), viper.GetInt("peer.validator.events.timeout"))
-    pb.RegisterEventsServer(grpcServer, ehServer)
-```
-
-eventHub 服务支持的方法为 Chat。
-
-```golang
-type EventsServer interface {
-    // event chatting using Event
-    Chat(Events_ChatServer) error
-}
-```
-
-#### 创建和注册 grpc 服务
-
-创建 gprc 服务，并注册上 deliver、chaincode、admin、endorser、gossip 等服务，并初始化注册 chainless 系统 chaincode 和创建初始区块。
-
-```golang
-grpcServer := grpc.NewServer(opts...)
-
+abServer := peer.NewDeliverEventsServer(mutualTLS, policyCheckerProvider, &peer.DeliverChainManager{}, metricsProvider)
 pb.RegisterDeliverServer(peerServer.Server(), abServer)
 
-registerChaincodeSupport(grpcServer)
+// Initialize chaincode service
+chaincodeSupport, ccp, sccp, packageProvider := startChaincodeServer(peerHost, aclProvider, pr, opsSystem)
 
-logger.Debugf("Running peer")
+// Start the Admin server
+startAdminServer(listenAddr, peerServer.Server(), serverConfig)
 
-// Register the Admin server
-pb.RegisterAdminServer(grpcServer, core.NewAdminServer())
-
-// Register the Endorser server
-serverEndorser := endorser.NewEndorserServer()
-pb.RegisterEndorserServer(grpcServer, serverEndorser)
+serverEndorser := endorser.NewEndorserServer(privDataDist, endorserSupport, pr, metricsProvider)
 
 // Initialize gossip component
-bootstrap := viper.GetStringSlice("peer.gossip.bootstrap")
-service.InitGossipService(peerEndpoint.Address, grpcServer, bootstrap...)
+err = initGossipService(policyMgr, metricsProvider, peerServer, serializedIdentity, peerEndpoint.Address)
 defer service.GetGossipService().Stop()
+
+// deploy system chaincodes
+sccp.DeploySysCCs("", ccp)
+
+// this brings up all the channels
+peer.Initialize(func(cid string) {
+	sccp.DeploySysCCs(cid, ccp)
+	// ...
+}, ccp, sccp, txvalidator.MapBasedPluginMapper(validationPluginsByName),
+	pr, deployedCCInfoProvider, membershipInfoProvider, metricsProvider)
+
+auth := authHandler.ChainFilters(serverEndorser, authFilters...)
+pb.RegisterEndorserServer(peerServer.Server(), auth)
 ```
 
-其中，deliver服务支持方法为
+其中：
+
+* chaincode 服务使用独立的 gRPC 服务器，监听 `peer.chaincodeListenAddress`，未配置时使用 7052 端口，并在 `startChaincodeServer()` 中直接启动；
+* admin 服务默认与其他服务共用 `peerServer`。如果 `peer.adminService.listenAddress` 的端口与 Peer 监听端口不同，则使用独立的服务器；
+* `peer.Initialize()` 从本地账本恢复已加入的通道，并在每个通道上部署系统链码。
+
+deliver 服务支持的方法为
 
 ```go
 type DeliverServer interface {
@@ -111,69 +94,62 @@ type DeliverServer interface {
 }
 ```
 
-chaincode 服务支持方法为
+chaincode 服务支持的方法为
 
-```golang
+```go
 type ChaincodeSupportServer interface {
-    Register(ChaincodeSupport_RegisterServer) error
+	Register(ChaincodeSupport_RegisterServer) error
 }
 ```
 
-admin 服务支持方法为
+admin 服务支持的方法为
 
-```golang
+```go
 type AdminServer interface {
-    // Return the serve status.
-    GetStatus(context.Context, *google_protobuf1.Empty) (*ServerStatus, error)
-    StartServer(context.Context, *google_protobuf1.Empty) (*ServerStatus, error)
-    StopServer(context.Context, *google_protobuf1.Empty) (*ServerStatus, error)
-    GetModuleLogLevel(context.Context, *LogLevelRequest) (*LogLevelResponse, error)
-    SetModuleLogLevel(context.Context, *LogLevelRequest) (*LogLevelResponse, error)
+	GetStatus(context.Context, *common.Envelope) (*ServerStatus, error)
+	StartServer(context.Context, *common.Envelope) (*ServerStatus, error)
+	GetModuleLogLevel(context.Context, *common.Envelope) (*LogLevelResponse, error)
+	SetModuleLogLevel(context.Context, *common.Envelope) (*LogLevelResponse, error)
+	RevertLogLevels(context.Context, *common.Envelope) (*empty.Empty, error)
+	GetLogSpec(context.Context, *common.Envelope) (*LogSpecResponse, error)
+	SetLogSpec(context.Context, *common.Envelope) (*LogSpecResponse, error)
 }
 ```
 
-endorser 服务支持方法为
+endorser 服务支持的方法为
 
-```golang
+```go
 type EndorserServer interface {
-    ProcessProposal(context.Context, *SignedProposal) (*ProposalResponse, error)
+	ProcessProposal(context.Context, *SignedProposal) (*ProposalResponse, error)
 }
 ```
 
-gossip 服务支持方法为
+gossip 服务支持的方法为
 
-```golang
+```go
 type GossipServer interface {
-    // GossipStream is the gRPC stream used for sending and receiving messages
-    GossipStream(Gossip_GossipStreamServer) error
-    // Ping is used to probe a remote peer's aliveness
-    Ping(context.Context, *Empty) (*Empty, error)
+	// GossipStream is the gRPC stream used for sending and receiving messages
+	GossipStream(Gossip_GossipStreamServer) error
+	// Ping is used to probe a remote peer's aliveness
+	Ping(context.Context, *Empty) (*Empty, error)
 }
 ```
 
-#### 启动 grpc 服务和 eventHub 服务
+#### 启动 gRPC 服务
 
-之后是启动 grpc 服务，监听到 7051 端口。
-
-```go
-go func() {
-        var grpcErr error
-        if grpcErr = grpcServer.Serve(lis); grpcErr != nil {
-            grpcErr = fmt.Errorf("grpc server exited with error: %s", grpcErr)
-        } else {
-            logger.Info("grpc server exited")
-        }
-        serve <- grpcErr
-    }()
-```
-
-启动 eventHub 服务。
+最后启动 `peerServer`，监听 `peer.listenAddress`（示例配置为 `0.0.0.0:7051`），并一直阻塞到服务退出，或收到 SIGINT、SIGTERM 信号。
 
 ```go
-if ehubGrpcServer != nil && ehubLis != nil {
-        go ehubGrpcServer.Serve(ehubLis)
-    }
+	go func() {
+		var grpcErr error
+		if grpcErr = peerServer.Start(); grpcErr != nil {
+			grpcErr = fmt.Errorf("grpc server exited with error: %s", grpcErr)
+		}
+		serve <- grpcErr
+	}()
+
+	// Block until grpc server exits
+	return <-serve
 ```
 
-最后，如果需要 profiling，还会打开监听服务。
-
+如果 `peer.profile.enabled` 为 true，在此之前还会启动用于性能分析（profiling）的 HTTP 服务。

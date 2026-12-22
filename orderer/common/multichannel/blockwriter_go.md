@@ -2,39 +2,38 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-创建区块文件，写入本地账本。
+BlockWriter 负责创建区块，并将其写入通道的账本。
 
 ```go
 type BlockWriter struct {
-    support            blockWriterSupport
-    registrar          *Registrar
-    lastConfigBlockNum uint64
-    lastConfigSeq      uint64
-    lastBlock          *cb.Block
-    committingBlock    sync.Mutex
+	support            blockWriterSupport
+	registrar          *Registrar
+	lastConfigBlockNum uint64
+	lastConfigSeq      uint64
+	lastBlock          *cb.Block
+	committingBlock    sync.Mutex
 }
 ```
 
-BlockWriter会使用一个锁和在写入文件时创建出一个committer协程写入来保证不会出现并发问题。
+区块由单独的协程异步写入，committingBlock 锁保证前一个区块写入完成后才开始写入下一个区块。
 
 #### CreateNextBlock
 
-使用传入的内容和下一个区块号创建一个新的区块。
+用给定的消息创建下一个区块，填入区块编号、前一区块的哈希和数据哈希。
 
 #### WriteConfigBlock
 
-解析区块中的envelope配置信息，得到channel header类型
+写入包含配置交易的区块。先解析配置交易的通道头部，按类型处理：
 
-* HeaderType\_ORDERER\_TRANSACTION类型，新建channel控制信息和管理handler，
+* ORDERER_TRANSACTION：调用 `registrar.newChain` 创建并启动新通道。
+* CONFIG：校验新配置，待前一个区块写入完成后，更新通道的配置。
 
-* HeaderType\_CONFIG类型，更新channel的配置信息
-
-* 最后调用WriteBlock写入区块链。
+最后调用 WriteBlock 写入区块。
 
 #### WriteBlock
 
-获得bw.committingBlock互斥锁，起一个go协程进行区块写入，完成后释放互斥锁。
+获取 committingBlock 锁，将给定的区块记为 lastBlock，然后启动一个协程调用 commitBlock 写入区块，写入完成后释放锁。WriteBlock 无需等待写入完成即返回。
 
 #### commitBlock
 
-只有获得bw.committingBlock互斥锁的线程才能调用此函数。将最新的区块进行签名，然后加到区块链上。
+只能在持有 committingBlock 锁时调用。先填写区块元数据，包括共识模块的元数据、最近一个配置区块的编号和 Orderer 的签名，再将区块追加到账本。

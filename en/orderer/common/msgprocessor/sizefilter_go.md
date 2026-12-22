@@ -5,17 +5,18 @@
 Implements the message size filter.
 
 ```go
-// Support defines the subset of the channel support required to create this filter
-type Support interface {
-	BatchSize() *ab.BatchSize
+// SizeFilterResources defines the subset of the channel resources required to create this filter
+type SizeFilterResources interface {
+	// OrdererConfig returns the config.Orderer for the channel and whether the Orderer config exists
+	OrdererConfig() (channelconfig.Orderer, bool)
 }
 
 // MaxBytesRule implements the Rule interface.
 type MaxBytesRule struct {
-	support Support
+	resources SizeFilterResources
 }
 ```
 
-NewSizeFilter creates a filter that rejects messages exceeding the maximum size.
+NewSizeFilter creates a message size filter.
 
-Apply retrieves the configured maximum message size, compares it with the size of the incoming message, and returns an error if the message exceeds the limit.
+Apply compares the message size with `BatchSize.AbsoluteMaxBytes` in the channel configuration and returns an error if the message exceeds the limit.

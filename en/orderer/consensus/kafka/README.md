@@ -2,4 +2,4 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Provides interfaces for interacting with a Kafka cluster.
+Implements ordering on top of a Kafka cluster.

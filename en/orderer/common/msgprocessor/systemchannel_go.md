@@ -18,23 +18,23 @@ type SystemChannel struct {
 }
 ```
 
-NewSystemChannel creates a standard message processor.
+NewSystemChannel creates a message processor for the system channel.
 
-CreateSystemChannelFilters creates a set of filters for a regular blockchain (a non-system blockchain). The set includes expiration, message size, signature, and system channel filters.
+CreateSystemChannelFilters creates a set of filters for the system channel. It adds the system channel filter to the filters used for standard channels.
 
 #### ProcessNormalMsg
 
-* Checks whether the message's channel ID matches the system channel ID and returns an error if they differ. The standard channel processor skips this check because the channelID determines which processor handles the message. The system channel processor, however, serves as a catch-all for messages that do not correspond to an existing channel, so it must check the channel ID here.
-* Calls the standard channel processor's s.StandardChannel.ProcessNormalMsg\(msg\) method.
+* Checks whether the message's channel ID is that of the system channel and returns an ErrChannelDoesNotExist error if it is not. Processors for standard channels are looked up by channel ID and need no such check. Messages with a nonexistent channel ID, however, all go to the system channel processor, so it must check the ID.
+* Calls `s.StandardChannel.ProcessNormalMsg(msg)` to process the message.
 
 #### ProcessConfigUpdateMsg
 
-* Checks whether the message's channel ID matches the system channel ID. If they match, it calls the standard channel configuration update handler, s.StandardChannel.ProcessConfigUpdateMsg\(envConfigUpdate\).
-* If the channel IDs differ, the transaction must be a channel creation transaction. The processor creates the new channel configuration, validates the new configuration transaction, and signs the new channel configuration. It then wraps the signed message in a HeaderType\_ORDERER\_TRANSACTION message on the system channel, signs the resulting message, and returns it.
+* If the message's channel ID is that of the system channel, it calls `s.StandardChannel.ProcessConfigUpdateMsg(envConfigUpdate)`.
+* Otherwise, the message is a channel creation transaction. The processor generates the new channel's configuration from a template, applies and validates the configuration update, and produces a signed CONFIG message. It wraps that message in an ORDERER_TRANSACTION message on the system channel and signs it. Finally, it runs the filters on the result and returns it if it passes.
 
 #### ProcessConfigMsg
 
-* Parses the Envelope header to determine the message type.
-* For HeaderType\_CONFIG, the configuration targets the system channel itself. The processor extracts the ConfigUpdate and calls the underlying standard channel method s.StandardChannel.ProcessConfigUpdateMsg\(configEnvelope.LastUpdate\).
+Revalidates a configuration message according to the type in its channel header:
 
-* For HeaderType\_ORDERER\_TRANSACTION, the message requests channel creation. The processor extracts the ConfigUpdate and calls s.ProcessConfigUpdateMsg\(configEnvelope.LastUpdate\).
+* CONFIG: The message updates the configuration of the system channel itself. The processor extracts the configuration update and calls `s.StandardChannel.ProcessConfigUpdateMsg(configEnvelope.LastUpdate)`.
+* ORDERER_TRANSACTION: The message creates a channel. The processor extracts the configuration update from the inner message and calls `s.ProcessConfigUpdateMsg(configEnvelope.LastUpdate)`.

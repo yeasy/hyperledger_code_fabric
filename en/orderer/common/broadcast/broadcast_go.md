@@ -2,159 +2,105 @@
 
 > Source version: Fabric 1.4 and earlier
 
-The `Broadcast(srv ab.AtomicBroadcast_BroadcastServer) error` method of the server struct in the `orderer.common.server` package handles Broadcast requests to the ordering service. It delegates most of the work to the `func (bh *handlerImpl) Handle(srv ab.AtomicBroadcast_BroadcastServer) error` method of the handlerImpl struct in the `orderer.common.broadcast` package.
-
-The handlerImpl struct implements the core logic for processing Broadcast requests.
+The `Broadcast(srv ab.AtomicBroadcast_BroadcastServer) error` method of the server struct in the `orderer/common/server` package receives Broadcast requests to the orderer. It calls the Handle method of the Handler struct in this package.
 
 ```go
-type handlerImpl struct {
-    sm ChannelSupportRegistrar
+type Handler struct {
+	SupportRegistrar ChannelSupportRegistrar
+	Metrics          *Metrics
 }
 
-func (bh *handlerImpl) Handle(srv ab.AtomicBroadcast_BroadcastServer) error
+func (bh *Handler) Handle(srv ab.AtomicBroadcast_BroadcastServer) error
 ```
 
-The `Handle(srv ab.AtomicBroadcast_BroadcastServer) error` method loops over request messages from srv, reading and processing each one until the stream ends.
+The Handle method reads messages from srv in a loop, calls the ProcessMessage method for each one, and returns a response. The loop ends when the client finishes sending or an error occurs. If the status of a response is not SUCCESS, the handler sends that response and stops.
+
+ProcessMessage works as follows.
 
 ##### Parsing Messages
 
-First, the handler parses the message to extract its header, determine whether it is a configuration message, and retrieve the appropriate processor.
+First, it parses the message to obtain the channel header, whether the message is a configuration update, and the appropriate processor.
 
 ```go
-chdr, isConfig, processor, err := bh.sm.BroadcastChannelSupport(msg)
+chdr, isConfig, processor, err := bh.SupportRegistrar.BroadcastChannelSupport(msg)
 ```
 
-This call resolves to the `BroadcastChannelSupport(msg *cb.Envelope) (*cb.ChannelHeader, bool, broadcast.ChannelSupport, error)` method of the broadcastSupport struct in the orderer.common.server package. That method in turn calls the corresponding method of the Registrar struct in the orderer.common.multichannel package.
+This call ends up in the method of the same name on the Registrar struct in the `orderer/common/multichannel` package.
 
 ```go
 func (r *Registrar) BroadcastChannelSupport(msg *cb.Envelope) (*cb.ChannelHeader, bool, *ChainSupport, error) {
-    chdr, err := utils.ChannelHeader(msg)
-    if err != nil {
-        return nil, false, nil, fmt.Errorf("could not determine channel ID: %s", err)
-    }
+	chdr, err := utils.ChannelHeader(msg)
+	if err != nil {
+		return nil, false, nil, fmt.Errorf("could not determine channel ID: %s", err)
+	}
 
-    cs, ok := r.chains[chdr.ChannelId] // Application and system channels
-    if !ok {
-        cs = r.systemChannel
-    }
+	cs := r.GetChain(chdr.ChannelId)
+	// New channel creation
+	if cs == nil {
+		cs = r.systemChannel
+	}
 
-    isConfig := false
-    switch cs.ClassifyMsg(chdr) {
-    case msgprocessor.ConfigUpdateMsg:
-        isConfig = true
-    default:
-    }
+	isConfig := false
+	switch cs.ClassifyMsg(chdr) {
+	case msgprocessor.ConfigUpdateMsg:
+		isConfig = true
+	case msgprocessor.ConfigMsg:
+		return chdr, false, nil, errors.New("message is of type that cannot be processed directly")
+	default:
+	}
 
-    return chdr, isConfig, cs, nil
+	return chdr, isConfig, cs, nil
 }
 ```
 
-The method extracts the channel header from the message envelope. It checks whether the header type is cb.HeaderType\_CONFIG\_UPDATE to determine whether the message is a configuration update. It looks up the corresponding ChainSupport struct in a map and uses it as the processor for the application or system channel.
+The method looks up the ChainSupport struct by channel ID and uses it as the processor. If the channel does not exist, as when a channel is being created, it uses the system channel's ChainSupport. Messages of type CONFIG_UPDATE are processed as configuration updates. Messages of type CONFIG and ORDERER_TRANSACTION cannot be submitted directly and result in an error.
 
-The handler then processes normal messages and configuration messages differently based on the results. The following sections use the ChainSupport struct for an application channel as the processor.
+Normal messages and configuration updates are then processed differently. The following sections use an application channel as an example.
 
-##### Processing Nonconfiguration Messages
+##### Processing Normal Messages
 
-For nonconfiguration messages, the handler performs two main operations. It checks the message and adds it to the queue.
+A normal message goes through three steps: it is checked, the handler waits for the consensus module to be ready, and the message is submitted for ordering.
 
 ```go
-configSeq, err := processor.ProcessNormalMsg(msg) // Check the message
-processor.Order(msg, configSeq) // Enqueue the message
+configSeq, err := processor.ProcessNormalMsg(msg)
+err = processor.WaitReady()
+err = processor.Order(msg, configSeq)
 ```
 
-The message check resolves to the `ProcessNormalMsg(env *cb.Envelope) (configSeq uint64, err error)` method of the StandardChannel struct in the orderer.common.msgprocessor package, implemented as follows.
+The [StandardChannel](../msgprocessor/standardchannel_go.md) struct implements ProcessNormalMsg, which runs each filter in turn. The signature filter requires the message's signature to satisfy the channel's Writers policy. If the message passes, the method returns the current configuration sequence number.
+
+The consensus module used by the channel (solo, kafka, or etcdraft) implements Order. In the kafka module, for example, the chainImpl struct wraps the message and the configuration sequence number in a KafkaMessage and sends it to the Kafka cluster through the enqueue method.
 
 ```go
-func (s *StandardChannel) ProcessNormalMsg(env *cb.Envelope) (configSeq uint64, err error) {
-    configSeq = s.support.Sequence() // Get the configuration sequence number via the corresponding method of configManager in the common.configtx package
-    err = s.filters.Apply(env) // Apply the filters via the corresponding method of RuleSet in the orderer.common.msgprocessor package.
-    return
+func (chain *chainImpl) order(env *cb.Envelope, configSeq uint64, originalOffset int64) error {
+	marshaledEnv, err := utils.Marshal(env)
+	if err != nil {
+		return errors.Errorf("cannot enqueue, unable to marshal envelope: %s", err)
+	}
+	if !chain.enqueue(newNormalMessage(marshaledEnv, configSeq, originalOffset)) {
+		return errors.Errorf("cannot enqueue")
+	}
+	return nil
 }
 ```
 
-The filters are initialized when the ChainSupport struct is created.
+##### Processing Configuration Updates
 
-* For application channels, `CreateStandardChannelFilters(filterSupport channelconfig.Resources) *RuleSet` in the orderer.common.mspprocessor package sets up EmptyRejectRule, SizeFilter, and SigFilter (ChannelWriters role).
-* For the system channel, `CreateSystemChannelFilters(chainCreator ChainCreator, ledgerResources channelconfig.Resources) *RuleSet` in the orderer.common.mspprocessor package sets up EmptyRejectRule, SizeFilter, SigFilter (ChannelWriters role), and SystemChannelFilter.
-
-Depending on the consensus configuration, the enqueue operation calls a method in either the orderer.consensus.solo or the orderer.consensus.kafka package.
-
-For Kafka, the call resolves to the corresponding method of the chainImpl struct. The method wraps the message in a `sarama.ProducerMessage` and sends it to the Kafka backend via enqueue.
+For a configuration update, the handler first generates a new configuration message from the current configuration and then submits it for ordering.
 
 ```go
-func (chain *chainImpl) Order(env *cb.Envelope, configSeq uint64) error {
-    marshaledEnv, err := utils.Marshal(env)
-    if err != nil {
-        return fmt.Errorf("cannot enqueue, unable to marshal envelope because = %s", err)
-    }
-    if !chain.enqueue(newNormalMessage(marshaledEnv, configSeq)) {
-        return fmt.Errorf("cannot enqueue")
-    }
-    return nil
-}
+config, configSeq, err := processor.ProcessConfigUpdateMsg(msg)
+err = processor.WaitReady()
+err = processor.Configure(config, configSeq)
 ```
 
-##### Processing Configuration Messages
-
-Processing configuration messages differs slightly from processing normal messages. The handler merges the configuration update into the current configuration and enqueues the result.
-
-```go
-config, configSeq, err := processor.ProcessConfigUpdateMsg(msg) // Merge the configuration update
-processor.Configure(config, configSeq) // Enqueue the result
-```
-
-The merge operation resolves to the `ProcessConfigUpdateMsg(env *cb.Envelope) (configSeq uint64, err error)` method of the StandardChannel struct in the orderer.common.msgprocessor package. The method computes the merged configuration and returns it with the configuration sequence number, as shown below.
-
-```go
-func (s *StandardChannel) ProcessConfigUpdateMsg(env *cb.Envelope) (config *cb.Envelope, configSeq uint64, err error) {
-    logger.Debugf("Processing config update message for channel %s", s.support.ChainID())
-
-    seq := s.support.Sequence()
-    err = s.filters.Apply(env)
-    if err != nil {
-        return nil, 0, err
-    }
-
-    configEnvelope, err := s.support.ProposeConfigUpdate(env)
-    if err != nil {
-        return nil, 0, err
-    }
-
-    config, err = utils.CreateSignedEnvelope(cb.HeaderType_CONFIG, s.support.ChainID(), s.support.Signer(), configEnvelope, msgVersion, epoch)
-    if err != nil {
-        return nil, 0, err
-    }
-
-    err = s.filters.Apply(config)
-    if err != nil {
-        return nil, 0, err
-    }
-
-    return config, seq, nil
-}
-```
-
-Depending on the consensus configuration, the enqueue operation calls a method in either the orderer.consensus.solo or the orderer.consensus.kafka package.
-
-For Kafka, the call resolves to the corresponding method of the chainImpl struct. The method wraps the message in a `sarama.ProducerMessage` and sends it to the Kafka backend via enqueue.
-
-```go
-func (chain *chainImpl) Configure(config *cb.Envelope, configSeq uint64) error {
-    marshaledConfig, err := utils.Marshal(config)
-    if err != nil {
-        return fmt.Errorf("cannot enqueue, unable to marshal config because = %s", err)
-    }
-    if !chain.enqueue(newConfigMessage(marshaledConfig, configSeq)) {
-        return fmt.Errorf("cannot enqueue")
-    }
-    return nil
-}
-```
+[StandardChannel](../msgprocessor/standardchannel_go.md) also implements ProcessConfigUpdateMsg, which returns a signed CONFIG message and the configuration sequence number. Configure works like Order, except that it wraps the message in a KafkaMessage of the configuration type.
 
 ##### Returning a Response
 
-If processing succeeds, the handler sends a success response.
+The handler returns SUCCESS once the message has been submitted to the consensus module. At that point, the message has not yet been written to a block. If processing fails, the handler returns one of the following statuses with an error message:
 
-```go
-err = srv.Send(&ab.BroadcastResponse{Status: cb.Status_SUCCESS})
-```
+* BAD_REQUEST: The message cannot be parsed or fails a check.
+* NOT_FOUND: The channel does not exist.
+* FORBIDDEN: The signature does not satisfy the policy.
+* SERVICE_UNAVAILABLE: The consensus module is not ready or fails to accept the message, or the channel is in the maintenance state for a consensus migration.

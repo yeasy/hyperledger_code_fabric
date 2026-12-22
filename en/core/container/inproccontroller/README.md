@@ -2,4 +2,4 @@
 
 > Source version: Fabric 1.4 and earlier
 
-This package provides operations for chaincode that runs directly on the host.
+Runs system chaincode as goroutines inside the peer process. It exchanges messages with ChaincodeSupport through in-memory Go channels, without gRPC or Docker.

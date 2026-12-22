@@ -2,7 +2,7 @@
 
 > Source version: Fabric 1.4 and earlier
 
-mspSecurityAdvisor implements the SecurityAdvisor interface using the peer's MSP.
+mspSecurityAdvisor implements the SecurityAdvisor interface on top of the MSP.
 
 #### NewSecurityAdvisor
 
@@ -10,8 +10,10 @@ Creates an mspSecurityAdvisor instance.
 
 #### OrgByPeerIdentity
 
-Returns the identity of the organization that peerIdentity belongs to as an OrgIdentityType.
+Returns the identifier (OrgIdentityType) of the organization that peerIdentity belongs to, which is its MSP ID.
 
-* First, checks peerIdentity against the local MSP. Calls GetLocalDeserializer to obtain the local deserializer and uses it to deserialize peerIdentity. If no error occurs, the local MSP has successfully deserialized the identity. Calls GetMSPIdentifier and returns the result as an OrgIdentityType.
+* It first tries the local MSP's deserializer and returns the MSP ID if that succeeds.
+* Otherwise, it tries the deserializer of each channel in turn and returns the MSP ID from the first one that succeeds.
+* It returns nil if all of them fail.
 
-* If the local check fails, calls GetChannelDeserializers to obtain each chainID and its corresponding IdentityDeserializer. Uses each deserializer to deserialize peerIdentity. If deserialization succeeds, calls GetMSPIdentifier and returns the result as an OrgIdentityType.
+This method does not check whether the identity is valid. Callers must do that themselves.

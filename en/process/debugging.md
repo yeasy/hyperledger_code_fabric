@@ -37,7 +37,7 @@ To run one of them:
 make integration-test INTEGRATION_TEST_SUITE=raft
 ```
 
-The first run builds images and takes a long time.
+The first run builds and pulls images and takes a long time.
 
 ### Using a Debugger
 
@@ -47,7 +47,7 @@ The first run builds images and takes a long time.
 go build -gcflags="all=-N -l" -o build/bin/peer ./cmd/peer
 ```
 
-A program built this way has no version number. When it builds chaincode with Docker, it uses the `fabric-ccenv` image with the `latest` tag, which must be available.
+A program built this way has no version number. When it builds Go chaincode with Docker under the sample configuration, it uses the `fabric-ccenv` and `fabric-baseos` images with the `latest` tag, which must be available.
 
 Then start the program with `dlv exec`. The arguments after `--` go to the program itself:
 
@@ -123,7 +123,7 @@ For performance problems, start with these metrics:
 
 For each block, the peer also logs the total time and the time of each stage:
 
-```
+```text
 [mychannel] Committed block [12] with 10 transaction(s) in 35ms
 (state_validation=5ms block_and_pvtdata_commit=12ms state_commit=15ms) commitHash=[...]
 ```
@@ -138,7 +138,7 @@ go tool pprof http://127.0.0.1:6060/debug/pprof/profile?seconds=30
 
 The corresponding orderer setting is `General.Profile.Enabled`. **This interface has no access control, and the sample configuration listens on all addresses.** In production, make it listen on the local machine only.
 
-If a node does not respond, send it `SIGUSR1`. It writes the stack traces of all goroutines to the log and keeps running. A peer only responds to this signal after it has restored its channels.
+If a node does not respond, send it `SIGUSR1`. It writes the stack traces of all goroutines to the log and keeps running. During startup, a node only responds to this signal after it has restored its channels.
 
 ### Locating a Problem by Stage
 

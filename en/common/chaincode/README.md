@@ -2,6 +2,4 @@
 
 > Source version: Fabric 1.4 and earlier
 
-This package manages chaincode metadata.
-
-After version 1.2.0, chaincode lifecycle management separates installation packages from metadata to allow more flexible management.
+This package defines chaincode metadata, covering both the chaincodes installed on a peer and the chaincode definitions in a channel. `core/cclifecycle` and service discovery use it.

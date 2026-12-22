@@ -1,47 +1,82 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="574" viewBox="0 0 1100 574" font-family='Arial, Helvetica, sans-serif' role="img" aria-labelledby="title">
-  <title id="title">How an orderer handles Deliver</title>
-  <rect width="1100" height="574" fill="#fff"/>
-  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">Orderer · Handler.deliverBlocks()</text>
-  <rect x="20" y="80" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="20" y="80" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="41" y="116" font-size="22" font-weight="700" fill="#984f0e">1   Check the request</text>
-  <text x="41" y="152" font-size="21" fill="#162f49">Check the channel header, the timestamp</text>
-  <text x="41" y="178" font-size="21" fill="#162f49">and the TLS certificate binding.</text>
-  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="219" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="219" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="255" font-size="22" font-weight="700" fill="#245aa5">2   Find the channel</text>
-  <text x="41" y="291" font-size="21" fill="#162f49">Look up the channel, decode SeekInfo and</text>
-  <text x="41" y="317" font-size="21" fill="#162f49">confirm that the consenter is healthy.</text>
-  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="358" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="20" y="358" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="41" y="394" font-size="22" font-weight="700" fill="#984f0e">3   Check access</text>
-  <text x="41" y="430" font-size="21" fill="#162f49">Check the signer against the read policy</text>
-  <text x="41" y="456" font-size="21" fill="#162f49">of the channel.</text>
-  <rect x="570" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="570" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="591" y="116" font-size="22" font-weight="700" fill="#245aa5">4   Set the block range</text>
-  <text x="591" y="152" font-size="21" fill="#162f49">Create a ledger iterator from the start</text>
-  <text x="591" y="178" font-size="21" fill="#162f49">and stop positions.</text>
-  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="219" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="219" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="255" font-size="22" font-weight="700" fill="#08786f">5   Read a block</text>
-  <text x="591" y="291" font-size="21" fill="#162f49">If it does not exist yet, wait or</text>
-  <text x="591" y="317" font-size="21" fill="#162f49">return NOT_FOUND.</text>
-  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="358" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="358" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="394" font-size="22" font-weight="700" fill="#08786f">6   Recheck access and send</text>
-  <text x="591" y="430" font-size="21" fill="#162f49">Check access again before each block.</text>
-  <text x="591" y="456" font-size="21" fill="#162f49">Repeat up to the last block.</text>
-  <path d="M532 414.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
-  <path d="M20 504 H1080" stroke="#ccc"/>
-  <text x="550" y="541" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">After the last block, return SUCCESS and read the next request from the stream.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 442" width="720" height="442" role="img" aria-labelledby="orderer-common-deliver-t orderer-common-deliver-d" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#161616">
+<title id="orderer-common-deliver-t">How one Deliver request is handled</title>
+<desc id="orderer-common-deliver-d">The checks on the left run once per request: parse it, find the channel, confirm that the consensus module is healthy, check read access and resolve the range. The steps on the right run once per block: wait for and read the next block, check read access again, send the block, and continue until the end of the range. The orderer then returns SUCCESS and waits for the next request on the stream. Red marks the status returned on failure, after which the stream ends.</desc>
+<defs><marker id="orderer-common-deliver-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#6F6F6F"/></marker><marker id="orderer-common-deliver-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#FA4D56"/></marker><marker id="orderer-common-deliver-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#0F62FE"/></marker></defs>
+<rect width="720" height="442" fill="#FFFFFF"/>
+<rect x="8" y="8" width="342" height="398" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="370" y="8" width="342" height="398" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<text x="20" y="29"><tspan font-weight="600">Once per request</tspan></text>
+<text x="382" y="29"><tspan font-weight="600">Once per block</tspan></text>
+<rect x="18" y="44" width="208" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="122" y="64.5" text-anchor="middle">Parse the request</text>
+<text x="122" y="82.5" font-size="12.5" text-anchor="middle" fill="#525252">timestamp and TLS cert hash</text>
+<rect x="246" y="56.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="294" y="73.3" font-size="12" text-anchor="middle">BAD_REQUEST</text>
+<path d="M226 69H245" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-deliver-r)"/>
+<path d="M122.0 94V109" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<rect x="18" y="110" width="208" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="122" y="130.5" text-anchor="middle">Find the channel</text>
+<text x="122" y="148.5" font-size="12.5" text-anchor="middle" fill="#525252">a follower counts as not found</text>
+<rect x="246" y="122.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="294" y="139.3" font-size="12" text-anchor="middle">NOT_FOUND</text>
+<path d="M226 135H245" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-deliver-r)"/>
+<path d="M122.0 160V175" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<rect x="18" y="176" width="208" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="122" y="196.5" text-anchor="middle">Check the consensus module</text>
+<text x="122" y="214.5" font-size="12.5" text-anchor="middle" fill="#525252">skipped with BEST_EFFORT</text>
+<rect x="246" y="181" width="96" height="40" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="294" y="197.8" font-size="12" text-anchor="middle">SERVICE_</text>
+<text x="294" y="212.8" font-size="12" text-anchor="middle">UNAVAILABLE</text>
+<path d="M226 201H245" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-deliver-r)"/>
+<path d="M122.0 226V241" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<rect x="18" y="242" width="208" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="122" y="262.5" text-anchor="middle">Check read access</text>
+<text x="122" y="280.5" font-size="12.5" text-anchor="middle" fill="#525252">/Channel/Readers</text>
+<rect x="246" y="254.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="294" y="271.3" font-size="12" text-anchor="middle">FORBIDDEN</text>
+<path d="M226 267H245" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-deliver-r)"/>
+<path d="M122.0 292V307" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<rect x="18" y="308" width="208" height="34" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="122" y="329.5" text-anchor="middle">Resolve the range</text>
+<rect x="246" y="312.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="294" y="329.3" font-size="12" text-anchor="middle">BAD_REQUEST</text>
+<path d="M226 325H245" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-deliver-r)"/>
+<path d="M418 44H580L594 64L580 84H418L404 64Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="499" y="68.5" text-anchor="middle">Next block exists?</text>
+<rect x="608" y="51.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="656" y="68.3" font-size="12" text-anchor="middle">NOT_FOUND</text>
+<path d="M594 64H607" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-deliver-r)"/>
+<text x="706" y="97" font-size="12" text-anchor="end" fill="#393939">no, with FAIL_IF_NOT_READY</text>
+<path d="M499.0 84V119" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<text x="492" y="106" font-size="12.5" text-anchor="end" fill="#393939">yes, or wait</text>
+<rect x="404" y="120" width="190" height="34" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="499" y="141.5" text-anchor="middle">Read the block</text>
+<rect x="608" y="117" width="96" height="40" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="656" y="133.8" font-size="12" text-anchor="middle">SERVICE_</text>
+<text x="656" y="148.8" font-size="12" text-anchor="middle">UNAVAILABLE</text>
+<path d="M594 137H607" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-deliver-r)"/>
+<path d="M499.0 154V167" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<rect x="404" y="168" width="190" height="50" rx="6" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
+<text x="499" y="188.5" text-anchor="middle">Check read access again</text>
+<text x="499" y="206.5" font-size="12.5" text-anchor="middle" fill="#525252">stops on expiry or policy change</text>
+<rect x="608" y="180.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="656" y="197.3" font-size="12" text-anchor="middle">FORBIDDEN</text>
+<path d="M594 193H607" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-deliver-r)"/>
+<path d="M499.0 218V229" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<rect x="404" y="230" width="190" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="499" y="250.5" text-anchor="middle">Send the block</text>
+<text x="499" y="268.5" font-size="12.5" text-anchor="middle" fill="#525252">full block, or header only</text>
+<path d="M499.0 280V291" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<path d="M418 292H580L594 310L580 328H418L404 310Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="499" y="314.5" text-anchor="middle">End of range?</text>
+<path d="M404 310H386V64H403" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<text x="395" y="304" font-size="12.5" text-anchor="middle" fill="#393939">no</text>
+<path d="M499.0 328V341" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<text x="506" y="340" font-size="12.5" fill="#393939">yes</text>
+<rect x="404" y="342" width="190" height="46" rx="20" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="499" y="360.5" text-anchor="middle">Return SUCCESS</text>
+<text x="499" y="378.5" font-size="12.5" text-anchor="middle" fill="#525252">wait for the next request</text>
+<path d="M122 342V362H360V64H385" fill="none" stroke="#6F6F6F" stroke-width="1.3"/>
+<rect x="16" y="418" width="18" height="14" rx="3" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="40" y="430" font-size="12.5" fill="#525252">the stream ends after this status</text>
 </svg>

@@ -2,6 +2,6 @@
 
 > Source version: Fabric 1.4 and earlier
 
-This package primarily defines interfaces such as LocalSigner, SignatureHeaderMaker, Signer, and SignerSupport.
+This package defines the LocalSigner, SignatureHeaderMaker, Signer, IdentitySerializer, and SignerSupport interfaces.
 
-Its main responsibility is to create signature headers.
+It also provides methods for creating signature headers, generating nonces, and checking certificate expiration.

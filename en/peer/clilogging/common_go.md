@@ -6,8 +6,8 @@ Common functions for clilogging.
 
 #### InitCmdFactory
 
-Initializes the LoggingCmdFactory command factory. The key step is to initialize an adminClient, a gRPC client that communicates with the peer.
+Initializes the LoggingCmdFactory command factory. It holds an AdminClient for communicating with the peer and a function that wraps requests in signed envelopes.
 
 #### checkLoggingCmdParams
 
-Validates the logging command arguments.
+Validates the command arguments. revertlevels and getlogspec take no arguments. The other subcommands need at least one, and setlevel also needs a valid log level.

@@ -4,24 +4,14 @@
 
 Provides common functions for configuration transactions.
 
-#### validateAndApplyResourceConfig
-
-Verifies that `RealCyCopFigTX` has no read-write conflicts with the current resource configuration. It then applies the changes in the transaction to the current configuration to prepare the full configuration.
-
-Finally, it sets the full configuration.
-
-#### extractFullConfigFromSeedTx
-
-Extracts the seed resource configuration from the configuration transaction in the genesis block.
-
 #### computeFullConfig
 
-Computes the full resource configuration from the current resource configuration and the changes in the transaction.
-
-#### retrievePersistedResourceConfig
-
-Retrieves the persisted resource configuration from StateDB.
+Validates a configuration update transaction against the current channel configuration and returns the full configuration with the update applied.
 
 #### retrievePersistedChannelConfig
 
-Retrieves the persisted channel configuration from StateDB.
+Reads the saved channel configuration from the state database.
+
+#### serialize and deserialize
+
+Serialize and deserialize a channel configuration (common.Config).

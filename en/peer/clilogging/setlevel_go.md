@@ -2,8 +2,6 @@
 
 > Source version: Fabric 1.4 and earlier
 
-The entry point for the `peer logging setlevel` command. For example, peer `logging` setlevel  &lt;module regular expression&gt; &lt;log level&gt;
+The entry point for the `peer logging setlevel <logger> <log level>` command.
 
-The command handler, setLevel, first calls InitCmdFactory for initialization and then calls the peer over gRPC.
-
-* Calls AdminClient.SetModuleLogLevel over gRPC to set the module's log level on the peer.
+The handler, `setLevel()`, calls `AdminClient.SetModuleLogLevel()`, and the peer appends `<logger>=<log level>` to the current logging spec. `<logger>` is a logger name. It also covers the loggers below it, so `gossip` covers `gossip.comm`.

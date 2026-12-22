@@ -4,7 +4,9 @@
 
 在 v3.x 中，**创建通道就是让排序节点用创世区块加入通道**。网络中没有系统通道，也没有统一处理创建请求的节点，管理员需要让每个共识节点分别加入。
 
-![创建通道的过程](_images/channel_create.svg)
+下图以有三个共识节点的 Raft 通道为例。加入的节点达到多数后，通道才能出块。
+
+![排序节点逐个加入通道，达到多数后开始出块](_images/channel_create.svg)
 
 ### 生成创世区块
 
@@ -28,7 +30,7 @@ osnadmin channel join --channelID mychannel --config-block mychannel.block -o or
 
 `cmd/osnadmin/main.go` 确认区块中的通道 ID 与参数一致，然后由 `internal/osnadmin/join.go#Join()` 向节点的管理服务发送 HTTP 请求 `POST /participation/v1/channels`。
 
-管理服务与处理交易的 gRPC 服务分开监听。生产环境应启用双向 TLS，因为**能够访问管理服务的客户端就能加入或移除通道，不再检查通道策略**。
+管理服务与处理交易的 gRPC 服务分开监听。生产环境应启用 TLS（此时必须验证客户端证书），因为**能够访问管理服务的客户端就能加入或移除通道，不再检查通道策略**。
 
 ### 排序节点处理请求
 

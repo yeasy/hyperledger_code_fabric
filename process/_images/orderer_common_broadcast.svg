@@ -1,47 +1,103 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="574" viewBox="0 0 1100 574" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif' role="img" aria-labelledby="title">
-  <title id="title">Broadcast 请求的处理过程</title>
-  <rect width="1100" height="574" fill="#fff"/>
-  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">Orderer · Handler.ProcessMessage()</text>
-  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   读取消息</text>
-  <text x="41" y="152" font-size="21" fill="#162f49">从 gRPC 流中依次读取消息，</text>
-  <text x="41" y="178" font-size="21" fill="#162f49">逐条处理。</text>
-  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="219" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="219" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="255" font-size="22" font-weight="700" fill="#245aa5">2   查找通道</text>
-  <text x="41" y="291" font-size="21" fill="#162f49">按通道 ID 找到通道资源，</text>
-  <text x="41" y="317" font-size="21" fill="#162f49">区分普通交易和配置更新。</text>
-  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="358" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="20" y="358" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="41" y="394" font-size="22" font-weight="700" fill="#984f0e">3   检查消息</text>
-  <text x="41" y="430" font-size="21" fill="#162f49">依次通过各个过滤器。</text>
-  <text x="41" y="456" font-size="21" fill="#162f49">配置更新还要算出新的通道配置。</text>
-  <rect x="570" y="80" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="80" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="116" font-size="22" font-weight="700" fill="#08786f">4   等待共识模块就绪</text>
-  <text x="591" y="152" font-size="21" fill="#162f49">Raft 节点落后或区块积压时，</text>
-  <text x="591" y="178" font-size="21" fill="#162f49">在这里等待。</text>
-  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="219" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="219" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="255" font-size="22" font-weight="700" fill="#08786f">5   提交共识</text>
-  <text x="591" y="291" font-size="21" fill="#162f49">普通交易调用 Order()，</text>
-  <text x="591" y="317" font-size="21" fill="#162f49">配置交易调用 Configure()。</text>
-  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="358" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="570" y="358" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="591" y="394" font-size="22" font-weight="700" fill="#245aa5">6   返回状态</text>
-  <text x="591" y="430" font-size="21" fill="#162f49">成功则继续读取下一条消息，</text>
-  <text x="591" y="456" font-size="21" fill="#162f49">失败则结束这个流。</text>
-  <path d="M532 414.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
-  <path d="M20 504 H1080" stroke="#ccc"/>
-  <text x="550" y="541" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">SUCCESS 表示共识模块已接收消息，不代表交易已写入区块。</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 680" width="720" height="680" role="img" aria-labelledby="orderer-common-broadcast-t orderer-common-broadcast-d" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" fill="#161616">
+<title id="orderer-common-broadcast-t">一条 Broadcast 消息的检查和去向</title>
+<desc id="orderer-common-broadcast-d">排序节点从流中读取一条消息，先确认通道存在且本节点是共识节点，再按通道头类型分成两路。普通消息检查维护模式和过滤器。配置更新先执行过滤器，再计算新配置、封装为 CONFIG 消息并签名，然后再次检查。两路随后等待共识模块就绪，调用 Order 或 Configure，返回 SUCCESS 后继续读取下一条。红色表示各步失败时返回的状态码，返回后流随即结束。</desc>
+<defs><marker id="orderer-common-broadcast-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#6F6F6F"/></marker><marker id="orderer-common-broadcast-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#FA4D56"/></marker><marker id="orderer-common-broadcast-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#0F62FE"/></marker></defs>
+<rect width="720" height="680" fill="#FFFFFF"/>
+<rect x="106" y="184" width="216" height="290" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="398" y="184" width="216" height="290" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="250" y="8" width="220" height="32" rx="16" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="360" y="28.5" text-anchor="middle">从流中读取一条消息</text>
+<path d="M360 40V55" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<path d="M234 56H486L500 76L486 96H234L220 76Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="360" y="80.5" text-anchor="middle">通道存在，且本节点是共识节点？</text>
+<rect x="618" y="63.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="666" y="80.3" font-size="12" text-anchor="middle">BAD_REQUEST</text>
+<path d="M500 76H617" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<text x="560" y="70" font-size="12.5" text-anchor="middle" fill="#393939">否</text>
+<path d="M360 96V113" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<text x="367" y="109" font-size="12.5" fill="#393939">是</text>
+<path d="M304 114H416L430 132L416 150H304L290 132Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="360" y="136.5" text-anchor="middle">通道头类型？</text>
+<rect x="618" y="119.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="666" y="136.3" font-size="12" text-anchor="middle">BAD_REQUEST</text>
+<path d="M430 132H617" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<text x="525" y="126" font-size="12" text-anchor="middle" fill="#393939">CONFIG</text>
+<text x="525" y="147" font-size="12" text-anchor="middle" fill="#393939">ORDERER_TRANSACTION</text>
+<text x="118" y="204" font-weight="600">普通消息</text>
+<text x="410" y="204" font-weight="600">配置更新</text>
+<path d="M290 132H214V215" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<text x="222" y="126" font-size="12.5" fill="#393939">其他</text>
+<path d="M360 150V167H506V215" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="387.1" y="159" width="93.8" height="17" fill="#FFFFFF"/>
+<text x="434" y="171" font-size="12" text-anchor="middle" fill="#393939">CONFIG_UPDATE</text>
+<rect x="116" y="216" width="196" height="34" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="214" y="237.5" text-anchor="middle">通道不在维护模式</text>
+<rect x="6" y="213" width="96" height="40" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="54" y="229.8" font-size="12" text-anchor="middle">SERVICE_</text>
+<text x="54" y="244.8" font-size="12" text-anchor="middle">UNAVAILABLE</text>
+<path d="M116.0 233H103" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<path d="M214 250V265" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="116" y="266" width="196" height="84" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="214" y="285.5" text-anchor="middle">过滤器：消息有效</text>
+<text x="214" y="303.5" font-size="12.5" text-anchor="middle" fill="#525252">不为空</text>
+<text x="214" y="321.5" font-size="12.5" text-anchor="middle" fill="#525252">不超过 AbsoluteMaxBytes</text>
+<text x="214" y="339.5" font-size="12.5" text-anchor="middle" fill="#525252">签名者证书未过期</text>
+<rect x="6" y="295.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="54" y="312.3" font-size="12" text-anchor="middle">BAD_REQUEST</text>
+<path d="M116.0 308H103" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<path d="M214 350V365" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="116" y="366" width="196" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="214" y="386.5" text-anchor="middle">过滤器：签名者有写权限</text>
+<text x="214" y="404.5" font-size="12.5" text-anchor="middle" fill="#525252">/Channel/Writers</text>
+<rect x="6" y="378.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="54" y="395.3" font-size="12" text-anchor="middle">FORBIDDEN</text>
+<path d="M116.0 391H103" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<path d="M214 416V503" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="408" y="216" width="196" height="34" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="506" y="237.5" text-anchor="middle">执行同样的过滤器</text>
+<rect x="618" y="213" width="96" height="40" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="666" y="229.8" font-size="12" text-anchor="middle">BAD_REQUEST</text>
+<text x="666" y="244.8" font-size="12" text-anchor="middle">FORBIDDEN</text>
+<path d="M604.0 233H617" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<path d="M506 250V265" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="408" y="266" width="196" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="506" y="286.5" text-anchor="middle">计算新配置</text>
+<text x="506" y="304.5" font-size="12.5" text-anchor="middle" fill="#525252">检查版本和签名，序号加 1</text>
+<rect x="618" y="278.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="666" y="295.3" font-size="12" text-anchor="middle">BAD_REQUEST</text>
+<path d="M604.0 291H617" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<path d="M506 316V331" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="408" y="332" width="196" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="506" y="352.5" text-anchor="middle">封装为 CONFIG 消息</text>
+<text x="506" y="370.5" font-size="12.5" text-anchor="middle" fill="#525252">由本排序节点签名</text>
+<path d="M506 382V397" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="408" y="398" width="196" height="66" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="506" y="417.5" text-anchor="middle">再次检查</text>
+<text x="506" y="435.5" font-size="12.5" text-anchor="middle" fill="#525252">执行过滤器</text>
+<text x="506" y="453.5" font-size="12.5" text-anchor="middle" fill="#525252">检查共识类型迁移规则</text>
+<rect x="618" y="411" width="96" height="40" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="666" y="427.8" font-size="12" text-anchor="middle">BAD_REQUEST</text>
+<text x="666" y="442.8" font-size="12" text-anchor="middle">FORBIDDEN</text>
+<path d="M604.0 431H617" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<path d="M506 464V503" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="116" y="504" width="488" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="360" y="524.5" text-anchor="middle">WaitReady()：等待共识模块就绪</text>
+<text x="360" y="542.5" font-size="12.5" text-anchor="middle" fill="#525252">Raft 领导者可能在此阻塞，从而限制提交速度；SmartBFT 直接返回</text>
+<rect x="618" y="509" width="96" height="40" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="666" y="525.8" font-size="12" text-anchor="middle">SERVICE_</text>
+<text x="666" y="540.8" font-size="12" text-anchor="middle">UNAVAILABLE</text>
+<path d="M604 529H617" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<path d="M360 554V569" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="116" y="570" width="488" height="34" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="360" y="591.5" text-anchor="middle">交给共识模块：普通消息 Order()，配置消息 Configure()</text>
+<rect x="618" y="567" width="96" height="40" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="666" y="583.8" font-size="12" text-anchor="middle">SERVICE_</text>
+<text x="666" y="598.8" font-size="12" text-anchor="middle">UNAVAILABLE</text>
+<path d="M604 587H617" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-r)"/>
+<path d="M360 604V619" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-broadcast-a)"/>
+<rect x="190" y="620" width="340" height="50" rx="20" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
+<text x="360" y="640.5" text-anchor="middle">返回 SUCCESS，继续读取下一条</text>
+<text x="360" y="658.5" font-size="12.5" text-anchor="middle" fill="#525252">只表示已接收或已发给领导者，不代表已写入区块</text>
+<rect x="556" y="638" width="18" height="14" rx="3" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="580" y="650" font-size="12.5" fill="#525252">返回后结束这个流</text>
 </svg>

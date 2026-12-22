@@ -2,26 +2,24 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-包括 install、instantiate、invoke、query 等命令，大家的过程都是类似的，创建 Proposal，发给 peer，获取 Response。
+负责 `peer chaincode` 子命令。
 
-instantiate、upgrade、invoke 等子命令还需要根据 Response 创建 SignedTX，发送给 Orderer。
+* install、instantiate、upgrade、invoke、query 和 list 的过程类似，都是创建提案（Proposal），签名后发给 Peer，再处理返回的 ProposalResponse。
+* instantiate、upgrade 和 invoke 还需要根据应答创建签名交易（SignedTX），发送给 orderer。
+* package 和 signpackage 是本地操作。
 
-package、signpackage 子命令则是本地操作。
+各子命令支持的主要参数如下。
 
-各子命令的全局参数支持情况如下。
-
-| 命令 | -C 通道 | -c cc 参数 | -E escc | -n 名称 | -o Orderer | -p 路径 | -P policy | -v 版本 | -V vscc |
+| 命令 | -C 通道 | -c 链码参数 | -E escc | -n 名称 | -o orderer | -p 路径 | -P 背书策略 | -v 版本 | -V vscc |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| install | 不支持 | 支持 | 不支持 | 必需 | 不支持 | 必需 | 不支持 | 必需 | 不支持 |
-| instantiate | 必需 | 必需 | 支持 | 必需 | 支持 | 不支持 | 支持 | 必需 | 支持 |
-| upgrade | 必需 | 必需 | 支持 | 必需 | 支持 | 不支持 | 不支持 | 必需 | 支持 |
-| package | 不支持 | 支持 | 不支持 | 必需 | 不支持 | 必需 | 不支持 | 必需 | 不支持 |
-| invoke | 支持 | 必需 | 不支持 | 必需 | 支持 | 不支持 | 不支持 | 不支持 | 不支持 |
-| query | 支持 | 必需 | 不支持 | 必需 | 不支持 | 不支持 | 不支持 | 不支持 | 不支持 |
+| install | 不支持 | 可选 | 不支持 | 必需 | 忽略 | 必需 | 不支持 | 必需 | 不支持 |
+| instantiate | 必需 | 必需 | 可选 | 必需 | 可选 | 不支持 | 可选 | 必需 | 可选 |
+| upgrade | 必需 | 必需 | 可选 | 必需 | 可选 | 忽略 | 可选 | 必需 | 可选 |
+| package | 不支持 | 可选 | 不支持 | 必需 | 忽略 | 必需 | 不支持 | 必需 | 不支持 |
+| invoke | 必需 | 必需 | 不支持 | 必需 | 可选 | 不支持 | 不支持 | 不支持 | 不支持 |
+| query | 必需 | 必需 | 不支持 | 必需 | 忽略 | 不支持 | 不支持 | 不支持 | 不支持 |
 
-* 不支持：代表该参数即便被指定，也不会被使用。
-* 支持：代表该参数可以被使用，如果不指定，则可能采取默认值或自动获取。
-* 必需：该参数必需被指定。
-
-
-
+* 不支持：传入该参数会报错。
+* 忽略：命令接受该参数，但不起作用。
+* 可选：不指定时使用默认值，或自动获取。不指定 `-o` 时，从通道配置中获取 orderer 地址。
+* 必需：必须指定。install 直接安装已打包的文件时，不需要 `-n`、`-p` 和 `-v`。

@@ -1,9 +1,7 @@
-### lccc
+### lscc
 
 > Source version: Fabric 1.4 and earlier
 
-Lifecycle System Chaincode.
+Lifecycle System Chaincode. It installs, instantiates, upgrades, and queries chaincode.
 
-Handles chaincode installation, deployment, upgrades, queries, and other operations.
-
-For further analysis, see `lscc_go.md`.
+See [lscc.go](lscc_go.md) for the implementation.

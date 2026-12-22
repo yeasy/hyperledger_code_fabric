@@ -2,7 +2,7 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-endorser向orderer发送交易的BroadcastClient接口和功能实现。
+定义并实现 `peer` 命令向 orderer 发送交易所用的 BroadcastClient 接口。
 
 ```go
 type BroadcastClient interface {
@@ -18,23 +18,19 @@ type broadcastClient struct {
 
 #### GetBroadcastClient
 
-创建一个BroadcastClient接口实体，用于跟orderer交互。
+创建一个 BroadcastClient 实例，用于和 orderer 交互。
 
-* NewOrdererClientFromEnv根据orderer配置文件创建一个跟orderer进行grpc通信的rpc client，然后构建orderclient实例。
-
-* 调用orderclient Broadcast函数返回AtomicBroadcast\_BroadcastClient实体。
-
-
+* `NewOrdererClientFromEnv()` 根据 orderer 相关配置创建 OrdererClient；
+* 调用 OrdererClient 的 `Broadcast()` 建立 gRPC 流。
 
 #### getAck
 
-broadcastClient调用AtomicBroadcast\_BroadcastClient Recv接口获得应答数据
+从流中读取应答。状态不是 SUCCESS 时返回错误。
 
 #### Send
 
-broadcastClient调用AtomicBroadcast\_BroadcastClient Send接口发送数据，再调用Recv接口获得应答数据
+向流中发送信封，再调用 `getAck()` 等待应答。
 
 #### Close
 
-broadcastClient调用AtomicBroadcast\_BroadcastClient CloseSend接口关闭通信接口
-
+调用 `CloseSend()` 关闭流的发送端。

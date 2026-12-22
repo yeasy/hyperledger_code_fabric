@@ -2,7 +2,7 @@
 
 > Source version: Fabric v3.1.5
 
-Earlier versions made chaincode available on a channel with a single step, instantiation. Since v2.0, each organization approves the chaincode definition separately, and the definition is then committed to the channel. **No single organization can decide which chaincode a channel runs.**
+Earlier versions made chaincode available on a channel with a single step, instantiation. Since v2.0, each organization approves the chaincode definition separately, and the definition is then committed to the channel. **Under the default policy, no single organization can decide which chaincode a channel runs.**
 
 For packaging and installation, see [Packaging and Installing Chaincode](cc_install.md).
 
@@ -29,7 +29,7 @@ peer lifecycle chaincode approveformyorg --channelID mychannel --name basic --ve
 
 `internal/peer/lifecycle/chaincode/approveformyorg.go#ApproverForMyOrg.Approve()` collects endorsements, submits the transaction for ordering and, by default, waits for it to be committed.
 
-On the peer, `core/chaincode/lifecycle/lifecycle.go#ExternalFunctions.ApproveChaincodeDefinitionForOrg()` checks the sequence number, which must equal the current one or be 1 higher. It then writes the definition and the package ID to the implicit private data collection of the organization, `_implicit_org_<MSP ID>`. As a result:
+On the peer, `core/chaincode/lifecycle/lifecycle.go#ExternalFunctions.ApproveChaincodeDefinitionForOrg()` checks the sequence number, which must be 1 higher than the current one or equal to it. If it is equal, the definition must match the committed one. The function then writes the definition and the package ID to the implicit private data collection of the organization, `_implicit_org_<MSP ID>`. As a result:
 
 * Only the peers of this organization store the original data. Other organizations see only hashes.
 * Only this organization needs to endorse.
@@ -63,7 +63,7 @@ If the transaction is valid, the definition is written to the public state of `_
 
 ### Taking Effect
 
-After the block is committed, `core/chaincode/lifecycle/cache.go#Cache.HandleStateUpdates()` updates the local cache. If this organization has approved the definition and this peer has the package installed, the chaincode starts in the background.
+While the block is being committed, `core/chaincode/lifecycle/cache.go#Cache.HandleStateUpdates()` updates the local cache. If this organization has approved the definition and this peer has the package installed, the chaincode starts in the background.
 
 An organization that has not approved cannot endorse for the chaincode, but its peers still validate and commit the related transactions. It can approve after the definition has been committed.
 
@@ -80,7 +80,7 @@ After the update, a peer stops the old package if no channel uses it any more. T
 
 ### Differences from Earlier Versions
 
-* **v2.5:** The process is the same. Channels without the `V2_0` application capability still use `peer chaincode instantiate`.
+* **v2.5:** The process is the same, but `checkcommitreadiness` has no `--inspect` flag. Channels without the `V2_0` application capability still use `peer chaincode instantiate`.
 * **v1.4:** One organization instantiates the chaincode. The identity of the submitter only has to satisfy the instantiation policy, which by default allows an admin of any organization on the channel. Other organizations do not need to approve.
 
 **The old lifecycle was removed in v3.0.** Before upgrading peers to v3.x, enable the `V2_0` or `V2_5` application capability on every channel and redeploy all chaincode with the new lifecycle.

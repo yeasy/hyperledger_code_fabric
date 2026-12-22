@@ -2,4 +2,4 @@
 
 > Source version: Fabric 1.4 and earlier
 
-This file writes the contents of directories, packages, streams, and other sources to tar archives.
+Writes the contents of directories, files, streams, and byte arrays to tar archives. It is used to package chaincode and build images.

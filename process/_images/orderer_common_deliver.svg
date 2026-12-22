@@ -1,47 +1,82 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="574" viewBox="0 0 1100 574" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif' role="img" aria-labelledby="title">
-  <title id="title">Deliver 请求的处理过程</title>
-  <rect width="1100" height="574" fill="#fff"/>
-  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">Orderer · Handler.deliverBlocks()</text>
-  <rect x="20" y="80" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="20" y="80" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="41" y="116" font-size="22" font-weight="700" fill="#984f0e">1   检查请求</text>
-  <text x="41" y="152" font-size="21" fill="#162f49">检查通道头、时间戳和</text>
-  <text x="41" y="178" font-size="21" fill="#162f49">TLS 证书绑定。</text>
-  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="219" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="219" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="255" font-size="22" font-weight="700" fill="#245aa5">2   查找通道</text>
-  <text x="41" y="291" font-size="21" fill="#162f49">找到通道，解析 SeekInfo，</text>
-  <text x="41" y="317" font-size="21" fill="#162f49">确认共识模块状态正常。</text>
-  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="358" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="20" y="358" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="41" y="394" font-size="22" font-weight="700" fill="#984f0e">3   检查权限</text>
-  <text x="41" y="430" font-size="21" fill="#162f49">按通道的读权限策略</text>
-  <text x="41" y="456" font-size="21" fill="#162f49">检查请求的签名者。</text>
-  <rect x="570" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="570" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="591" y="116" font-size="22" font-weight="700" fill="#245aa5">4   确定区块范围</text>
-  <text x="591" y="152" font-size="21" fill="#162f49">根据起止位置创建账本迭代器。</text>
-  <text x="591" y="178" font-size="21" fill="#162f49"></text>
-  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="219" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="219" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="255" font-size="22" font-weight="700" fill="#08786f">5   读取区块</text>
-  <text x="591" y="291" font-size="21" fill="#162f49">区块尚未产生时，</text>
-  <text x="591" y="317" font-size="21" fill="#162f49">等待或返回 NOT_FOUND。</text>
-  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="358" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="358" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="394" font-size="22" font-weight="700" fill="#08786f">6   复查权限并发送</text>
-  <text x="591" y="430" font-size="21" fill="#162f49">发送每个区块前重新检查权限，</text>
-  <text x="591" y="456" font-size="21" fill="#162f49">直到发完最后一个区块。</text>
-  <path d="M532 414.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
-  <path d="M20 504 H1080" stroke="#ccc"/>
-  <text x="550" y="541" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">发完全部区块后返回 SUCCESS，再读取流中的下一个请求。</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 442" width="720" height="442" role="img" aria-labelledby="orderer-common-deliver-t orderer-common-deliver-d" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" fill="#161616">
+<title id="orderer-common-deliver-t">一个 Deliver 请求的处理过程</title>
+<desc id="orderer-common-deliver-d">左侧的检查每个请求执行一次：解析请求、查找通道、确认共识模块正常、检查读权限、确定起止位置。右侧对每个区块执行一次：等待并读取下一个区块，再次检查读权限，发送区块，没有到达终点就继续下一个。到达终点后返回 SUCCESS，等待流中的下一个请求。红色表示失败时返回的状态码，返回后流随即结束。</desc>
+<defs><marker id="orderer-common-deliver-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#6F6F6F"/></marker><marker id="orderer-common-deliver-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#FA4D56"/></marker><marker id="orderer-common-deliver-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#0F62FE"/></marker></defs>
+<rect width="720" height="442" fill="#FFFFFF"/>
+<rect x="8" y="8" width="342" height="398" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="370" y="8" width="342" height="398" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<text x="20" y="29"><tspan font-weight="600">每个请求检查一次</tspan></text>
+<text x="382" y="29"><tspan font-weight="600">每个区块执行一次</tspan></text>
+<rect x="18" y="44" width="208" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="122" y="64.5" text-anchor="middle">解析请求</text>
+<text x="122" y="82.5" font-size="12.5" text-anchor="middle" fill="#525252">核对时间戳和 TLS 证书哈希</text>
+<rect x="246" y="56.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="294" y="73.3" font-size="12" text-anchor="middle">BAD_REQUEST</text>
+<path d="M226 69H245" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-deliver-r)"/>
+<path d="M122.0 94V109" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<rect x="18" y="110" width="208" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="122" y="130.5" text-anchor="middle">查找通道</text>
+<text x="122" y="148.5" font-size="12.5" text-anchor="middle" fill="#525252">跟随者视为没有该通道</text>
+<rect x="246" y="122.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="294" y="139.3" font-size="12" text-anchor="middle">NOT_FOUND</text>
+<path d="M226 135H245" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-deliver-r)"/>
+<path d="M122.0 160V175" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<rect x="18" y="176" width="208" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="122" y="196.5" text-anchor="middle">确认共识模块正常</text>
+<text x="122" y="214.5" font-size="12.5" text-anchor="middle" fill="#525252">设为 BEST_EFFORT 时跳过</text>
+<rect x="246" y="181" width="96" height="40" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="294" y="197.8" font-size="12" text-anchor="middle">SERVICE_</text>
+<text x="294" y="212.8" font-size="12" text-anchor="middle">UNAVAILABLE</text>
+<path d="M226 201H245" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-deliver-r)"/>
+<path d="M122.0 226V241" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<rect x="18" y="242" width="208" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="122" y="262.5" text-anchor="middle">检查读权限</text>
+<text x="122" y="280.5" font-size="12.5" text-anchor="middle" fill="#525252">/Channel/Readers</text>
+<rect x="246" y="254.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="294" y="271.3" font-size="12" text-anchor="middle">FORBIDDEN</text>
+<path d="M226 267H245" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-deliver-r)"/>
+<path d="M122.0 292V307" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<rect x="18" y="308" width="208" height="34" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="122" y="329.5" text-anchor="middle">确定起点和终点</text>
+<rect x="246" y="312.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="294" y="329.3" font-size="12" text-anchor="middle">BAD_REQUEST</text>
+<path d="M226 325H245" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-deliver-r)"/>
+<path d="M418 44H580L594 64L580 84H418L404 64Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="499" y="68.5" text-anchor="middle">下一个区块已产生？</text>
+<rect x="608" y="51.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="656" y="68.3" font-size="12" text-anchor="middle">NOT_FOUND</text>
+<path d="M594 64H607" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-deliver-r)"/>
+<text x="706" y="97" font-size="12" text-anchor="end" fill="#393939">没有，且 FAIL_IF_NOT_READY</text>
+<path d="M499.0 84V119" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<text x="492" y="106" font-size="12.5" text-anchor="end" fill="#393939">有，或等到产生</text>
+<rect x="404" y="120" width="190" height="34" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="499" y="141.5" text-anchor="middle">读取区块</text>
+<rect x="608" y="117" width="96" height="40" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="656" y="133.8" font-size="12" text-anchor="middle">SERVICE_</text>
+<text x="656" y="148.8" font-size="12" text-anchor="middle">UNAVAILABLE</text>
+<path d="M594 137H607" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-deliver-r)"/>
+<path d="M499.0 154V167" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<rect x="404" y="168" width="190" height="50" rx="6" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
+<text x="499" y="188.5" text-anchor="middle">再次检查读权限</text>
+<text x="499" y="206.5" font-size="12.5" text-anchor="middle" fill="#525252">证书到期或策略变化即停止</text>
+<rect x="608" y="180.5" width="96" height="25" rx="4" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="656" y="197.3" font-size="12" text-anchor="middle">FORBIDDEN</text>
+<path d="M594 193H607" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#orderer-common-deliver-r)"/>
+<path d="M499.0 218V229" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<rect x="404" y="230" width="190" height="50" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="499" y="250.5" text-anchor="middle">发送区块</text>
+<text x="499" y="268.5" font-size="12.5" text-anchor="middle" fill="#525252">完整区块，或只有区块头</text>
+<path d="M499.0 280V291" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<path d="M418 292H580L594 310L580 328H418L404 310Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="499" y="314.5" text-anchor="middle">已到终点？</text>
+<path d="M404 310H386V64H403" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<text x="395" y="304" font-size="12.5" text-anchor="middle" fill="#393939">否</text>
+<path d="M499.0 328V341" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-common-deliver-a)"/>
+<text x="506" y="340" font-size="12.5" fill="#393939">是</text>
+<rect x="404" y="342" width="190" height="46" rx="20" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="499" y="360.5" text-anchor="middle">返回 SUCCESS</text>
+<text x="499" y="378.5" font-size="12.5" text-anchor="middle" fill="#525252">等待流中的下一个请求</text>
+<path d="M122 342V362H360V64H385" fill="none" stroke="#6F6F6F" stroke-width="1.3"/>
+<rect x="16" y="418" width="18" height="14" rx="3" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="40" y="430" font-size="12.5" fill="#525252">返回该状态码后，流随即结束</text>
 </svg>

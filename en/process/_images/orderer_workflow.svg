@@ -1,54 +1,99 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="713" viewBox="0 0 1100 713" font-family='Arial, Helvetica, sans-serif' role="img" aria-labelledby="title">
-  <title id="title">How the ordering service works</title>
-  <rect width="1100" height="713" fill="#fff"/>
-  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">From Broadcast to Deliver</text>
-  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   Receive the transaction</text>
-  <text x="41" y="152" font-size="21" fill="#162f49">A client submits a transaction or a</text>
-  <text x="41" y="178" font-size="21" fill="#162f49">config update through Broadcast.</text>
-  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="219" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="20" y="219" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="41" y="255" font-size="22" font-weight="700" fill="#984f0e">2   Check the message</text>
-  <text x="41" y="291" font-size="21" fill="#162f49">Check its size, the signer’s certificate</text>
-  <text x="41" y="317" font-size="21" fill="#162f49">and the write policy of the channel.</text>
-  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="358" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="20" y="358" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="41" y="394" font-size="22" font-weight="700" fill="#08786f">3   Submit it for consensus</text>
-  <text x="41" y="430" font-size="21" fill="#162f49">Raft forwards the message to the leader.</text>
-  <text x="41" y="456" font-size="21" fill="#162f49">SmartBFT adds it to a request pool.</text>
-  <path d="M275 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="497" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="20" y="497" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="41" y="533" font-size="22" font-weight="700" fill="#08786f">4   Form a block</text>
-  <text x="41" y="569" font-size="21" fill="#162f49">The leader cuts a block by message count,</text>
-  <text x="41" y="595" font-size="21" fill="#162f49">size or waiting time.</text>
-  <rect x="570" y="80" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="80" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="116" font-size="22" font-weight="700" fill="#08786f">5   Replicate and agree</text>
-  <text x="591" y="152" font-size="21" fill="#162f49">Raft needs a majority to store the block.</text>
-  <text x="591" y="178" font-size="21" fill="#162f49">SmartBFT needs a quorum of signatures.</text>
-  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="219" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="570" y="219" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="591" y="255" font-size="22" font-weight="700" fill="#245aa5">6   Write to the ledger</text>
-  <text x="591" y="291" font-size="21" fill="#162f49">Each orderer appends the block to</text>
-  <text x="591" y="317" font-size="21" fill="#162f49">its own ledger.</text>
-  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="358" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="570" y="358" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="591" y="394" font-size="22" font-weight="700" fill="#245aa5">7   Deliver the block</text>
-  <text x="591" y="430" font-size="21" fill="#162f49">Peers pull blocks through Deliver, then</text>
-  <text x="591" y="456" font-size="21" fill="#162f49">validate and commit them.</text>
-  <path d="M532 553.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
-  <path d="M20 643 H1080" stroke="#ccc"/>
-  <text x="550" y="680" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">The ordering service fixes the order. It neither runs chaincode nor checks endorsement policies.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 522" width="720" height="522" role="img" aria-labelledby="orderer-workflow-t orderer-workflow-d" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#161616">
+<title id="orderer-workflow-t">The path of a transaction on Raft and SmartBFT channels</title>
+<desc id="orderer-workflow-d">Two columns compare a Raft channel with 3 nodes and a SmartBFT channel with 4 nodes. Raft: the transaction goes to one node, which forwards it to the leader. The leader builds a block and replicates it. The block is committed once a majority has stored it, and the other nodes do not check its contents. Each node adds its own signature when it writes the block, and the silent node catches up later. A peer pulls blocks from one node. SmartBFT: the transaction goes to every node and needs 3 acceptances. Every node verifies the block built by the leader, and the block is committed once 3 nodes agree. The block carries the signatures of 3 nodes. A peer pulls blocks from one node and block headers from the others.</desc>
+<defs><marker id="orderer-workflow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#6F6F6F"/></marker><marker id="orderer-workflow-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#FA4D56"/></marker><marker id="orderer-workflow-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#0F62FE"/></marker></defs>
+<rect width="720" height="522" fill="#FFFFFF"/>
+<rect x="8" y="70" width="704" height="100" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="8" y="178" width="704" height="72" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="8" y="258" width="704" height="72" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="8" y="338" width="704" height="74" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="8" y="420" width="704" height="92" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<path d="M406 70V512" stroke="#C6C6C6" stroke-dasharray="2 3"/>
+<rect x="104" y="10" width="292" height="50" rx="6" fill="#F7F8FA" stroke="#8D8D8D" stroke-width="1"/>
+<text x="250" y="30.5" font-weight="600" text-anchor="middle">Raft channel</text>
+<text x="250" y="48.5" font-size="12.5" text-anchor="middle" fill="#525252">3 nodes, tolerates 1 crash</text>
+<rect x="416" y="10" width="292" height="50" rx="6" fill="#F7F8FA" stroke="#8D8D8D" stroke-width="1"/>
+<text x="562" y="30.5" font-weight="600" text-anchor="middle">SmartBFT channel</text>
+<text x="562" y="48.5" font-size="12.5" text-anchor="middle" fill="#525252">4 nodes, tolerates 1 crash or malicious node</text>
+<text x="18" y="125" font-weight="600">Submit</text>
+<text x="18" y="219" font-weight="600">Build block</text>
+<text x="18" y="299" font-weight="600">Agree</text>
+<text x="18" y="380" font-weight="600">Write ledger</text>
+<text x="18" y="471" font-weight="600">Pull blocks</text>
+<rect x="122" y="80" width="256" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="250" y="98.5" text-anchor="middle">Client or Gateway</text>
+<text x="250" y="116.5" font-size="12.5" text-anchor="middle" fill="#525252">sends to one node, tries the next on failure</text>
+<path d="M140 126V187" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-workflow-a)"/>
+<rect x="109" y="188" width="62" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="140" y="207.5" text-anchor="middle">Node 1</text>
+<rect x="219" y="188" width="62" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="250" y="207.5" text-anchor="middle">Leader</text>
+<rect x="329" y="188" width="62" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="360" y="207.5" text-anchor="middle">Node 3</text>
+<path d="M171 203H218" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-workflow-a)"/>
+<text x="195" y="197" font-size="12.5" text-anchor="middle" fill="#525252">forward</text>
+<text x="250" y="238" font-size="12.5" text-anchor="middle" fill="#393939">leader cuts a block and replicates it</text>
+<rect x="109" y="268" width="62" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="140" y="287.5" font-size="13" text-anchor="middle">stored</text>
+<rect x="219" y="268" width="62" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="250" y="287.5" font-size="13" text-anchor="middle">stored</text>
+<rect x="329" y="268" width="62" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="360" y="287.5" font-size="13" text-anchor="middle">silent</text>
+<text x="250" y="318" font-size="12.5" text-anchor="middle" fill="#393939">commits once 2 of 3 store it, contents unchecked</text>
+<path d="M109 353A31 7 0 0 1 171 353V375A31 7 0 0 1 109 375Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/><path d="M109 353A31 7 0 0 0 171 353" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="140" y="372" text-anchor="middle">Ledger</text>
+<path d="M219 353A31 7 0 0 1 281 353V375A31 7 0 0 1 219 375Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/><path d="M219 353A31 7 0 0 0 281 353" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="250" y="372" text-anchor="middle">Ledger</text>
+<path d="M329 353A31 7 0 0 1 391 353V375A31 7 0 0 1 329 375Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1" stroke-dasharray="4 3"/><path d="M329 353A31 7 0 0 0 391 353" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="360" y="372" font-size="12.5" text-anchor="middle">later</text>
+<text x="250" y="402" font-size="12.5" text-anchor="middle" fill="#393939">each node adds its own signature</text>
+<rect x="122" y="457" width="256" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="250" y="475.5" text-anchor="middle">Peer checks signatures</text>
+<text x="250" y="493.5" font-size="12.5" text-anchor="middle" fill="#525252">the sample policy needs 1 orderer signature</text>
+<path d="M140 420V456" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-workflow-a)"/>
+<text x="147" y="442" font-size="12.5" fill="#393939">blocks</text>
+<rect x="434" y="80" width="256" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="562" y="98.5" text-anchor="middle">Client or Gateway</text>
+<text x="562" y="116.5" font-size="12.5" text-anchor="middle" fill="#525252">sends to all nodes, needs 3 acceptances</text>
+<path d="M451 126V187" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-workflow-a)"/>
+<rect x="420" y="188" width="62" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="451" y="207.5" text-anchor="middle">Node 1</text>
+<path d="M525 126V187" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-workflow-a)"/>
+<rect x="494" y="188" width="62" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="525" y="207.5" text-anchor="middle">Leader</text>
+<path d="M599 126V187" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-workflow-a)"/>
+<rect x="568" y="188" width="62" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="599" y="207.5" text-anchor="middle">Node 3</text>
+<path d="M673 126V187" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-workflow-a)"/>
+<rect x="642" y="188" width="62" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="673" y="207.5" text-anchor="middle">Node 4</text>
+<text x="562" y="238" font-size="12.5" text-anchor="middle" fill="#393939">leader builds a block from its request pool</text>
+<rect x="420" y="268" width="62" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="451" y="287.5" font-size="13" text-anchor="middle">agrees</text>
+<rect x="494" y="268" width="62" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="525" y="287.5" font-size="13" text-anchor="middle">agrees</text>
+<rect x="568" y="268" width="62" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="599" y="287.5" font-size="13" text-anchor="middle">agrees</text>
+<rect x="642" y="268" width="62" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="673" y="287.5" font-size="13" text-anchor="middle">silent</text>
+<text x="562" y="318" font-size="12.5" text-anchor="middle" fill="#393939">nodes verify it, commits once 3 of 4 agree</text>
+<path d="M420 353A31 7 0 0 1 482 353V375A31 7 0 0 1 420 375Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/><path d="M420 353A31 7 0 0 0 482 353" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="451" y="372" text-anchor="middle">Ledger</text>
+<path d="M494 353A31 7 0 0 1 556 353V375A31 7 0 0 1 494 375Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/><path d="M494 353A31 7 0 0 0 556 353" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="525" y="372" text-anchor="middle">Ledger</text>
+<path d="M568 353A31 7 0 0 1 630 353V375A31 7 0 0 1 568 375Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/><path d="M568 353A31 7 0 0 0 630 353" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="599" y="372" text-anchor="middle">Ledger</text>
+<path d="M642 353A31 7 0 0 1 704 353V375A31 7 0 0 1 642 375Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1" stroke-dasharray="4 3"/><path d="M642 353A31 7 0 0 0 704 353" fill="none" stroke="#A8A8A8" stroke-width="1"/>
+<text x="673" y="372" font-size="12.5" text-anchor="middle">later</text>
+<text x="562" y="402" font-size="12.5" text-anchor="middle" fill="#393939">the block carries 3 node signatures</text>
+<rect x="434" y="457" width="256" height="46" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="562" y="475.5" text-anchor="middle">Peer checks signatures</text>
+<text x="562" y="493.5" font-size="12.5" text-anchor="middle" fill="#525252">the policy needs 3 orderer signatures</text>
+<path d="M451 420V456" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#orderer-workflow-a)"/>
+<text x="458" y="442" font-size="12.5" fill="#393939">blocks</text>
+<path d="M525 420V456" fill="none" stroke="#6F6F6F" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#orderer-workflow-a)"/>
+<path d="M599 420V456" fill="none" stroke="#6F6F6F" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#orderer-workflow-a)"/>
+<path d="M673 420V456" fill="none" stroke="#6F6F6F" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#orderer-workflow-a)"/>
+<rect x="570.938" y="429.5" width="56.125" height="17.5" fill="#F7F8FA"/>
+<text x="599" y="442" font-size="12.5" text-anchor="middle" fill="#393939">headers</text>
 </svg>

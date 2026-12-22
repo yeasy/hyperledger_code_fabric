@@ -2,19 +2,18 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-mspSecurityAdvisor：使用peer MSP实现SecurityAdvisor接口。
+mspSecurityAdvisor 基于 MSP 实现 SecurityAdvisor 接口。
 
 #### NewSecurityAdvisor
 
-创建一个mspSecurityAdvisor实例。
+创建一个 mspSecurityAdvisor 实例。
 
 #### OrgByPeerIdentity
 
-返回peerIdentity的组织的身份OrgIdentityType。
+返回 peerIdentity 所属组织的标识（OrgIdentityType），即 MSP ID。
 
-* 先与本地msp进行比对，获得本地反序列化实例GetLocalDeserializer，对peerIdentity反序列化。如果没有报错，则认为local MSP成功反序列化了，调用GetMSPIdentifier返回OrgIdentityType。
+* 先用本地 MSP 的反序列化器解析 peerIdentity，成功则返回其 MSP ID；
+* 否则依次用各通道的反序列化器解析，返回第一个成功结果的 MSP ID；
+* 都失败时返回 nil。
 
-* 上面一步没有校验成功，则调用GetChannelDeserializers获得chainID和对应的IdentityDeserializer，然后使用反序列化实例deserializer进行peerIdentity反序列化，判断反序列化是否成功，成功则调用GetMSPIdentifier返回OrgIdentityType。
-
-
-
+该方法不验证身份是否有效，调用者需要自行验证。

@@ -2,16 +2,16 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Builds the fabric-order image.
+Builds the fabric-orderer image.
 
 The Dockerfile.in file contains the following:
 
-```sh
-FROM hyperledger/fabric-runtime:_TAG_
-ENV ORDERER_CFG_PATH /etc/hyperledger/fabric
-RUN mkdir -p /var/hyperledger/db /etc/hyperledger/fabric
+```dockerfile
+FROM _BASE_NS_/fabric-baseos:_BASE_TAG_
+ENV FABRIC_CFG_PATH /etc/hyperledger/fabric
+RUN mkdir -p /var/hyperledger/production $FABRIC_CFG_PATH
 COPY payload/orderer /usr/local/bin
-COPY payload/orderer.yaml $ORDERER_CFG_PATH
+ADD payload/sampleconfig.tar.bz2 $FABRIC_CFG_PATH/
 EXPOSE 7050
-CMD orderer
+CMD ["orderer"]
 ```

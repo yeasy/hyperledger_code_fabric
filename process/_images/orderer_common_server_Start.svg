@@ -1,61 +1,72 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="713" viewBox="0 0 1100 713" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif' role="img" aria-labelledby="title">
-  <title id="title">Orderer 节点启动过程</title>
-  <rect width="1100" height="713" fill="#fff"/>
-  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">Orderer · Main()</text>
-  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   读取配置</text>
-  <text x="41" y="152" font-size="21" fill="#162f49">解析命令行，加载 orderer.yaml，</text>
-  <text x="41" y="178" font-size="21" fill="#162f49">初始化日志。</text>
-  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="219" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="219" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="255" font-size="22" font-weight="700" fill="#245aa5">2   加载节点身份</text>
-  <text x="41" y="291" font-size="21" fill="#162f49">从本地 MSP 取得默认签名身份。</text>
-  <text x="41" y="317" font-size="21" fill="#162f49"></text>
-  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="358" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="358" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="394" font-size="22" font-weight="700" fill="#245aa5">3   启动运维服务</text>
-  <text x="41" y="430" font-size="21" fill="#162f49">提供指标、健康检查和</text>
-  <text x="41" y="456" font-size="21" fill="#162f49">日志级别管理。</text>
-  <path d="M275 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="497" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="20" y="497" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="41" y="533" font-size="22" font-weight="700" fill="#984f0e">4   打开账本</text>
-  <text x="41" y="569" font-size="21" fill="#162f49">创建账本工厂，</text>
-  <text x="41" y="595" font-size="21" fill="#162f49">确认不存在系统通道。</text>
-  <rect x="570" y="80" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="80" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="116" font-size="22" font-weight="700" fill="#08786f">5   准备集群通信</text>
-  <text x="591" y="152" font-size="21" fill="#162f49">确定集群监听方式，</text>
-  <text x="591" y="178" font-size="21" fill="#162f49">创建连接其他节点的拨号器。</text>
-  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="219" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="219" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="255" font-size="22" font-weight="700" fill="#08786f">6   恢复通道</text>
-  <text x="591" y="291" font-size="21" fill="#162f49">创建 Registrar 和共识插件，</text>
-  <text x="591" y="317" font-size="21" fill="#162f49">启动本节点已加入的通道。</text>
-  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="358" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="570" y="358" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="591" y="394" font-size="22" font-weight="700" fill="#245aa5">7   启动管理服务</text>
-  <text x="591" y="430" font-size="21" fill="#162f49">提供通道参与 API，</text>
-  <text x="591" y="456" font-size="21" fill="#162f49">用于加入和移除通道。</text>
-  <path d="M825 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="497" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="570" y="497" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="591" y="533" font-size="22" font-weight="700" fill="#245aa5">8   提供排序服务</text>
-  <text x="591" y="569" font-size="21" fill="#162f49">注册 AtomicBroadcast，</text>
-  <text x="591" y="595" font-size="21" fill="#162f49">开始处理 Broadcast 和 Deliver。</text>
-  <path d="M532 553.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
-  <path d="M20 643 H1080" stroke="#ccc"/>
-  <text x="550" y="680" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">节点启动时可以没有任何通道，之后再通过管理服务加入。</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 401" width="720" height="401" role="img" aria-labelledby="orderer-common-server-Start-t orderer-common-server-Start-d" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" fill="#161616">
+<title id="orderer-common-server-Start-t">排序节点启动时各接口何时可用</title>
+<desc id="orderer-common-server-Start-d">启动分五个阶段。运维服务在第一阶段启动，全程可以访问。客户端 gRPC 端口在第一阶段开始监听，到最后才处理请求。集群通信在第三阶段创建，各通道在第四阶段逐个恢复为共识节点或跟随者，管理服务在最后阶段启动。各阶段都有使启动中止的情况。</desc>
+<defs><marker id="orderer-common-server-Start-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#6F6F6F"/></marker><marker id="orderer-common-server-Start-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#FA4D56"/></marker><marker id="orderer-common-server-Start-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#0F62FE"/></marker></defs>
+<rect width="720" height="401" fill="#FFFFFF"/>
+<path d="M8 112H712" stroke="#E8EAED"/>
+<path d="M8 164H712" stroke="#E8EAED"/>
+<path d="M8 216H712" stroke="#E8EAED"/>
+<path d="M8 268H712" stroke="#E8EAED"/>
+<path d="M8 320H712" stroke="#E8EAED"/>
+<path d="M122 54V391" stroke="#DDE1E6" stroke-dasharray="2 3"/>
+<path d="M240 54V391" stroke="#DDE1E6" stroke-dasharray="2 3"/>
+<path d="M358 54V391" stroke="#DDE1E6" stroke-dasharray="2 3"/>
+<path d="M476 54V391" stroke="#DDE1E6" stroke-dasharray="2 3"/>
+<path d="M594 54V391" stroke="#DDE1E6" stroke-dasharray="2 3"/>
+<path d="M712 54V391" stroke="#DDE1E6" stroke-dasharray="2 3"/>
+<rect x="124" y="10" width="114" height="40" rx="6" fill="#F7F8FA" stroke="#8D8D8D" stroke-width="1"/>
+<text x="181" y="35" font-size="13.5" font-weight="600" text-anchor="middle">准备节点</text>
+<rect x="242" y="10" width="114" height="40" rx="6" fill="#F7F8FA" stroke="#8D8D8D" stroke-width="1"/>
+<text x="299" y="35" font-size="13.5" font-weight="600" text-anchor="middle">打开账本</text>
+<rect x="360" y="10" width="114" height="40" rx="6" fill="#F7F8FA" stroke="#8D8D8D" stroke-width="1"/>
+<text x="417" y="35" font-size="13.5" font-weight="600" text-anchor="middle">准备集群通信</text>
+<rect x="478" y="10" width="114" height="40" rx="6" fill="#F7F8FA" stroke="#8D8D8D" stroke-width="1"/>
+<text x="535" y="35" font-size="13.5" font-weight="600" text-anchor="middle">恢复通道</text>
+<rect x="596" y="10" width="114" height="40" rx="6" fill="#F7F8FA" stroke="#8D8D8D" stroke-width="1"/>
+<text x="653" y="35" font-size="13.5" font-weight="600" text-anchor="middle">对外提供服务</text>
+<text x="12" y="83" font-weight="600">运维服务</text>
+<text x="12" y="101" font-size="12.5" fill="#525252">示例端口 8443</text>
+<rect x="177.1" y="65" width="532.9" height="42" rx="6" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
+<text x="443.55" y="90.5" font-size="13" text-anchor="middle">可以访问指标、健康检查和日志级别</text>
+<text x="12" y="135" font-weight="600">客户端接口</text>
+<text x="12" y="153" font-size="12.5" fill="#525252">示例端口 7050</text>
+<rect x="177.1" y="117" width="468" height="42" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="411.1" y="142.5" font-size="13" text-anchor="middle">端口已监听，不处理请求</text>
+<rect x="649.1" y="117" width="60.9" height="42" rx="6" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
+<text x="679.55" y="142.5" font-size="13" text-anchor="middle">可用</text>
+<text x="12" y="187" font-weight="600">集群通信</text>
+<text x="12" y="205" font-size="12.5" fill="#525252">共用或单独端口</text>
+<rect x="383.6" y="169" width="261.5" height="42" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="514.35" y="194.5" font-size="13" text-anchor="middle">已创建，不处理请求</text>
+<rect x="649.1" y="169" width="60.9" height="42" rx="6" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
+<text x="679.55" y="194.5" font-size="13" text-anchor="middle">可用</text>
+<text x="12" y="239" font-weight="600">各通道</text>
+<text x="12" y="257" font-size="12.5" fill="#525252">Registrar</text>
+<rect x="478" y="221" width="114" height="42" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="535" y="246.5" font-size="13" text-anchor="middle">逐个恢复</text>
+<rect x="596" y="221" width="114" height="42" rx="6" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
+<text x="653" y="246.5" font-size="13" text-anchor="middle">全部运行</text>
+<text x="12" y="291" font-weight="600">管理服务</text>
+<text x="12" y="309" font-size="12.5" fill="#525252">示例端口 9443</text>
+<rect x="607.8" y="273" width="102.2" height="42" rx="6" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
+<text x="658.9" y="298.5" font-size="13" text-anchor="middle">可以加入通道</text>
+<text x="12" y="348" font-weight="600">启动中止</text>
+<text x="12" y="366" font-size="12.5" fill="#525252">出现以下情况时</text>
+<rect x="124" y="326" width="114" height="65" rx="6" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="181" y="346" font-size="12.5" text-anchor="middle">配置无法解析</text>
+<text x="181" y="363" font-size="12.5" text-anchor="middle">没有签名身份</text>
+<text x="181" y="380" font-size="12.5" text-anchor="middle">端口被占用</text>
+<rect x="242" y="326" width="114" height="65" rx="6" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="299" y="354.5" font-size="12.5" text-anchor="middle">启动方式为 file</text>
+<text x="299" y="371.5" font-size="12.5" text-anchor="middle">存在系统通道</text>
+<rect x="360" y="326" width="114" height="65" rx="6" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="417" y="346" font-size="12.5" text-anchor="middle">集群参数不全</text>
+<text x="417" y="363" font-size="12.5" text-anchor="middle">共用端口但</text>
+<text x="417" y="380" font-size="12.5" text-anchor="middle">未启用 TLS</text>
+<rect x="478" y="326" width="114" height="65" rx="6" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="535" y="354.5" font-size="12.5" text-anchor="middle">任一通道</text>
+<text x="535" y="371.5" font-size="12.5" text-anchor="middle">无法恢复</text>
+<rect x="596" y="326" width="114" height="65" rx="6" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="653" y="354.5" font-size="12.5" text-anchor="middle">管理服务</text>
+<text x="653" y="371.5" font-size="12.5" text-anchor="middle">无法启动</text>
 </svg>

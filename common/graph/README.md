@@ -2,4 +2,4 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-为正在实现的资源控制树提供拓扑支持。
+提供图和树结构，`common/policies/inquire` 和 `discovery/endorsement` 用其计算满足策略的主体组合和节点组合。

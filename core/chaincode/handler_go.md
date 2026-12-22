@@ -2,168 +2,86 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-主要提供：
-
-* Handler 结构体：对所关联的链码容器进行相应，内部有一个状态机。
-* HandleChaincodeStream\(\) 方法：对外提供初始化的 Handler 结构体，并进入循环，不断接收来自链码容器的消息。
+实现 Peer 侧的 Handler 结构，处理链码发来的消息。
 
 #### Handler 结构体
 
-Peer 侧会为每一个 chaincode 维护一个 Handler 结构，具体响应所绑定的 chaincode 容器过来的各种消息，通过内部状态机进行处理。
-
-Handler 结构实现了 MessageHandler 接口，主要提供一个 `HandleMessage(msg *pb.ChaincodeMessage) error` 方法，作为处理各个消息的入口方法。
+Peer 为每个链码连接维护一个 Handler。主要字段如下（省略了用于检查权限、访问账本等的依赖接口）。
 
 ```go
 type Handler struct {
-	sync.RWMutex
-	//peer to shim grpc serializer. User only in serialSend
-	serialLock  sync.Mutex
-	ChatStream  ccintf.ChaincodeStream
-	FSM         *fsm.FSM
-	ChaincodeID *pb.ChaincodeID
-	ccInstance  *sysccprovider.ChaincodeInstance
+	// Keepalive specifies the interval at which keep-alive messages are sent.
+	Keepalive time.Duration
+	// Registry is used to track active handlers.
+	Registry Registry
+	// TXContexts is a collection of TransactionContext instances
+	// that are accessed by channel name and transaction ID.
+	TXContexts ContextRegistry
+	// ...
 
-	chaincodeSupport *ChaincodeSupport
-	registered       bool
-	readyNotify      chan bool
-	// Map of tx txid to either invoke tx. Each tx will be
-	// added prior to execute and remove when done execute
-	txCtxs map[string]*transactionContext
-
-	txidMap map[string]bool
-
-	// used to do Send after making sure the state transition is complete
-	nextState chan *nextStateInfo
+	// state holds the current handler state. It will be created, established, or
+	// ready.
+	state State
+	// chaincodeID holds the ID of the chaincode that registered with the peer.
+	chaincodeID *pb.ChaincodeID
+	// serialLock is used to serialize sends across the grpc chat stream.
+	serialLock sync.Mutex
+	// chatStream is the bidirectional grpc stream used to communicate with the
+	// chaincode instance.
+	chatStream ccintf.ChaincodeStream
+	// errChan is used to communicate errors from the async send to the receive loop
+	errChan chan error
+	// ...
 }
 ```
 
-chaincode 容器启动后，会调用到服务端的 Register\(\) 方法，该方法进一步调用到 HandleChaincodeStream\(\)，创建 Handler 结构体，进入接收消息循环。
+链码启动后，通过 gRPC 调用 Peer 的 `Register()` 方法，进一步调用 `HandleChaincodeStream()`，创建 Handler 并进入 `ProcessStream()` 消息循环。
+
+#### ProcessStream() 主消息循环
+
+该方法在单独的协程中从链码的消息流接收消息，在主循环中依次处理。主循环代码如下（省略了日志和接收错误的处理）：
 
 ```go
-// HandleChaincodeStream Main loop for handling the associated Chaincode stream
-func HandleChaincodeStream(chaincodeSupport *ChaincodeSupport, ctxt context.Context, stream ccintf.ChaincodeStream) error {
-    deadline, ok := ctxt.Deadline()
-    chaincodeLogger.Debugf("Current context deadline = %s, ok = %v", deadline, ok)
-    handler := newChaincodeSupportHandler(chaincodeSupport, stream)
-    return handler.processStream()
-}
-```
-
-newChaincodeSupportHandler 方法中会初始化 FSM。
-
-之后，调用 handler.processStream\(\) 进入对来自 chaincode 容器消息处理的主循环。
-
-#### handler.processStream\(\) 主消息循环
-
-Peer 侧维护一个到 cc 的双向流，循环处理消息。主要在 `func (handler *Handler) processStream() error` 方法中（cc 到 peer 注册后会自动调用到该方法）。
-
-主循环过程代码如下：
-
-```go
-    for {
-		in = nil
-		err = nil
-		nsInfo = nil
-		if recv {
-			recv = false
-			go func() {
-				var in2 *pb.ChaincodeMessage
-				in2, err = handler.ChatStream.Recv()
-				msgAvail <- in2
-			}()
-		}
+	for {
 		select {
-		case sendErr := <-errc:
-			if sendErr != nil {
-				return sendErr
-			}
-			//send was successful, just continue
-			continue
-		case in = <-msgAvail:
-			// Defer the deregistering of the this handler.
-			if err == io.EOF {
-				err = errors.Wrapf(err, "received EOF, ending chaincode support stream")
-				chaincodeLogger.Debugf("%+v", err)
-				return err
-			} else if err != nil {
-				chaincodeLogger.Errorf("Error handling chaincode support stream: %+v", err)
-				return err
-			} else if in == nil {
-				err = errors.New("received nil message, ending chaincode support stream")
-				chaincodeLogger.Debugf("%+v", err)
-				return err
-			}
-			chaincodeLogger.Debugf("[%s]Received message %s from shim", shorttxid(in.Txid), in.Type.String())
-			if in.Type.String() == pb.ChaincodeMessage_ERROR.String() {
-				chaincodeLogger.Errorf("Got error: %s", string(in.Payload))
+		case rmsg := <-msgAvail:
+			switch {
+			// ... return on EOF, receive error, or nil message
+			default:
+				err := h.handleMessage(rmsg.msg)
+				if err != nil {
+					err = errors.WithMessage(err, "error handling message, ending stream")
+					return err
+				}
+
+				go receiveMessage()
 			}
 
-			// we can spin off another Recv again
-			recv = true
-
-			if in.Type == pb.ChaincodeMessage_KEEPALIVE {
-				chaincodeLogger.Debug("Received KEEPALIVE Response")
-				// Received a keep alive message, we don't do anything with it for now
-				// and it does not touch the state machine
-				continue
-			}
-		case nsInfo = <-handler.nextState:
-			in = nsInfo.msg
-			if in == nil {
-				err = errors.New("next state nil message, ending chaincode support stream")
-				chaincodeLogger.Debugf("%+v", err)
-				return err
-			}
-			chaincodeLogger.Debugf("[%s]Move state message %s", shorttxid(in.Txid), in.Type.String())
-		case <-handler.waitForKeepaliveTimer():
-			if handler.chaincodeSupport.keepalive <= 0 {
-				chaincodeLogger.Errorf("Invalid select: keepalive not on (keepalive=%d)", handler.chaincodeSupport.keepalive)
-				continue
-			}
-
-			//if no error message from serialSend, KEEPALIVE happy, and don't care about error
-			//(maybe it'll work later)
-			handler.serialSendAsync(&pb.ChaincodeMessage{Type: pb.ChaincodeMessage_KEEPALIVE}, nil)
-			continue
-		}
-
-		err = handler.handleMessage(in)
-		if err != nil {
-			err = errors.WithMessage(err, "error handling message, ending stream")
-			chaincodeLogger.Errorf("[%s] %+v", shorttxid(in.Txid), err)
+		case sendErr := <-h.errChan:
+			err := errors.Wrapf(sendErr, "received error while sending message, ending chaincode support stream")
 			return err
-		}
-
-		if nsInfo != nil && nsInfo.sendToCC {
-			chaincodeLogger.Debugf("[%s]sending state message %s", shorttxid(in.Txid), in.Type.String())
-			//ready messages are sent sync
-			if nsInfo.sendSync {
-				if in.Type.String() != pb.ChaincodeMessage_READY.String() {
-					panic(fmt.Sprintf("[%s]Sync send can only be for READY state %s\n", shorttxid(in.Txid), in.Type.String()))
-				}
-				if err = handler.serialSend(in); err != nil {
-					return errors.WithMessage(err, fmt.Sprintf("[%s]error sending ready  message, ending stream:", shorttxid(in.Txid)))
-				}
-			} else {
-				//if error bail in select
-				handler.serialSendAsync(in, errc)
-			}
+		case <-keepaliveCh:
+			h.serialSendAsync(&pb.ChaincodeMessage{Type: pb.ChaincodeMessage_KEEPALIVE})
+			continue
 		}
 	}
 ```
 
-首先是利用 select 结构尝试读取各种消息。包括：
+select 语句等待三类事件：
 
-* `case in = <-msgAvail`：从 cc 侧读取到请求消息；
-* `case nsInfo = <-handler.nextState`：读取切换到下个状态的附加消息。
-* `case <-handler.waitForKeepaliveTimer()`：定期发出心跳刷新消息。
+* `msgAvail`：收到链码的消息，交给 `handleMessage()` 处理，然后继续接收下一条。
+* `h.errChan`：异步发送消息失败，结束循环。
+* `keepaliveCh`：定期发送心跳消息。只有配置了 `chaincode.keepalive` 才会触发，示例配置为 0，即不发送。
 
-读取到合法消息后，会分别调用 `handler.HandleMessage(in)` 处理 cc 消息；以及检查状态切换消息（仅允许消息类型为 READY，意味着此时 cc 在正常运行状态），是否要发送给 cc 侧（sendToCC 为 True）。
+#### handleMessage() 处理消息
 
-#### FSM
+早期版本用有限状态机（FSM）处理消息，1.4.12 改用 state 字段和 switch 语句。收到的 KEEPALIVE 消息直接忽略，其他消息根据当前状态处理：
 
-定义的状态、事件主要在 `func newChaincodeSupportHandler(chaincodeSupport *ChaincodeSupport, peerChatStream ccintf.ChaincodeStream) *Handler` 方法中。
+* created：只接受 REGISTER 消息。`HandleRegister()` 在 HandlerRegistry 中登记该链码，回复 REGISTERED 后进入 established 状态，再发送 READY 并进入 ready 状态。
+* ready：收到 COMPLETED 或 ERROR 消息，说明链码执行结束，通知正在等待结果的 `Execute()` 方法。收到 GET\_STATE、PUT\_STATE、INVOKE\_CHAINCODE 等请求，则启动协程，由 `HandleTransaction()` 检查交易上下文并调用对应的 HandleXXX 方法，再把 RESPONSE 或 ERROR 消息发回链码。
 
-一般对应 GET\_STATE、GET\_STATE\_BY\_RANGE 等简单事件，调用 handleXXX 方法。
+不符合当前状态的消息会使消息循环返回错误，连接随之关闭。
 
-PUT\_STATE、DEL\_STATE、INVOKE\_CHAINCODE 三个事件，则会触发 enterBusyState\(\) 方法。
+#### Execute() 执行链码
+
+为交易创建上下文，向链码发送 INIT 或 TRANSACTION 消息，然后等待执行结果。执行超时或连接断开时返回错误。

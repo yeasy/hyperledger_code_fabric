@@ -2,26 +2,19 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-主要定义了三个策略相关接口和实现了这三个接口的结构。
+定义策略相关的接口和策略管理器 ManagerImpl。主要接口包括：
 
+* Policy：判断一组签名是否满足策略。
+* Provider：根据序列化的策略创建 Policy。
+* Manager：按名称查找策略，按路径查找子管理器。
 * ChannelPolicyManagerGetter：获取指定通道的策略管理器。
-* Manager：一个通道相关策略的管理器。
-* Proposer：负责处理策略更新的相关操作。
 
-ManagerImpl 结构实现了这三个接口，成为策略相关操作的主要入口结构。
+ManagerImpl 结构实现了 Manager 接口，与通道配置中的组一一对应。查找的策略不存在时，GetPolicy 返回一个总是拒绝的策略和 false。
 
 ```go
 type ManagerImpl struct {
-	parent        *ManagerImpl
-	basePath      string
-	fqPrefix      string
-	providers     map[int32]Provider
-	config        *policyConfig
-	pendingConfig map[interface{}]*policyConfig
-	pendingLock   sync.RWMutex
-
-	// SuppressSanityLogMessages when set to true will prevent the sanity checking log
-	// messages.  Useful for novel cases like channel templates
-	SuppressSanityLogMessages bool
+	path     string // The group level path
+	policies map[string]Policy
+	managers map[string]*ManagerImpl
 }
 ```

@@ -2,7 +2,7 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-判断消息是否过期的过滤器。
+检查消息签名者的身份（证书）是否过期的过滤器。
 
 ```go
 type expirationRejectRule struct {
@@ -12,4 +12,4 @@ type expirationRejectRule struct {
 
 #### Apply
 
-从消息envelope中取出identity，判断identity标识是否过期。
+从消息 Envelope 中取出签名者的身份，如果证书已过期则返回错误。仅当通道的 Orderer 能力支持 ExpirationCheck 时才执行检查。

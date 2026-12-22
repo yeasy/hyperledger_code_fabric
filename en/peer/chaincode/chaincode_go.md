@@ -2,13 +2,12 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Initializes and registers chaincode subcommands.
+Initializes and registers the chaincode subcommands.
 
-#### Cmd\(cf \_ChaincodeCmdFactory\) \_cobra.Command
+#### Cmd(cf \*ChaincodeCmdFactory) \*cobra.Command
 
-Registers the chaincode subcommands install\|instantiate\|invoke\|package\|query\|signpackage\|upgrade\|list.
-This function runs when the parent command, peer, registers its subcommands. See mainCmd.AddCommand\(\) in peer/main.go.
+Registers the chaincode subcommands install, instantiate, invoke, list, package, query, signpackage, and upgrade. peer/main.go calls this function when it registers the chaincode command.
 
-#### init\(\)
+#### init()
 
-Initializes flag variables for the chaincode subcommands and assigns default values to many of them. When a command runs, the argument values supplied on the command line replace the corresponding variable values. All these variables are global variables defined in this file.
+Calls `resetFlags()` to define the flags of the subcommands and their default values. For example, `-l` defaults to golang and `-c` to {}. The values are kept in global variables in this file, and values given on the command line override the defaults.

@@ -2,27 +2,14 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Handles the `peer chaincode query` command by querying a variable in the specified chaincode.
+Handles the `peer chaincode query` command, which calls a chaincode and prints the result it returns.
 
 For example,
 
 ```bash
-peer chaincode query -n test_cc -c '{"Args":["query","a"]}'
+peer chaincode query -C mychannel -n test_cc -c '{"Args":["query","a"]}'
 ```
 
-The command calls chaincodeQuery.
+The handler, `chaincodeQuery()`, calls `InitCmdFactory()` to initialize EndorserClient, Signer, and other structures. It then calls `chaincodeInvokeOrQuery()`, which is described in [common.go](common_go.md).
 
-It first calls InitCmdFactory to initialize Endosermentclient, Signer, and other structures. This step is similar for all chaincode subcommands, though some initialize different structures.
-
-It then calls chaincodeInvokeOrQuery.
-
-chaincodeInvokeOrQuery performs the following main steps.
-
-* Generates a ChaincodeSpec (CS).
-* Generates a ChaincodeInvocationSpec (CIS) from the CS, chainID, signing identity, and other information.
-* Generates a Proposal from the CIS and signs it.
-* Uses endorserClient to send the signed proposal to the specified peer.
-* On success, receives a ProposalResponse and prints proposalResp.Response.Payload.
-
-
-Note the difference between invoke and query. A query returns the result and does not need to create a SignedTx or send it to the orderer.
+Unlike invoke, query creates no transaction and does not connect to the orderer. It only prints the result returned by one peer. Even if the chaincode writes data, the ledger is not changed.

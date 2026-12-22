@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 604" width="720" height="604" role="img" aria-labelledby="mspconfig-t mspconfig-d" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#161616">
+<title id="mspconfig-t">How MSP directory files map to the configuration structure</title>
+<desc id="mspconfig-d">Folders and files of the MSP directory are on the left; the FabricMSPConfig fields they fill are on the right. cacerts and signcerts must not be empty. The private key is not copied into the configuration: BCCSP finds it in keystore by the signing certificate.</desc>
+<defs><marker id="mspconfig-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#6F6F6F"/></marker><marker id="mspconfig-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#FA4D56"/></marker></defs>
+<rect width="720" height="604" fill="#FFFFFF"/>
+<rect x="8" y="8" width="308" height="588" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="384" y="8" width="328" height="528" rx="8" fill="#F7F8FA" stroke="#A8A8A8"/>
+<rect x="394" y="70" width="308" height="456" rx="6" fill="#FFFFFF" stroke="#A8A8A8"/>
+<text x="20" y="29" font-weight="600">MSP directory</text>
+<text x="20" y="49" font-size="12.5" fill="#525252">set by peer.mspConfigPath</text>
+<text x="20" y="68" font-size="12.5" fill="#525252">dashed items are not in this directory</text>
+<text x="396" y="29" font-weight="600">MSPConfig</text>
+<rect x="394" y="38" width="308" height="26" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="404" y="55.5"><tspan>Type</tspan><tspan font-size="12.5" fill="#525252" dx="8">FABRIC</tspan></text>
+<text x="404" y="89"><tspan font-size="12.5" fill="#525252">Config</tspan><tspan font-weight="600" dx="8">FabricMSPConfig</tspan></text>
+<rect x="20" y="106" width="284" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="30" y="125.8" font-size="13">peer.localMspId</text>
+<text x="294" y="125.8" font-size="12.5" text-anchor="end" fill="#525252">set in core.yaml</text>
+<rect x="404" y="106" width="288" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="414" y="125.8"><tspan>Name</tspan></text>
+<path d="M304 121H403" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#mspconfig-a)"/>
+<rect x="20" y="144" width="284" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="30" y="163.8" font-size="13">cacerts/</text>
+<text x="294" y="163.8" font-size="12.5" text-anchor="end" fill="#525252">root CA certs, required</text>
+<rect x="404" y="144" width="288" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="414" y="163.8"><tspan>RootCerts</tspan></text>
+<path d="M304 159H403" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#mspconfig-a)"/>
+<rect x="20" y="182" width="284" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="30" y="201.8" font-size="13">intermediatecerts/</text>
+<text x="294" y="201.8" font-size="12.5" text-anchor="end" fill="#525252">intermediate certs</text>
+<rect x="404" y="182" width="288" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="414" y="201.8"><tspan>IntermediateCerts</tspan></text>
+<path d="M304 197H403" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#mspconfig-a)"/>
+<rect x="20" y="220" width="284" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="30" y="239.8" font-size="13">admincerts/</text>
+<text x="294" y="239.8" font-size="12.5" text-anchor="end" fill="#525252">admin certs</text>
+<rect x="404" y="220" width="288" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="414" y="239.8"><tspan>Admins</tspan></text>
+<path d="M304 235H403" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#mspconfig-a)"/>
+<rect x="20" y="258" width="284" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="30" y="277.8" font-size="13">crls/</text>
+<text x="294" y="277.8" font-size="12.5" text-anchor="end" fill="#525252">revocation lists</text>
+<rect x="404" y="258" width="288" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="414" y="277.8"><tspan>RevocationList</tspan></text>
+<path d="M304 273H403" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#mspconfig-a)"/>
+<rect x="20" y="296" width="284" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="30" y="315.8" font-size="13">signcerts/</text>
+<text x="294" y="315.8" font-size="12.5" text-anchor="end" fill="#525252">signing cert, required</text>
+<rect x="404" y="296" width="288" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="414" y="315.8"><tspan>SigningIdentity.PublicSigner</tspan><tspan font-size="12.5" fill="#525252" dx="8">first one</tspan></text>
+<path d="M304 311H403" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#mspconfig-a)"/>
+<rect x="20" y="334" width="284" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="30" y="353.8" font-size="13">tlscacerts/</text>
+<text x="294" y="353.8" font-size="12.5" text-anchor="end" fill="#525252">TLS root certs</text>
+<rect x="404" y="334" width="288" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="414" y="353.8"><tspan>TlsRootCerts</tspan></text>
+<path d="M304 349H403" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#mspconfig-a)"/>
+<rect x="20" y="372" width="284" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="30" y="391.8" font-size="13">tlsintermediatecerts/</text>
+<text x="294" y="391.8" font-size="12.5" text-anchor="end" fill="#525252">TLS intermediates</text>
+<rect x="404" y="372" width="288" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="414" y="391.8"><tspan>TlsIntermediateCerts</tspan></text>
+<path d="M304 387H403" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#mspconfig-a)"/>
+<rect x="20" y="410" width="284" height="68" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="30" y="448.8" font-size="13">config.yaml</text>
+<text x="294" y="448.8" font-size="12.5" text-anchor="end" fill="#525252">OU rules</text>
+<rect x="404" y="410" width="288" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="414" y="429.8"><tspan>OrganizationalUnitIdentifiers</tspan></text>
+<path d="M304 444H350V425H403" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#mspconfig-a)"/>
+<rect x="404" y="448" width="288" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="414" y="467.8"><tspan>FabricNodeOus</tspan></text>
+<path d="M350 444V463H403" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#mspconfig-a)"/>
+<rect x="20" y="486" width="284" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="30" y="505.8" font-size="13">Hard-coded</text>
+<text x="294" y="505.8" font-size="12.5" text-anchor="end" fill="#525252">SHA2, SHA256</text>
+<rect x="404" y="486" width="288" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="414" y="505.8"><tspan>CryptoConfig</tspan></text>
+<path d="M304 501H403" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#mspconfig-a)"/>
+<rect x="20" y="554" width="284" height="30" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="30" y="573.8" font-size="13">keystore/</text>
+<text x="294" y="573.8" font-size="12.5" text-anchor="end" fill="#525252">private key</text>
+<path d="M304 569H393" fill="none" stroke="#6F6F6F" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#mspconfig-a)"/>
+<rect x="394" y="544" width="308" height="50" rx="6" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
+<text x="404" y="563" font-size="13">Not in the config; kept by BCCSP</text>
+<text x="404" y="581" font-size="12.5" fill="#525252">looked up by the key identifier (SKI)</text>
+</svg>

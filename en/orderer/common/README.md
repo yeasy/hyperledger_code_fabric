@@ -2,4 +2,4 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Common functions.
+Shared orderer modules, including the server entry point, configuration loading, message processing, block cutting, and multichannel management.

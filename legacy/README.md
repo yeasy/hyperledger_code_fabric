@@ -13,9 +13,11 @@ Fabric 从 2.0 起多次调整目录结构，许多文件已经移动、改名�
 | `bccsp` | `fabric-lib-go` 仓库的 `bccsp` |
 | `common/flogging`、`common/metrics` | `fabric-lib-go` 仓库的 `common` |
 | `common/localmsp` | 已移除，由 `msp` 直接提供签名身份 |
-| `common/tools` | `internal` 和 `cmd`；`protolator` 移到 `fabric-config` 仓库，`idemixgen` 已移除 |
+| `common/tools` | `internal` 和 `cmd`；`protolator` 移到 `fabric-config` 仓库，`idemixgen` 移到 `IBM/idemix` 仓库 |
 | `core/chaincode/shim` | `fabric-chaincode-go` 仓库 |
 | `core/comm` | `internal/pkg/comm` |
-| `orderer/consensus/kafka` | 已移除 |
+| `examples` | 已移除，示例见 `fabric-samples` 仓库 |
+| `idemix` | `IBM/idemix` 仓库 |
+| `orderer/consensus/kafka`、`orderer/consensus/solo`、`token` | 已移除 |
 | `peer` | `internal/peer` 和 `cmd/peer` |
-| `protos` | `fabric-protos` 仓库；辅助函数位于 `protoutil` |
+| `protos` | `fabric-protos` 仓库，生成的 Go 代码位于 `fabric-protos-go-apiv2` 仓库；辅助函数位于 `protoutil` |

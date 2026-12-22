@@ -2,50 +2,44 @@
 
 > Source version: Fabric 1.4 and earlier
 
-This file primarily implements ChaincodeSupport, the main peer-side data structure for chaincode support. The peer initializes an instance of this struct at startup.
+This file mainly implements ChaincodeSupport, the main data structure for managing chaincode on the peer side. The peer creates it at startup.
 
 ```go
 type ChaincodeSupport struct {
-	ca                accesscontrol.CA
-	auth              accesscontrol.Authenticator
-	runningChaincodes *runningChaincodes
-	peerAddress       string
-	ccStartupTimeout  time.Duration
-	peerNetworkID     string
-	peerID            string
-	keepalive         time.Duration
-	chaincodeLogLevel string
-	shimLogLevel      string
-	logFormat         string
-	executetimeout    time.Duration
-	userRunsCC        bool
-	peerTLS           bool
+	Keepalive        time.Duration
+	ExecuteTimeout   time.Duration
+	UserRunsCC       bool
+	Runtime          Runtime
+	ACLProvider      ACLProvider
+	HandlerRegistry  *HandlerRegistry
+	Launcher         Launcher
+	SystemCCProvider sysccprovider.SystemChaincodeProvider
+	Lifecycle        Lifecycle
+	appConfig        ApplicationConfigRetriever
+	HandlerMetrics   *HandlerMetrics
+	LaunchMetrics    *LaunchMetrics
 }
 ```
 
-The runningChaincodes struct plays a central role. It uses chaincodeMap to track handlers for all associated chaincode containers. Each container has a corresponding handler in the map once it starts.
+The handlers map in HandlerRegistry holds the Handler of each registered chaincode. Its key is "chaincode name:version". The launching map records the chaincodes that have been launched, so that several requests do not start the same chaincode at the same time.
 
 ```go
-// runningChaincodes contains maps of chaincodeIDs to their chaincodeRTEs
-type runningChaincodes struct {
-    sync.RWMutex
-    // chaincode environment for each chaincode
-    chaincodeMap map[string]*chaincodeRTEnv
+type HandlerRegistry struct {
+	allowUnsolicitedRegistration bool // from cs.userRunsCC
 
-    //mark the starting of launch of a chaincode so multiple requests
-    //do not attempt to start the chaincode at the same time
-    launchStarted map[string]bool
-}
-
-type chaincodeRTEnv struct {
-    handler *Handler
+	mutex     sync.Mutex              // lock covering handlers and launching
+	handlers  map[string]*Handler     // chaincode cname to associated handler
+	launching map[string]*LaunchState // launching chaincodes to LaunchState
 }
 ```
+
+Only in development mode (UserRunsCC is true) does the peer accept a registration from a chaincode that it did not start itself.
 
 The main methods are:
 
-* `Execute(ctxt context.Context, cccid *ccprovider.CCContext, msg *pb.ChaincodeMessage, timeout time.Duration) (*pb.ChaincodeMessage, error)` executes a transaction on the chaincode side.
-* `HandleChaincodeStream(ctxt context.Context, stream ccintf.ChaincodeStream) error` handles the message stream from a chaincode container.
-* `Launch(context context.Context, cccid *ccprovider.CCContext, spec interface{}) (*pb.ChaincodeID, *pb.ChaincodeInput, error)` starts a chaincode container and waits for it to register.
-* `Register(stream pb.ChaincodeSupport_RegisterServer) error` creates and initializes the peer-side Handler for the chaincode.
-* `Stop(context context.Context, cccid *ccprovider.CCContext, cds *pb.ChaincodeDeploymentSpec) error` stops a chaincode container.
+* `Execute(txParams *ccprovider.TransactionParams, cccid *ccprovider.CCContext, input *pb.ChaincodeInput) (*pb.Response, *pb.ChaincodeEvent, error)` executes a chaincode and returns the response and the chaincode event. It starts the chaincode first if it is not running. It returns an error if execution takes longer than `chaincode.executetimeout`, which is 30 seconds in the sample configuration.
+* `ExecuteLegacyInit()` starts the chaincode and runs its `Init()` method during instantiation or upgrade.
+* `Launch(chainID, chaincodeName, chaincodeVersion string, qe ledger.QueryExecutor) (*Handler, error)` returns the Handler of a chaincode. If the chaincode is not running, it starts the chaincode and waits for it to register, for up to `chaincode.startuptimeout`, which is 300 seconds in the sample configuration.
+* `Register(stream pb.ChaincodeSupport_RegisterServer) error` is the gRPC service method through which a chaincode connects to the peer. It calls `HandleChaincodeStream()`.
+* `HandleChaincodeStream(stream ccintf.ChaincodeStream) error` creates a Handler for the message stream of a chaincode and processes messages in a loop until the connection ends.
+* `Stop(ccci *ccprovider.ChaincodeContainerInfo) error` stops a chaincode.

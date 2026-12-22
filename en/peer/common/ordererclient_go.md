@@ -2,24 +2,24 @@
 
 > Source version: Fabric 1.4 and earlier
 
-OrdererClient implements the operations used to communicate with an orderer.
+OrdererClient wraps communication with an orderer.
 
 #### NewOrdererClientFromEnv
 
-Creates an OrdererClient using settings from the configuration file.
+Creates an OrdererClient from the configuration.
 
-* Calls configFromEnv to retrieve the orderer settings from the global configuration through viper.
-* Calls NewGRPCClient to create a GRPCClient from the settings.
-* Builds and returns an OrdererClient using the gRPC client and the remaining settings.
+* Calls `configFromEnv()` to read the orderer settings.
+* Calls `NewGRPCClient()` to create a GRPCClient.
+* Builds an OrdererClient from the GRPCClient, the address, and the other settings.
 
 #### Broadcast
 
-Calls NewConnection with the orderer address, then uses the connection to create a gRPC stream with NewClientStream. Returns an AtomicBroadcast\_BroadcastClient.
+Connects to the orderer address, opens a Broadcast stream on the AtomicBroadcast service, and returns an AtomicBroadcast\_BroadcastClient.
 
 #### Deliver
 
-Calls NewConnection with the orderer address, then uses the connection to create a gRPC stream with NewClientStream. Returns an AtomicBroadcast\_DeliverClient.
+Connects to the orderer address, opens a Deliver stream on the AtomicBroadcast service, and returns an AtomicBroadcast\_DeliverClient.
 
 #### Certificate
 
-Returns the TLS credentials if the server requires authentication.
+Returns the client TLS certificate, or an empty certificate if none is configured.

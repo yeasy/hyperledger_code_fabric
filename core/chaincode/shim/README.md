@@ -2,9 +2,10 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-shim 包可以让 chaincode 代码跟 ledger 进行交互。
+链码使用 shim 包与 Peer 交互。
 
-比较重要的 ChaincodeStub 结构，提供了用户 chaincode 代码跟 ledger 进行交互的一系列方法，例如 PutState 与 GetState 来写入和查询链上键值对的状态。
+其中最重要的是 ChaincodeStub 结构，它提供了一系列供链码调用的方法，例如用 PutState 和 GetState 写入和查询键值对。
 
-
-用户链码 --> ChaincodeStub --> Handler -----ChaincodeMessage -----> Peer
+```text
+用户链码 --> ChaincodeStub --> Handler --(ChaincodeMessage)--> Peer
+```

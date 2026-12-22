@@ -4,7 +4,9 @@
 
 Each channel has its own ledger on a peer, made up of several stores. **The block files and the private data store are the sources of data. The other stores can normally be rebuilt from them.** Channels joined from a snapshot are an exception, because the peer does not have the earlier blocks. For the order of writes, see [How a Peer Commits a Block](peer_commit.md). This chapter explains how data is stored, queried and recovered.
 
-![Ledger stores and recovery](_images/ledger_stores.svg)
+The diagram uses a stop while committing block 99 as an example and shows where each store gets the missing data after a restart.
+
+![How each store recovers after a stop in the middle of a write](_images/ledger_stores.svg)
 
 ### Locations
 
@@ -53,14 +55,14 @@ Private data has its own namespaces: `<chaincode>$$p<collection>` for the data a
 |---|---|---|
 | Runs | Inside the peer process | As a separate process, accessed over HTTP |
 | Rich queries | Not supported | Supported for JSON values |
-| Keys | Any bytes | Valid UTF-8 strings that are not empty and do not start with `_` |
+| Limits on keys | Non-empty UTF-8 strings | Non-empty UTF-8 strings that do not start with `_` |
 | Use it for | Queries by key or key range | Queries by field |
 
 If queries by key are enough, choose GoLevelDB. With CouchDB, each namespace has its own database. The peer uses bulk requests and a cache (`cacheSize`) to reduce the number of requests.
 
 Rich queries should have indexes. Put the index files in `META-INF/statedb/couchdb/indexes` in the chaincode package. `core/ledger/kvledger/txmgmt/privacyenabledstate/db.go#DB.HandleChaincodeDeploy()` creates them once the chaincode is installed on the peer, approved by its organization and committed. A failure is only logged and does not stop the chaincode.
 
-**Rich queries are not protected against phantom reads.** At commit, the peer checks whether the returned keys have changed, but it does not run the query again, so new matching keys are not detected. Range queries are checked again. If a transaction writes data based on a rich query, the chaincode must make sure in some other way that the result is still valid.
+**Rich queries are not protected against phantom reads.** For the reason, see [How a Peer Commits a Block](peer_commit.md). If a transaction writes data based on a rich query, the chaincode must make sure in some other way that the result is still valid.
 
 Never change data in CouchDB directly. The state would then differ from that of other peers.
 
@@ -91,7 +93,7 @@ A block is written to several stores in turn, so a crash can leave them at diffe
 
 1. Compare the heights of the state and history databases with that of the block files.
 2. If a database is behind, read the missing blocks from the files and apply them again. Private data comes from the private data store.
-3. If a database is ahead of the block files, refuse to open the ledger and ask the operator to drop the database. This usually means that the ledger was rolled back but the old database was not dropped. The peer still starts, but the channel is not available.
+3. If a database is ahead of the block files, refuse to open the ledger and ask the operator to drop the database. The usual cause is CouchDB: `peer node rollback` and `reset` do not drop its state databases, so you must drop them yourself. The peer still starts, but the channel is not available.
 
 Rebuilding uses the same process. `peer node rebuild-dbs` deletes the stores that can be rebuilt, and the next start processes every block again. With many blocks, this takes a long time. The command refuses to run if any channel was joined from a snapshot, because the peer does not have the earlier blocks.
 
@@ -122,4 +124,4 @@ A snapshot has no blocks, history or private data. Organizations can compare the
 ### Differences from Earlier Versions
 
 * **v2.5:** The storage layout is essentially the same. `PurgePrivateData` was introduced in v2.5.
-* **v1.4:** There are no snapshots. The state database, history database and block index use different formats. When upgrading from v1.4, run `peer node upgrade-dbs`, after which the peer rebuilds them.
+* **v1.4:** There are no snapshots. The state database, history database and block index use different formats. When upgrading from v1.4 to v2.x, run `peer node upgrade-dbs`, after which the peer rebuilds them.

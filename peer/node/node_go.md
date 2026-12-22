@@ -2,17 +2,15 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-node 子命令进一步支持 start、status 等子命令。
+注册 node 的 4 个子命令。
 
-```golang
+```go
 // Cmd returns the cobra command for Node
 func Cmd() *cobra.Command {
-    nodeCmd.AddCommand(startCmd())
-    nodeCmd.AddCommand(statusCmd())
-
-    return nodeCmd
+	nodeCmd.AddCommand(startCmd())
+	nodeCmd.AddCommand(statusCmd())
+	nodeCmd.AddCommand(resetCmd())
+	nodeCmd.AddCommand(rollbackCmd())
+	return nodeCmd
 }
 ```
-
-
-

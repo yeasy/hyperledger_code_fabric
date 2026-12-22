@@ -11,16 +11,16 @@
 调用依次经过以下函数：
 
 1. `core/endorser/support.go#SupportImpl.Execute()` 用装饰器处理链码输入。
-2. `core/chaincode/chaincode_support.go#ChaincodeSupport.Invoke()` 确定链码包，确保链码已经启动。
+2. `core/chaincode/chaincode_support.go#ChaincodeSupport.Invoke()` 用 `CheckInvocation()` 确定链码包，再用 `Launch()` 确保链码已经启动。
 3. `core/chaincode/handler.go#Handler.Execute()` 建立交易上下文，把消息发给链码，等待结果。
 
 交易上下文（`TransactionContext`）保存交易模拟器、历史查询器和提案，用通道 ID 和交易 ID 标识。因此，同一个链码连接可以同时处理多笔交易。
 
-消息类型通常为 `TRANSACTION`，对应链码的 `Invoke()` 方法。链码定义要求初始化时，每个新版本的第一次调用必须指定 `--isInit`，消息类型为 `INIT`，对应 `Init()` 方法。
+消息类型通常为 `TRANSACTION`，对应链码的 `Invoke()` 方法。链码定义要求初始化时，每个新版本的第一次调用必须设置 `IsInit`（命令行参数为 `--isInit`），消息类型为 `INIT`，对应 `Init()` 方法。
 
 ### 处理链码请求
 
-链码每次读写状态，都会向 Peer 发送一条消息，并等待响应。`Handler` 收到消息后，由 `HandleTransaction()` 找到交易上下文，再调用对应的函数：
+除批量接口外，链码每次读写状态，都会向 Peer 发送一条消息，并等待响应。`Handler` 收到消息后，由 `HandleTransaction()` 找到交易上下文，再调用对应的函数：
 
 | 操作 | 消息类型 | 处理函数 |
 |---|---|---|
@@ -39,7 +39,7 @@
 
 * **同一笔交易中，读取不到尚未提交的写入。** `GetState()` 返回的始终是已提交的值。
 * 每笔交易同一时间只能有一个未完成的请求，不能在多个协程中并发读写状态。
-* 每次读写都有一次网络往返。需要访问大量键时，应使用批量接口：链码调用 `StartWriteBatch()` 后，写入会先在本地累积，再一起发送；`GetMultipleStates()` 一次读取多个键。
+* 每次读写都有一次网络往返。需要访问大量键时，应使用批量接口：链码调用 `StartWriteBatch()` 后，写入会先在本地累积，再一起发送；`GetMultipleStates()` 一次读取多个键。Peer 没有启用 `chaincode.runtimeParams` 中的相应开关时，仍会逐个发送。
 * 查询结果分批返回，每批最多 100 条，总数受 `ledger.state.totalQueryLimit` 限制。
 
 ### 调用其他链码
@@ -72,7 +72,7 @@
 
 ### 与早期版本的差异
 
-* **v2.5：** 没有批量读写消息，这两项功能从 v3.1 开始提供。
+* **v2.5：** 没有批量读写，这两项功能从 v3.1 开始提供，链码需使用 `fabric-chaincode-go` v2.2.0 或更高版本。
 * **v1.4：** 不支持清除私有数据。
 
 v1.4 的完整分析见 [`v1.4` 分支](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/process/peer_callChaincode.md)。

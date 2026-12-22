@@ -2,39 +2,40 @@
 
 > Source version: Fabric 1.4 and earlier
 
-The entry point for `peer channel` commands.
-
-Supports subcommands such as create\|fetch\|join\|list\|update\|signconfigtx\|getinfo.
+The entry point for the `peer channel` command. It registers seven subcommands. `AddFlags()` adds the common orderer-related arguments.
 
 ```go
 // Cmd returns the cobra command for Node
 func Cmd(cf *ChannelCmdFactory) *cobra.Command {
+	AddFlags(channelCmd)
 
-    AddFlags(channelCmd)
-    channelCmd.AddCommand(createCmd(cf))
-    channelCmd.AddCommand(fetchCmd(cf))
-    channelCmd.AddCommand(joinCmd(cf))
-    channelCmd.AddCommand(listCmd(cf))
-    channelCmd.AddCommand(updateCmd(cf))
-    channelCmd.AddCommand(signconfigtxCmd(cf))
-    channelCmd.AddCommand(getinfoCmd(cf))
+	channelCmd.AddCommand(createCmd(cf))
+	channelCmd.AddCommand(fetchCmd(cf))
+	channelCmd.AddCommand(joinCmd(cf))
+	channelCmd.AddCommand(listCmd(cf))
+	channelCmd.AddCommand(updateCmd(cf))
+	channelCmd.AddCommand(signconfigtxCmd(cf))
+	channelCmd.AddCommand(getinfoCmd(cf))
 
-    return channelCmd
+	return channelCmd
 }
 ```
 
 #### InitCmdFactory
 
-All channel subcommands first call InitCmdFactory to perform the necessary initialization and create a ChannelCmdFactory tailored to the command's requirements.
+Each subcommand first calls InitCmdFactory, which creates the clients the command needs and stores them in a ChannelCmdFactory.
 
 ```go
 type ChannelCmdFactory struct {
-    EndorserClient   pb.EndorserClient
-    Signer           msp.SigningIdentity
-    BroadcastClient  common.BroadcastClient
-    DeliverClient    deliverClientIntf
-    BroadcastFactory BroadcastClientFactory
+	EndorserClient   pb.EndorserClient
+	Signer           msp.SigningIdentity
+	BroadcastClient  common.BroadcastClient
+	DeliverClient    deliverClientIntf
+	BroadcastFactory BroadcastClientFactory
 }
 ```
 
-InitCmdFactory calls GetDefaultSignerFnc to create the signer and sets BroadcastFactory, which provides a BroadcastClient. For join and list, it calls GetEndorserClientFnc to create an EndorserClient that communicates with the endorser. For create and fetch, it calls newDeliverClient to obtain a DeliverClient that communicates with the orderer.
+* Signer is the signing identity of the local MSP. It is always created.
+* BroadcastFactory is a function that creates a BroadcastClient. create and update call it before sending a transaction.
+* EndorserClient connects to the peer's endorser service. join, list, and getinfo use it.
+* DeliverClient gets blocks. It connects to the orderer for create, update, and fetch with `-o`, and to the peer for fetch without `-o`.

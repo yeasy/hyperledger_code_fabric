@@ -2,25 +2,24 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-OrdererClient，描述了跟orderer通信的各种功能实现。
+OrdererClient 封装与 orderer 的通信。
 
 #### NewOrdererClientFromEnv
 
-根据配置文件配置，创建一个OrdererClient。
+根据配置创建 OrdererClient。
 
-* 调用configFromEnv，使用配置组件viper获得全局配置中orderer各种配置。
-* NewGRPCClient根据配置创建一个GRPCClient
-* 根据grpc clinet和获得的其它配置信息构建OrdererClient返回
+* 调用 `configFromEnv()` 读取 orderer 相关配置；
+* 调用 `NewGRPCClient()` 创建 GRPCClient；
+* 用 GRPCClient 和地址等配置构造 OrdererClient。
 
 #### Broadcast
 
-使用orderer address创建一个新的NewConnection，然后使用这个connection构造grpc NewClientStream，返回AtomicBroadcast\_BroadcastClient。
+连接 orderer 地址，打开 AtomicBroadcast 服务的 Broadcast 流，返回 AtomicBroadcast\_BroadcastClient。
 
 #### Deliver
 
-使用orderer address创建一个新的NewConnection，然后使用这个connection构造grpc NewClientStream，返回AtomicBroadcast\_DeliverClient。
+连接 orderer 地址，打开 AtomicBroadcast 服务的 Deliver 流，返回 AtomicBroadcast\_DeliverClient。
 
 #### Certificate
 
-如果服务端需要进行认证，返回tls认证信息
-
+返回客户端 TLS 证书。没有配置时返回空证书。

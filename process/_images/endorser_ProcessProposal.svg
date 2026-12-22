@@ -1,61 +1,75 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="713" viewBox="0 0 1100 713" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif' role="img" aria-labelledby="title">
-  <title id="title">Peer 提案背书过程</title>
-  <rect width="1100" height="713" fill="#fff"/>
-  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">Peer · Endorser.ProcessProposal()</text>
-  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   通过认证过滤器</text>
-  <text x="41" y="152" font-size="21" fill="#162f49">检查客户端证书是否过期，</text>
-  <text x="41" y="178" font-size="21" fill="#162f49">提案时间戳是否在允许范围内。</text>
-  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="219" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="219" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="255" font-size="22" font-weight="700" fill="#245aa5">2   解析提案</text>
-  <text x="41" y="291" font-size="21" fill="#162f49">取出通道头、签名头、链码名称</text>
-  <text x="41" y="317" font-size="21" fill="#162f49">和调用参数，计算提案哈希。</text>
-  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="358" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="20" y="358" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="41" y="394" font-size="22" font-weight="700" fill="#984f0e">3   检查提案</text>
-  <text x="41" y="430" font-size="21" fill="#162f49">检查格式、交易 ID、身份和签名。</text>
-  <text x="41" y="456" font-size="21" fill="#162f49">指定通道时，再检查重复交易和 ACL。</text>
-  <path d="M275 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="497" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="497" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="533" font-size="22" font-weight="700" fill="#245aa5">4   获取交易模拟器</text>
-  <text x="41" y="569" font-size="21" fill="#162f49">指定通道时，获取交易模拟器</text>
-  <text x="41" y="595" font-size="21" fill="#162f49">和历史查询器。</text>
-  <rect x="570" y="80" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="80" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="116" font-size="22" font-weight="700" fill="#08786f">5   查询链码定义</text>
-  <text x="591" y="152" font-size="21" fill="#162f49">优先查询 _lifecycle，</text>
-  <text x="591" y="178" font-size="21" fill="#162f49">没有定义时查询 lscc。</text>
-  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="219" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="219" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="255" font-size="22" font-weight="700" fill="#08786f">6   运行链码</text>
-  <text x="591" y="291" font-size="21" fill="#162f49">必要时启动链码，发送交易，</text>
-  <text x="591" y="317" font-size="21" fill="#162f49">由模拟器记录读写集。</text>
-  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="358" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="358" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="394" font-size="22" font-weight="700" fill="#08786f">7   收集结果</text>
-  <text x="591" y="430" font-size="21" fill="#162f49">取出读写集。写入私有数据时，</text>
-  <text x="591" y="456" font-size="21" fill="#162f49">先分发给有权限的节点。</text>
-  <path d="M825 473 V486" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 495 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="497" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="497" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="533" font-size="22" font-weight="700" fill="#08786f">8   签名并返回</text>
-  <text x="591" y="569" font-size="21" fill="#162f49">由背书插件对结果签名，</text>
-  <text x="591" y="595" font-size="21" fill="#162f49">把提案响应返回给客户端。</text>
-  <path d="M532 553.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
-  <path d="M20 643 H1080" stroke="#ccc"/>
-  <text x="550" y="680" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">链码返回的状态码不低于 400，或提案未指定通道时，响应不含背书签名。背书不修改账本。</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 646" width="720" height="646" role="img" aria-labelledby="endorser-ProcessProposal-t endorser-ProcessProposal-d" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" fill="#161616">
+<title id="endorser-ProcessProposal-t">提案的处理步骤和各种返回结果</title>
+<desc id="endorser-ProcessProposal-d">左侧为处理步骤，右侧为各步可能提前返回的结果。过滤器拒绝，或提案解析、检查失败时，gRPC 返回错误。通道不存在、模拟执行或签名出错时，gRPC 调用成功，响应的状态码为 500。从获取模拟器到取出读写集期间持有读锁，qscc 和 cscc 不使用模拟器。链码返回的状态码不低于 500 时，返回链码响应和响应载荷；为 400 至 499 时只返回链码响应；两者都没有背书签名。低于 400 时由背书插件签名，返回完整的响应。</desc>
+<defs><marker id="endorser-ProcessProposal-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#6F6F6F"/></marker><marker id="endorser-ProcessProposal-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#FA4D56"/></marker><marker id="endorser-ProcessProposal-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#0F62FE"/></marker></defs>
+<rect width="720" height="646" fill="#FFFFFF"/>
+<rect x="8" y="150" width="352" height="218" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="24" y="8" width="320" height="48" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="184" y="27.5" text-anchor="middle">通过认证过滤器</text>
+<text x="184" y="45.5" font-size="12.5" text-anchor="middle" fill="#525252">证书未过期，时间戳偏差在允许范围内</text>
+<path d="M184.0 56V71" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#endorser-ProcessProposal-a)"/>
+<rect x="24" y="72" width="320" height="62" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="184" y="98.5" text-anchor="middle">解析并检查提案</text>
+<text x="184" y="116.5" font-size="12.5" text-anchor="middle" fill="#525252">签名、交易 ID、通道写权限</text>
+<path d="M184.0 134V185" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#endorser-ProcessProposal-a)"/>
+<text x="20" y="171" font-weight="600">持有读锁</text>
+<text x="350" y="171" font-size="12.5" text-anchor="end" fill="#525252">状态数据库的更新需等待</text>
+<rect x="24" y="186" width="320" height="66" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="184" y="205.5" text-anchor="middle">获取交易模拟器，查询链码定义</text>
+<text x="184" y="223.5" font-size="12.5" text-anchor="middle" fill="#525252">确认本组织已批准，本节点已安装</text>
+<text x="184" y="241.5" font-size="12.5" text-anchor="middle" fill="#525252">qscc 和 cscc 不使用模拟器</text>
+<path d="M184.0 252V265" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#endorser-ProcessProposal-a)"/>
+<rect x="24" y="266" width="320" height="48" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="184" y="285.5" text-anchor="middle">运行链码</text>
+<text x="184" y="303.5" font-size="12.5" text-anchor="middle" fill="#525252">写入只记录在读写集中，不改变账本</text>
+<path d="M184.0 314V325" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#endorser-ProcessProposal-a)"/>
+<rect x="24" y="326" width="320" height="34" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="184" y="347.5" text-anchor="middle">取出读写集，释放读锁</text>
+<path d="M184.0 360V383" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#endorser-ProcessProposal-a)"/>
+<rect x="24" y="384" width="320" height="48" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="184" y="403.5" text-anchor="middle">分发私有数据</text>
+<text x="184" y="421.5" font-size="12.5" text-anchor="middle" fill="#525252">交易没有写入私有数据时跳过</text>
+<path d="M184.0 432V447" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#endorser-ProcessProposal-a)"/>
+<path d="M38 448H330L344 468L330 488H38L24 468Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="184" y="472.5" text-anchor="middle">链码返回的状态码？</text>
+<path d="M184.0 488V513" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#endorser-ProcessProposal-a)"/>
+<text x="192" y="505" font-size="12.5" fill="#393939">低于 400</text>
+<rect x="24" y="514" width="320" height="48" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="184" y="533.5" text-anchor="middle">背书插件签名</text>
+<text x="184" y="551.5" font-size="12.5" text-anchor="middle" fill="#525252">对响应载荷和本节点身份签名</text>
+<path d="M184.0 562V585" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#endorser-ProcessProposal-a)"/>
+<rect x="24" y="586" width="320" height="50" rx="20" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
+<text x="184" y="606.5" text-anchor="middle">返回响应、载荷和背书签名</text>
+<text x="184" y="624.5" font-size="12.5" text-anchor="middle" fill="#525252">只有这种结果可以用来组装交易</text>
+<rect x="466" y="8" width="246" height="90" rx="6" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="589" y="48.5" text-anchor="middle">gRPC 返回错误</text>
+<text x="589" y="66.5" font-size="12.5" text-anchor="middle" fill="#525252">没有提案响应</text>
+<path d="M344 32H465" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#endorser-ProcessProposal-r)"/>
+<text x="408" y="26" font-size="12.5" text-anchor="middle" fill="#393939">被拒绝</text>
+<path d="M344 84H465" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#endorser-ProcessProposal-r)"/>
+<text x="408" y="78" font-size="12.5" text-anchor="middle" fill="#393939">检查失败</text>
+<rect x="466" y="108" width="246" height="324" rx="6" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="589" y="265.5" text-anchor="middle">gRPC 成功，状态码为 500</text>
+<text x="589" y="283.5" font-size="12.5" text-anchor="middle" fill="#525252">附错误信息，没有背书签名</text>
+<path d="M344 122H465" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#endorser-ProcessProposal-r)"/>
+<text x="408" y="116" font-size="12.5" text-anchor="middle" fill="#393939">通道不存在</text>
+<path d="M344 219H465" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#endorser-ProcessProposal-r)"/>
+<text x="408" y="213" font-size="12.5" text-anchor="middle" fill="#393939">出错</text>
+<path d="M344 290H465" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#endorser-ProcessProposal-r)"/>
+<text x="408" y="284" font-size="12.5" text-anchor="middle" fill="#393939">执行失败</text>
+<path d="M344 408H465" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#endorser-ProcessProposal-r)"/>
+<text x="408" y="402" font-size="12.5" text-anchor="middle" fill="#393939">分发失败</text>
+<path d="M344 468H465" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#endorser-ProcessProposal-r)"/>
+<text x="408" y="462" font-size="12.5" text-anchor="middle" fill="#393939">不低于 500</text>
+<rect x="466" y="442" width="246" height="46" rx="6" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="589" y="460.5" text-anchor="middle">链码响应和响应载荷</text>
+<text x="589" y="478.5" font-size="12.5" text-anchor="middle" fill="#525252">没有背书签名</text>
+<path d="M337 478H378V517H465" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#endorser-ProcessProposal-r)"/>
+<text x="422" y="511" font-size="12.5" text-anchor="middle" fill="#393939">400–499</text>
+<rect x="466" y="496" width="246" height="46" rx="6" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="589" y="514.5" text-anchor="middle">只有链码响应</text>
+<text x="589" y="532.5" font-size="12.5" text-anchor="middle" fill="#525252">没有背书签名</text>
+<rect x="466" y="550" width="246" height="30" rx="6" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="589" y="569.5" font-size="13" text-anchor="middle">签名出错：同样返回状态码 500</text>
+<path d="M344 555H400V565H465" fill="none" stroke="#FA4D56" stroke-width="1.3" marker-end="url(#endorser-ProcessProposal-r)"/>
 </svg>

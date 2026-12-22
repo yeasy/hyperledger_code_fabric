@@ -2,12 +2,12 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Defines the Consenter interface.
+Defines the Consenter interface for consensus modules.
 
-```golang
+```go
 type Consenter interface {
 	HandleChain(support ConsenterSupport, metadata *cb.Metadata) (Chain, error)
 }
 ```
 
-Initializes a static chain structure, such as ordererconsensus.kafka.chainImpl.
+HandleChain creates and returns a Chain object for the specified channel, such as the chainImpl struct in the `orderer/consensus/kafka` package.

@@ -2,13 +2,10 @@
 
 > Source version: Fabric 1.4 and earlier
 
-The entry point for the `peer channel` signconfigtx command.
+The entry point for the `peer channel signconfigtx` command.
 
-The command handler, sign, first calls InitCmdFactory for initialization. It then signs the supplied configtx file in the following steps.
+The handler, `sign()`, calls InitCmdFactory for initialization and then signs the configuration update transaction file given with `-f` as follows. It connects to neither the peer nor the orderer.
 
-* Reads the configtx file.
-* Calls UnmarshalEnvelope to decode the file contents into an envelope structure.
-
-* Calls sanityCheckAndSignConfigTx to sign the envelope.
-* Encodes the signed envelope.
-* Writes the result back to the original file.
+* It reads the file and decodes it into an Envelope structure with `UnmarshalEnvelope()`.
+* It calls `sanityCheckAndSignConfigTx()` to check the transaction and append a signature by the local identity.
+* It encodes the result and writes it back to the original file.

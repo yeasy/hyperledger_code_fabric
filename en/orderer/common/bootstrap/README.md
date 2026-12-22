@@ -2,4 +2,4 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Reads the initial block when starting from scratch.
+Provides the genesis block needed to bootstrap the ledger when an orderer starts for the first time.

@@ -4,21 +4,19 @@
 
 Handles the `peer node` subcommands.
 
-Calls other modules to perform the operations.
-
 * start starts the peer.
-* stop stops the peer.
 * status displays the peer's status.
-
+* reset resets the ledgers of all channels to the genesis block. The peer must be stopped first.
+* rollback rolls the ledger of one channel back to a given block. The peer must be stopped first.
 
 ## Starting the Service
 
-![peer node start](../_images/node_start.png)
+`serve()` initializes the components in order and starts the gRPC services. For the steps and their order, see [start.go](start_go.md).
 
 ## Checking the Status
 
-![peer node status](../_images/node_status.png)
+`status()` sends a signed request to the admin service of the peer and prints the status it returns. See [status.go](status_go.md).
 
 ## Stopping the Service
 
-![peer node stop](../_images/node_stop.png)
+1.4.12 no longer has a stop subcommand. To stop the peer, send SIGINT or SIGTERM to its process.

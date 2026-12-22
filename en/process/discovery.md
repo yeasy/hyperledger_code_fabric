@@ -17,7 +17,7 @@ Applications that use the [Gateway](cc_invoke.md) do not need to call service di
 | Endorsing peers | `chaincodeQuery()` | Combinations of peers that satisfy the endorsement policy |
 | Local members | `localMembershipResponse()` | All online peers known to this peer, on any channel |
 
-Information about peers comes from gossip, so the [gossip configuration](gossip.md) directly affects the results. A peer without an `externalEndpoint` does not appear in results for other organizations.
+Information about peers comes from gossip, so the [gossip configuration](gossip.md) directly affects the results. A peer without an `externalEndpoint` does not appear in any result or endorsement plan, even for its own organization.
 
 ### Access Control
 
@@ -34,7 +34,9 @@ A missing channel and missing permission both return `access denied`. The reason
 
 ### Computing an Endorsement Plan
 
-![Computing an endorsement plan](_images/discovery_endorsers.svg)
+The diagram uses the policy `OR(AND(Org1, Org2), AND(Org1, Org3))` as an example and shows how peers and the policy produce layouts.
+
+![Computing endorsement layouts from live peers and the policy](_images/discovery_endorsers.svg)
 
 `discovery/endorsement/endorsement.go#endorsementAnalyzer.PeersForEndorsement()` computes a plan from a description of the call (ChaincodeInterest): the chaincodes to invoke, the private data collections involved and any key-level endorsement policies.
 
@@ -53,15 +55,15 @@ A missing channel and missing permission both return `access denied`. The reason
 * **Groups** (EndorsersByGroups): The peers in a group are interchangeable.
 * **Layouts:** Each layout lists how many peers are needed from each group.
 
-For the endorsement policy `OR(AND(Org1, Org2), AND(Org1, Org3))`, the result is:
+For the endorsement policy `OR(AND(Org1, Org2), AND(Org1, Org3))`, the result looks like this:
 
-```
+```text
 Groups:   G1 = peers of Org1, G2 = peers of Org2, G3 = peers of Org3
 Layout 1: 1 from G1, 1 from G2
 Layout 2: 1 from G1, 1 from G3
 ```
 
-Finally, `filterOutUnsatisfiedLayouts()` removes the layouts without enough peers. Only peers with the chaincode installed are counted.
+Finally, `filterOutUnsatisfiedLayouts()` removes the layouts without enough peers. Only peers that have installed and approved all the chaincodes involved are counted.
 
 ### How the Gateway Uses It
 
@@ -69,7 +71,7 @@ The Gateway calls these functions directly rather than through the gRPC interfac
 
 This applies to submitting transactions. For queries, the Gateway simply chooses one peer.
 
-A client normally does not have to say in advance which chaincodes and collections it will use. The Gateway first simulates the transaction on one peer and takes this information from the result. In the following cases, the client must specify the endorsing organizations, and the Gateway does not use a plan from service discovery:
+A client normally does not have to say in advance which chaincodes and collections it will use. The Gateway first simulates the transaction on one peer and takes this information from the result. In the following cases, the Gateway returns an error, and the client must retry with the endorsing organizations specified. The Gateway then does not compute a plan, and the client is responsible for satisfying the endorsement policy:
 
 * The transaction has transient data, and the organization of the Gateway has no available endorser.
 * The transaction has transient data, and the endorsement policy needs organizations that are not members of the collection.
@@ -92,10 +94,10 @@ Replace `endorsers` with `peers` or `config` to query the members or the configu
 | Error | Cause |
 |---|---|
 | `access denied` | The signer does not satisfy the policy, or the channel name is wrong |
-| `no peer combination can satisfy the endorsement policy` | Peers of the required organizations are offline, or are not visible because of the gossip configuration |
+| `no peer combination can satisfy the endorsement policy` | Peers of the required organizations are offline, are not visible because of the gossip configuration, or have no access to a collection involved |
 | `required chaincodes are not installed on sufficient peers` | The peers are online, but the chaincode is not installed or approved |
 
-The last two texts appear only in the peer log. A client that calls service discovery directly receives `failed constructing descriptor for ...`. When a transaction is submitted through the Gateway, the error starts with `no combination of peers can be derived which satisfy the endorsement policy`.
+A client that calls service discovery directly does not see the last two texts. It receives only `failed constructing descriptor for ...`, and the reason is in the peer log. When a transaction is submitted through the Gateway, the error starts with `no combination of peers can be derived which satisfy the endorsement policy`, followed by the reason.
 
 These errors are usually not caused by service discovery itself. Start with `discover peers` to see which peers are visible and which chaincodes they have.
 

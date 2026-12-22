@@ -39,6 +39,6 @@
 
 `Organizations`、`Capabilities`、`Application`、`Orderer` 和 `Channel` 定义可复用的配置，`Profiles` 将它们组合成完整的通道配置。创建应用通道时，可以参考 `SampleAppChannelEtcdRaft` 和 `SampleAppChannelSmartBft`。
 
-节点启动后，通道配置保存在账本中，修改 `configtx.yaml` 不会影响已有的通道。
+通道创建后，配置保存在账本中，修改 `configtx.yaml` 不会影响已有的通道。
 
 1.4 及更早版本的说明见 [附录](../legacy/README.md)。

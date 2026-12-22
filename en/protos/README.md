@@ -34,7 +34,7 @@ Commonly used functions include:
 * `protoutil/proputils.go#CreateChaincodeProposal()` creates a transaction proposal.
 * `protoutil/txutils.go#CreateSignedTx()` checks that the endorsed results match, then assembles and signs a transaction.
 * `protoutil/proputils.go#ComputeTxID()` computes the transaction ID from the nonce and the creator.
-* `protoutil/blockutils.go#BlockHeaderHash()` computes the hash of a block header.
+* `protoutil/blockutils.go#BlockHeaderHash()` encodes a block header in ASN.1 and computes its hash.
 
 Protocol Buffers does not guarantee that a message always encodes to the same bytes. Signatures and hashes therefore cover bytes that have already been encoded. Do not encode a message again to compute them.
 

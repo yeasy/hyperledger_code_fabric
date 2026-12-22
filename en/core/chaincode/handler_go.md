@@ -2,168 +2,86 @@
 
 > Source version: Fabric 1.4 and earlier
 
-This file provides two main components:
+Implements the peer-side Handler structure, which processes messages from a chaincode.
 
-* The Handler struct responds to messages from its associated chaincode container and contains a state machine.
-* The HandleChaincodeStream\(\) function initializes a Handler and enters a loop that continuously receives messages from the chaincode container.
+#### The Handler Structure
 
-#### The Handler Struct
-
-The peer maintains a Handler for each chaincode. The Handler uses an internal state machine to process messages from the associated chaincode container.
-
-The Handler struct implements the MessageHandler interface. Its `HandleMessage(msg *pb.ChaincodeMessage) error` method serves as the entry point for processing messages.
+The peer keeps one Handler for each chaincode connection. The main fields are shown below. Dependencies used for access checks, ledger access, and so on are left out.
 
 ```go
 type Handler struct {
-	sync.RWMutex
-	//peer to shim grpc serializer. User only in serialSend
-	serialLock  sync.Mutex
-	ChatStream  ccintf.ChaincodeStream
-	FSM         *fsm.FSM
-	ChaincodeID *pb.ChaincodeID
-	ccInstance  *sysccprovider.ChaincodeInstance
+	// Keepalive specifies the interval at which keep-alive messages are sent.
+	Keepalive time.Duration
+	// Registry is used to track active handlers.
+	Registry Registry
+	// TXContexts is a collection of TransactionContext instances
+	// that are accessed by channel name and transaction ID.
+	TXContexts ContextRegistry
+	// ...
 
-	chaincodeSupport *ChaincodeSupport
-	registered       bool
-	readyNotify      chan bool
-	// Map of tx txid to either invoke tx. Each tx will be
-	// added prior to execute and remove when done execute
-	txCtxs map[string]*transactionContext
-
-	txidMap map[string]bool
-
-	// used to do Send after making sure the state transition is complete
-	nextState chan *nextStateInfo
+	// state holds the current handler state. It will be created, established, or
+	// ready.
+	state State
+	// chaincodeID holds the ID of the chaincode that registered with the peer.
+	chaincodeID *pb.ChaincodeID
+	// serialLock is used to serialize sends across the grpc chat stream.
+	serialLock sync.Mutex
+	// chatStream is the bidirectional grpc stream used to communicate with the
+	// chaincode instance.
+	chatStream ccintf.ChaincodeStream
+	// errChan is used to communicate errors from the async send to the receive loop
+	errChan chan error
+	// ...
 }
 ```
 
-When the chaincode container starts, it calls the server's Register\(\) method. Register\(\) then calls HandleChaincodeStream\(\), which creates a Handler and enters the message reception loop.
+After a chaincode starts, it calls the peer's `Register()` method over gRPC. That method calls `HandleChaincodeStream()`, which creates a Handler and enters the message loop in `ProcessStream()`.
+
+#### The ProcessStream() Main Message Loop
+
+The method receives messages from the chaincode stream in a separate goroutine and processes them one by one in the main loop. The loop is shown below, without logging and the handling of receive errors.
 
 ```go
-// HandleChaincodeStream Main loop for handling the associated Chaincode stream
-func HandleChaincodeStream(chaincodeSupport *ChaincodeSupport, ctxt context.Context, stream ccintf.ChaincodeStream) error {
-    deadline, ok := ctxt.Deadline()
-    chaincodeLogger.Debugf("Current context deadline = %s, ok = %v", deadline, ok)
-    handler := newChaincodeSupportHandler(chaincodeSupport, stream)
-    return handler.processStream()
-}
-```
-
-The newChaincodeSupportHandler function initializes the finite state machine (FSM).
-
-The call to handler.processStream\(\) then starts the main loop that processes messages from the chaincode container.
-
-#### The handler.processStream\(\) Main Message Loop
-
-The peer maintains a bidirectional stream to the chaincode (CC) and processes messages in a loop. The loop runs in `func (handler *Handler) processStream() error`, which is called automatically after the chaincode registers with the peer.
-
-The main loop is as follows:
-
-```go
-    for {
-		in = nil
-		err = nil
-		nsInfo = nil
-		if recv {
-			recv = false
-			go func() {
-				var in2 *pb.ChaincodeMessage
-				in2, err = handler.ChatStream.Recv()
-				msgAvail <- in2
-			}()
-		}
+	for {
 		select {
-		case sendErr := <-errc:
-			if sendErr != nil {
-				return sendErr
-			}
-			//send was successful, just continue
-			continue
-		case in = <-msgAvail:
-			// Defer the deregistering of the this handler.
-			if err == io.EOF {
-				err = errors.Wrapf(err, "received EOF, ending chaincode support stream")
-				chaincodeLogger.Debugf("%+v", err)
-				return err
-			} else if err != nil {
-				chaincodeLogger.Errorf("Error handling chaincode support stream: %+v", err)
-				return err
-			} else if in == nil {
-				err = errors.New("received nil message, ending chaincode support stream")
-				chaincodeLogger.Debugf("%+v", err)
-				return err
-			}
-			chaincodeLogger.Debugf("[%s]Received message %s from shim", shorttxid(in.Txid), in.Type.String())
-			if in.Type.String() == pb.ChaincodeMessage_ERROR.String() {
-				chaincodeLogger.Errorf("Got error: %s", string(in.Payload))
+		case rmsg := <-msgAvail:
+			switch {
+			// ... return on EOF, receive error, or nil message
+			default:
+				err := h.handleMessage(rmsg.msg)
+				if err != nil {
+					err = errors.WithMessage(err, "error handling message, ending stream")
+					return err
+				}
+
+				go receiveMessage()
 			}
 
-			// we can spin off another Recv again
-			recv = true
-
-			if in.Type == pb.ChaincodeMessage_KEEPALIVE {
-				chaincodeLogger.Debug("Received KEEPALIVE Response")
-				// Received a keep alive message, we don't do anything with it for now
-				// and it does not touch the state machine
-				continue
-			}
-		case nsInfo = <-handler.nextState:
-			in = nsInfo.msg
-			if in == nil {
-				err = errors.New("next state nil message, ending chaincode support stream")
-				chaincodeLogger.Debugf("%+v", err)
-				return err
-			}
-			chaincodeLogger.Debugf("[%s]Move state message %s", shorttxid(in.Txid), in.Type.String())
-		case <-handler.waitForKeepaliveTimer():
-			if handler.chaincodeSupport.keepalive <= 0 {
-				chaincodeLogger.Errorf("Invalid select: keepalive not on (keepalive=%d)", handler.chaincodeSupport.keepalive)
-				continue
-			}
-
-			//if no error message from serialSend, KEEPALIVE happy, and don't care about error
-			//(maybe it'll work later)
-			handler.serialSendAsync(&pb.ChaincodeMessage{Type: pb.ChaincodeMessage_KEEPALIVE}, nil)
-			continue
-		}
-
-		err = handler.handleMessage(in)
-		if err != nil {
-			err = errors.WithMessage(err, "error handling message, ending stream")
-			chaincodeLogger.Errorf("[%s] %+v", shorttxid(in.Txid), err)
+		case sendErr := <-h.errChan:
+			err := errors.Wrapf(sendErr, "received error while sending message, ending chaincode support stream")
 			return err
-		}
-
-		if nsInfo != nil && nsInfo.sendToCC {
-			chaincodeLogger.Debugf("[%s]sending state message %s", shorttxid(in.Txid), in.Type.String())
-			//ready messages are sent sync
-			if nsInfo.sendSync {
-				if in.Type.String() != pb.ChaincodeMessage_READY.String() {
-					panic(fmt.Sprintf("[%s]Sync send can only be for READY state %s\n", shorttxid(in.Txid), in.Type.String()))
-				}
-				if err = handler.serialSend(in); err != nil {
-					return errors.WithMessage(err, fmt.Sprintf("[%s]error sending ready  message, ending stream:", shorttxid(in.Txid)))
-				}
-			} else {
-				//if error bail in select
-				handler.serialSendAsync(in, errc)
-			}
+		case <-keepaliveCh:
+			h.serialSendAsync(&pb.ChaincodeMessage{Type: pb.ChaincodeMessage_KEEPALIVE})
+			continue
 		}
 	}
 ```
 
-The loop first uses a select statement to wait for several kinds of messages and events:
+The select statement waits for three kinds of events.
 
-* `case in = <-msgAvail` reads a request from the chaincode.
-* `case nsInfo = <-handler.nextState` reads the additional message associated with a transition to the next state.
-* `case <-handler.waitForKeepaliveTimer()` sends periodic keepalive messages.
+* `msgAvail`: a message has arrived from the chaincode. The loop passes it to `handleMessage()` and then receives the next one.
+* `h.errChan`: an asynchronous send has failed, so the loop ends.
+* `keepaliveCh`: it is time to send a keepalive message. This happens only if `chaincode.keepalive` is set. The sample configuration uses 0, which means that none are sent.
 
-After receiving a valid message, the loop calls `handler.HandleMessage(in)` to process the chaincode message. For a state transition message, it also checks whether to send the message to the chaincode (sendToCC is True). Only READY messages, which indicate that the chaincode is running normally, can be sent synchronously.
+#### Processing Messages in handleMessage()
 
-#### FSM
+Earlier versions processed messages with a finite state machine (FSM). 1.4.12 uses the state field and a switch statement instead. KEEPALIVE messages are ignored. Other messages are handled according to the current state.
 
-The `func newChaincodeSupportHandler(chaincodeSupport *ChaincodeSupport, peerChatStream ccintf.ChaincodeStream) *Handler` function defines most of the states and events.
+* created: only REGISTER is accepted. `HandleRegister()` records the chaincode in the HandlerRegistry, replies with REGISTERED, and moves to established. It then sends READY and moves to ready.
+* ready: a COMPLETED or ERROR message means that the chaincode has finished executing, so the handler notifies the `Execute()` call that is waiting for the result. For requests such as GET\_STATE, PUT\_STATE, and INVOKE\_CHAINCODE, it starts a goroutine in which `HandleTransaction()` checks the transaction context, calls the matching HandleXXX method, and sends a RESPONSE or ERROR message back to the chaincode.
 
-Simple events such as GET\_STATE and GET\_STATE\_BY\_RANGE generally invoke the corresponding handleXXX method.
+A message that is not allowed in the current state makes the message loop return an error, which closes the connection.
 
-The PUT\_STATE, DEL\_STATE, and INVOKE\_CHAINCODE events trigger the enterBusyState\(\) method.
+#### Executing Chaincode with Execute()
+
+Creates a context for the transaction, sends an INIT or TRANSACTION message to the chaincode, and waits for the result. It returns an error if execution times out or the connection ends.

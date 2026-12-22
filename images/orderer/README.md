@@ -2,16 +2,16 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-生成 fabric-order 镜像。
+生成 fabric-orderer 镜像。
 
-包括 Dockerfile.in 文件，内容为：
+Dockerfile.in 文件的内容为：
 
-```sh
-FROM hyperledger/fabric-runtime:_TAG_
-ENV ORDERER_CFG_PATH /etc/hyperledger/fabric
-RUN mkdir -p /var/hyperledger/db /etc/hyperledger/fabric
+```dockerfile
+FROM _BASE_NS_/fabric-baseos:_BASE_TAG_
+ENV FABRIC_CFG_PATH /etc/hyperledger/fabric
+RUN mkdir -p /var/hyperledger/production $FABRIC_CFG_PATH
 COPY payload/orderer /usr/local/bin
-COPY payload/orderer.yaml $ORDERER_CFG_PATH
+ADD payload/sampleconfig.tar.bz2 $FABRIC_CFG_PATH/
 EXPOSE 7050
-CMD orderer
+CMD ["orderer"]
 ```

@@ -1,14 +1,10 @@
 # Hyperledger 源码分析之 Fabric
 
-0.6.8 [![Build Status](https://travis-ci.org/yeasy/hyperledger_code_fabric.svg?branch=master)](https://travis-ci.org/yeasy/hyperledger_code_fabric) 
+Hyperledger Fabric 是面向企业的开源许可型区块链平台，由 Linux 基金会旗下的 [LF Decentralized Trust](https://www.lfdecentralizedtrust.org/projects/fabric) 托管。本书剖析 Fabric 的源码，帮助读者理解其实现原理。
 
-区块链技术是计算机与金融技术成功交融的一大创新，被认为是极具潜力的分布式账本平台的核心技术。如果你还不了解区块链，可以阅读 [区块链技术指南](https://baohua.ai/books/blockchain_guide/)。
+本书适合有一定 Fabric 实践经验，并对其实现感兴趣的读者。如果还不了解区块链，可以先阅读 [区块链技术指南](https://baohua.ai/books/blockchain_guide/)。
 
-作为 Linux 基金会支持的开源分布式账本平台，[Hyperledger](https://hyperledger.org) 受到了众多企业的参与支持和应用。本书将试图剖析 Hyperledger Fabric 项目相关源码，帮助大家深入理解其实现原理。
-
-本书适用于对区块链技术和超级账本 Fabric 项目有一定实践经验，并对其实现感兴趣的读者。
-
-本书分析 Fabric v3.1.5 的源码，各章开头注明了所依据的版本。建议先跟着[一笔交易](process/README.md)读懂核心流程，再按包名查阅实现。1.4 及更早版本的笔记收录在[附录](legacy/README.md)中。
+本书依据 Fabric v3.1.5 的源码，各章开头注明了所依据的版本。建议先跟着[一笔交易](process/README.md)读懂核心流程，再按包名查阅实现。1.4 及更早版本的笔记收录在[附录](legacy/README.md)中。
 
 各分支对应的 Fabric 版本如下：
 
@@ -24,7 +20,7 @@
 
 <img src="_images/cover.png" alt="《Hyperledger 源码分析之 Fabric》封面" width="210">
 
-Hyperledger Fabric 自身仍在快速发展中，生态环境也在蓬勃成长。欢迎 [参与维护项目](contribute.md)。
+欢迎[参与维护本书](contribute.md)。
 
 * [修订记录](revision.md)
 * [贡献者名单](https://github.com/yeasy/hyperledger_code_fabric/graphs/contributors)
@@ -44,7 +40,7 @@ Hyperledger Fabric 自身仍在快速发展中，生态环境也在蓬勃成长�
 
 ## 鼓励项目
 
-欢迎鼓励项目一杯 coffee~
+欢迎请作者喝一杯咖啡，支持本书。
 
 ![coffee](_images/donate.jpeg)
 

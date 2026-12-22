@@ -2,33 +2,29 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-```go
-// Load parses the orderer.yaml file and environment, producing a struct suitable for config use
-func Load() *TopLevel {
-	config := viper.New()
-	cf.InitViper(config, configName)
+Load 方法从 orderer.yaml 和环境变量（以 ORDERER 为前缀）中读取 Orderer 的本地配置，为未设置的选项填充默认值，返回 TopLevel 结构。
 
-	// for environment variables
+```go
+// Load parses the orderer YAML file and environment, producing
+// a struct suitable for config use, returning error on failure.
+func Load() (*TopLevel, error) {
+	config := viper.New()
+	coreconfig.InitViper(config, "orderer")
 	config.SetEnvPrefix(Prefix)
 	config.AutomaticEnv()
 	replacer := strings.NewReplacer(".", "_")
 	config.SetEnvKeyReplacer(replacer)
 
-	err := config.ReadInConfig()
-	if err != nil {
-		logger.Panic("Error reading configuration:", err)
+	if err := config.ReadInConfig(); err != nil {
+		return nil, fmt.Errorf("Error reading configuration: %s", err)
 	}
 
 	var uconf TopLevel
-	err = viperutil.EnhancedExactUnmarshal(config, &uconf)
-	if err != nil {
-		logger.Panic("Error unmarshaling config into struct:", err)
+	if err := viperutil.EnhancedExactUnmarshal(config, &uconf); err != nil {
+		return nil, fmt.Errorf("Error unmarshaling config into struct: %s", err)
 	}
 
 	uconf.completeInitialization(filepath.Dir(config.ConfigFileUsed()))
-
-	return &uconf
+	return &uconf, nil
 }
 ```
-
-从 orderer.yaml 和环境变量中读取 Orderer 的配置信息，并构建一棵配置树结构。

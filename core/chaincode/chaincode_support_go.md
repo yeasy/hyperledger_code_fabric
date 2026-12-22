@@ -2,53 +2,44 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-主要实现 ChaincodeSupport 结构，这是 peer 侧对链码支持的主要数据结构。peer 启动后，会初始化一个该结构体。
+主要实现 ChaincodeSupport 结构，这是 Peer 侧管理链码的主要数据结构，在 Peer 启动时创建。
 
 ```go
 type ChaincodeSupport struct {
-	ca                accesscontrol.CA
-	auth              accesscontrol.Authenticator
-	runningChaincodes *runningChaincodes
-	peerAddress       string
-	ccStartupTimeout  time.Duration
-	peerNetworkID     string
-	peerID            string
-	keepalive         time.Duration
-	chaincodeLogLevel string
-	shimLogLevel      string
-	logFormat         string
-	executetimeout    time.Duration
-	userRunsCC        bool
-	peerTLS           bool
+	Keepalive        time.Duration
+	ExecuteTimeout   time.Duration
+	UserRunsCC       bool
+	Runtime          Runtime
+	ACLProvider      ACLProvider
+	HandlerRegistry  *HandlerRegistry
+	Launcher         Launcher
+	SystemCCProvider sysccprovider.SystemChaincodeProvider
+	Lifecycle        Lifecycle
+	appConfig        ApplicationConfigRetriever
+	HandlerMetrics   *HandlerMetrics
+	LaunchMetrics    *LaunchMetrics
 }
 ```
 
-其中，runningChaincodes 结构十分重要，其中通过 chaincodeMap 字典结构维护所有关联链码容器的处理句柄。每一个启动后的链码容器都会对应到这里面的一个句柄。
+其中，HandlerRegistry 的 handlers 字典维护各个已注册链码的 Handler，键为“链码名称:版本”。launching 字典记录启动过的链码，避免多个请求同时启动同一个链码。
 
 ```go
-// runningChaincodes contains maps of chaincodeIDs to their chaincodeRTEs
-type runningChaincodes struct {
-    sync.RWMutex
-    // chaincode environment for each chaincode
-    chaincodeMap map[string]*chaincodeRTEnv
+type HandlerRegistry struct {
+	allowUnsolicitedRegistration bool // from cs.userRunsCC
 
-    //mark the starting of launch of a chaincode so multiple requests
-    //do not attempt to start the chaincode at the same time
-    launchStarted map[string]bool
-}
-
-type chaincodeRTEnv struct {
-    handler *Handler
+	mutex     sync.Mutex              // lock covering handlers and launching
+	handlers  map[string]*Handler     // chaincode cname to associated handler
+	launching map[string]*LaunchState // launching chaincodes to LaunchState
 }
 ```
+
+只有在开发模式（UserRunsCC 为 true）下，才接受不是由 Peer 启动的链码注册。
 
 方法主要包括：
 
-* `Execute(ctxt context.Context, cccid *ccprovider.CCContext, msg *pb.ChaincodeMessage, timeout time.Duration) (*pb.ChaincodeMessage, error)`：在链码侧执行一个交易。
-* `HandleChaincodeStream(ctxt context.Context, stream ccintf.ChaincodeStream) error`：响应链码容器消息流。
-* `Launch(context context.Context, cccid *ccprovider.CCContext, spec interface{}) (*pb.ChaincodeID, *pb.ChaincodeInput, error)`：启动一个链码容器，等待它完成注册。
-* `Register(stream pb.ChaincodeSupport_RegisterServer) error`：创建并初始化 peer 端的 chaincode处理的 Handler。
-* `Stop(context context.Context, cccid *ccprovider.CCContext, cds *pb.ChaincodeDeploymentSpec) error`：停止一个链码容器。
-
-
-
+* `Execute(txParams *ccprovider.TransactionParams, cccid *ccprovider.CCContext, input *pb.ChaincodeInput) (*pb.Response, *pb.ChaincodeEvent, error)`：执行链码，返回应答和链码事件。如果链码还没有启动，会先启动。执行时间超过 `chaincode.executetimeout` 时返回错误，示例配置为 30 秒。
+* `ExecuteLegacyInit()`：实例化或升级时，启动链码并执行其 `Init()` 方法。
+* `Launch(chainID, chaincodeName, chaincodeVersion string, qe ledger.QueryExecutor) (*Handler, error)`：返回链码的 Handler。如果链码还没有启动，则启动并等待其完成注册。等待时间不超过 `chaincode.startuptimeout`，示例配置为 300 秒。
+* `Register(stream pb.ChaincodeSupport_RegisterServer) error`：gRPC 服务方法，链码通过它连接 Peer，内部调用 `HandleChaincodeStream()`。
+* `HandleChaincodeStream(stream ccintf.ChaincodeStream) error`：为链码的消息流创建 Handler，并循环处理消息，直到连接断开。
+* `Stop(ccci *ccprovider.ChaincodeContainerInfo) error`：停止链码。

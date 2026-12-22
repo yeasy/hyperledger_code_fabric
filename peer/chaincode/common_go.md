@@ -2,58 +2,53 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-提供一些通用方法。
+提供各子命令共用的方法。
 
-#### checkspec
+#### checkSpec
 
-根据不同的运行语言检查chaincode详细描述有效性。
+调用 `platformRegistry.ValidateSpec()`，按链码语言检查 ChaincodeSpec 中的路径是否有效。
 
 #### getChaincodeDeploymentSpec
 
-获得chaincode部署详细描述。
+构造并返回 ChaincodeDeploymentSpec 结构。install 和 package 需要打包代码（参数 crtPkg 为 true），此时如果不是开发模式：
 
-* checkSpec检查chaincode描述
+* 调用 `checkSpec()` 检查链码描述；
+* 调用 `container.GetChaincodePackageBytes()` 读取本地源码，按语言打包为 .tar.gz 数据，写入 CodePackage 字段，具体见 [platforms](../../core/chaincode/platforms/README.md)。
 
-* GetChaincodePackageBytes获得docker容器中不同运行语言下的chaincode代码，如golang会将代码压缩为.tar.gz文件，具体见core/platforms。
-
-* 构造pb.ChaincodeDeploymentSpec结构返回
+instantiate 和 upgrade 不打包代码，CodePackage 为空。
 
 #### getChaincodeSpec
 
-* checkChaincodeCmdParams检查命令参数有效性
+* 调用 `checkChaincodeCmdParams()` 检查命令参数是否有效；
+* 命令参数已解析到 chaincode.go 定义的全局变量中，用它们构造 pb.ChaincodeSpec 结构。
 
-* 从cli cmd获得chaincode详细描述，具体的命令参数已经解析放入了chaincode.go里面定义的那些全局变量，把这些全局变量汇总成结构pb.ChaincodeSpec。
+#### chaincodeInvokeOrQuery(cmd \*cobra.Command, invoke bool, cf \*ChaincodeCmdFactory)
 
-#### chaincodeInvokeOrQuery\(cmd \*cobra.Command, args \[\]string, invoke bool, cf \*ChaincodeCmdFactory\)
+invoke 和 query 命令的入口方法。
 
-* 获取链码详细信息（含有发出的指令里的信息，比如-C 通道、-n 名字、-c 参数）。
-* ChaincodeInvokeOrQuery\(\)（创建proposal，对proposal进行签名，给endorser去执行proposal，拿到proposalResponse后组合成完整的签名交易，类型是一个Envelope，将envelope发给orderer去排序，返回proposalResponse）。
-* 如果chaincode是要执行的，检查proposalResponse，调用GetChaincodeAction进一步执行。
-* 返回nil。 
+* 调用 `getChaincodeSpec()` 获取链码描述，包括链码名称和调用参数；
+* 调用 `ChaincodeInvokeOrQuery()` 完成调用，得到 ProposalResponse；
+* 如果应答中没有背书，返回错误；
+* 对于 invoke，从应答中解码出 ChaincodeAction，把其中的链码返回结果写入日志；对于 query，输出 Response.Payload，默认按字符串输出，`-r` 输出原始字节，`-x` 输出十六进制，两者不能同时使用。
 
-#### getCollectionConfigFromFile
+#### getCollectionConfigFromFile 和 getCollectionConfigFromBytes
 
-#### getCollectionConfigFromBytes
-
-从文件中读取配置集合
+读取 JSON 格式的私有数据集合（Collection）配置，转换为序列化的 CollectionConfigPackage 结构。
 
 #### InitCmdFactory
 
-初始化chaincode命令工厂，
+根据子命令的需要创建客户端，保存在 ChaincodeCmdFactory 中返回。
 
-* 如果需要跟endorser通信，那么创建endorserClient，参见peerclient.go的NewPeerClientFromEnv函数。
-* 获取默认的签名实体
-* 如果需要跟orderer通信，那么创建跟orderer交互的BroadcastClient。这里还有一层判断，如果配置没有指定orderer的地址，那么使用GetOrdererEndpointOfChainFnc函数获取所有orderer的地址，取第一个作为通信orderer，调用GetBroadcastClientFnc函数获取BroadcastClient，如果指定了orderer地址，那么直接调用GetBroadcastClientFnc获取BroadcastClient。
-* 根据上面获得信息组装ChaincodeCmdFactory返回
+* 如果需要连接 Peer，为每个 Peer 地址创建 EndorserClient 和 DeliverClient。只有 invoke 支持指定多个 Peer；
+* 获取客户端 TLS 证书和默认签名身份；
+* 如果需要连接 orderer，创建 BroadcastClient。未指定 orderer 地址时，先通过 Peer 查询通道配置中的 orderer 地址，取第一个。
 
-#### ChaincodeInvokeOrQuery\(spec \*pb.ChaincodeSpec...\)
+#### ChaincodeInvokeOrQuery(spec \*pb.ChaincodeSpec...)
 
-此函数跟上面解析命令的chaincodeInvokeOrQuery函数区分开，这里是真正的chaincode调用函数。
+真正执行链码调用。
 
-* 创建chaincode执行描述结构，创建proposal
-* 对proposal签名
-* 使用grpc调用endorserClient.ProcessProposal，触发endorer执行proposal
-* 得到proposalResponse，如果是查询类命令直接返回结果；如果是执行交易类，需要对交易签名CreateSignedTx，然后调用BroadcastClient发送给orderer进行排序，返回response
-
-
-
+* 构造 ChaincodeInvocationSpec，创建提案并签名；
+* 依次调用各 EndorserClient 的 `ProcessProposal()`，由 Peer 执行提案并背书；
+* 对于 query，直接返回第一个应答；
+* 对于 invoke，如果第一个应答的状态码不小于 400，直接返回，不再发送交易。否则调用 `CreateSignedTx()`，用所有应答组装签名交易，通过 BroadcastClient 发送给 orderer。各应答的内容须一致；
+* 如果指定了 `--waitForEvent`，等待所指定的 Peer 都提交该交易，默认最多等待 30 秒。

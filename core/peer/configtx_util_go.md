@@ -4,25 +4,14 @@
 
 配置交易的一些通用函数。
 
-#### validateAndApplyResourceConfig
-
-验证RealCyCopFigTX与当前资源配置没有任何读写冲突，并通过将交易里的变化差异应用到当前配置来准备完整的配置。
-
-最后，设置完整的配置。
-
-#### extractFullConfigFromSeedTx
-
-从创世块中的配置交易中取出种子资源配置。
-
 #### computeFullConfig
 
-计算当前资源和交易（包含差异）的全部资源配置。
-
-#### retrievePersistedResourceConfig
-
-从StateDB检索持久化资源配置。
+用当前通道配置验证配置更新交易，返回应用更新后的完整配置。
 
 #### retrievePersistedChannelConfig
 
-从StateDB检索持久化channel配置。
+从状态数据库读取已保存的通道配置。
 
+#### serialize 和 deserialize
+
+序列化和反序列化通道配置（common.Config）。

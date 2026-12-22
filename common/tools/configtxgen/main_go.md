@@ -2,101 +2,39 @@
 
 > 源码版本：Fabric 1.4 及更早版本
 
-configtxgen 工具是一个很重要的离线辅助工具，它的主要功能有如下几个：
+configtxgen 是离线工具，入口为 main.go，主要功能包括：
 
-* 生成启动 orderer 需要的初始区块，并检查区块内容；
-* 生成创建 channel 需要的配置交易，并检查交易内容；
-* 生成锚点 Peer 的更新配置信息。
+* 生成启动 Orderer 所需的创世区块，并检查区块内容；
+* 生成创建通道所需的配置交易，并检查交易内容；
+* 生成更新锚节点的配置交易；
+* 打印 configtx.yaml 中的组织定义。
 
-默认情况下，configtxgen 工具会依次尝试从 `$FABRIC_CFG_PATH` 环境变量指定的路径，当前路径和 `/etc/hyperledger/fabric` 路径下查找 configtx.yaml 配置文件并读入。
+`-configPath` 参数用于指定 configtx.yaml 所在的目录。未指定时，如果设置了环境变量 `$FABRIC_CFG_PATH`，则只在该路径下查找；否则依次查找当前路径和 `/etc/hyperledger/fabric`。
 
-main.go 文件为入口。
+main 方法先调用 `factory.InitFactories(nil)`，以默认选项初始化 BCCSP，再加载 configtx.yaml，最后根据参数调用对应的方法。
 
-核心代码十分简单：
+| 参数 | 方法 | 作用 |
+| --- | --- | --- |
+| `-outputBlock` | doOutputBlock | 生成创世区块 |
+| `-outputCreateChannelTx` | doOutputChannelCreateTx | 生成创建通道的交易 |
+| `-inspectBlock` | doInspectBlock | 以 JSON 格式打印区块内容 |
+| `-inspectChannelCreateTx` | doInspectChannelCreateTx | 以 JSON 格式打印交易内容 |
+| `-outputAnchorPeersUpdate` | doOutputAnchorPeersUpdate | 生成更新锚节点的交易 |
+| `-printOrg` | doPrintOrg | 以 JSON 格式打印组织定义 |
 
-* 首先通过 `factory.InitFactories(nil)` 读入 BCCSP 配置；
-* 通过 `config := genesisconfig.Load(profile)` 读入 configtx.yaml 配置文件；
-* 然后根据指定的参数分别进行相应的操作。
-
-
-```go
-func main() {
-	var outputBlock, outputChannelCreateTx, profile, channelID, inspectBlock, inspectChannelCreateTx, outputAnchorPeersUpdate, asOrg string
-
-	flag.StringVar(&outputBlock, "outputBlock", "", "The path to write the genesis block to (if set)")
-	flag.StringVar(&channelID, "channelID", provisional.TestChainID, "The channel ID to use in the configtx")
-	flag.StringVar(&outputChannelCreateTx, "outputCreateChannelTx", "", "The path to write a channel creation configtx to (if set)")
-	flag.StringVar(&profile, "profile", genesisconfig.SampleInsecureProfile, "The profile from configtx.yaml to use for generation.")
-	flag.StringVar(&inspectBlock, "inspectBlock", "", "Prints the configuration contained in the block at the specified path")
-	flag.StringVar(&inspectChannelCreateTx, "inspectChannelCreateTx", "", "Prints the configuration contained in the transaction at the specified path")
-	flag.StringVar(&outputAnchorPeersUpdate, "outputAnchorPeersUpdate", "", "Creates an config update to update an anchor peer (works only with the default channel creation, and only for the first update)")
-	flag.StringVar(&asOrg, "asOrg", "", "Performs the config generation as a particular organization, only including values in the write set that org (likely) has privilege to set")
-
-	flag.Parse()
-
-	logging.SetLevel(logging.INFO, "")
-
-	logger.Info("Loading configuration")
-	factory.InitFactories(nil)
-	config := genesisconfig.Load(profile)
-
-	if outputBlock != "" {
-		if err := doOutputBlock(config, channelID, outputBlock); err != nil {
-			logger.Fatalf("Error on outputBlock: %s", err)
-		}
-	}
-
-	if outputChannelCreateTx != "" {
-		if err := doOutputChannelCreateTx(config, channelID, outputChannelCreateTx); err != nil {
-			logger.Fatalf("Error on outputChannelCreateTx: %s", err)
-		}
-	}
-
-	if inspectBlock != "" {
-		if err := doInspectBlock(inspectBlock); err != nil {
-			logger.Fatalf("Error on inspectBlock: %s", err)
-		}
-	}
-
-	if inspectChannelCreateTx != "" {
-		if err := doInspectChannelCreateTx(inspectChannelCreateTx); err != nil {
-			logger.Fatalf("Error on inspectChannelCreateTx: %s", err)
-		}
-	}
-
-	if outputAnchorPeersUpdate != "" {
-		if err := doOutputAnchorPeersUpdate(config, channelID, outputAnchorPeersUpdate, asOrg); err != nil {
-			logger.Fatalf("Error on inspectChannelCreateTx: %s", err)
-		}
-	}
-}
-```
+其中，生成区块和交易的操作还使用 `-profile`（默认为 SampleInsecureSolo）和 `-channelID` 两个参数。
 
 ##### doOutputBlock
 
-生成初始区块，存放到指定路径。
-
-* 首先调用 provisional.New(config) 根据读入的配置生成启动参数结构。
-* 调用 	genesisBlock := pgen.GenesisBlockForChannel(channelID) 生成指定通道的区块，核心数据是一个 ConfigEnvelope 结构。
-* 将区块文件写到本地。
+* 检查配置。缺少 Orderer 部分时报错；缺少 Consortiums 部分时只打印警告，但生成的区块不能用于启动 Orderer。
+* 调用 `encoder.New(config)` 的 `GenesisBlockForChannel(channelID)` 方法，生成指定通道的创世区块，其核心数据是一个 ConfigEnvelope 结构。
+* 将区块写入指定路径。
 
 ##### doOutputChannelCreateTx
 
-生成创建新通道的交易，存放到指定路径。
-
-* 获取签名实体信息。
-* 生成创建新通道的交易结构。
-* 写入到本地文件。
-
-##### doInspectBlock
-
-读入区块内容，并解析为 ConfigEnvelope 结构，打印出来。
-
-##### doInspectChannelCreateTx
-
-读入交易文件内容，并解析为 ConfigUpdateEnvelope 结构，打印出来。
+* 调用 `encoder.MakeChannelCreationTransaction` 生成创建通道的交易，此时交易尚未签名。如果通过 `-channelCreateTxBaseProfile` 指定了系统通道的配置，则改用 `encoder.MakeChannelCreationTransactionWithSystemChannelContext`，允许修改 Application 以外的参数。
+* 将交易写入指定路径。
 
 ##### doOutputAnchorPeersUpdate
 
-生成一个锚点 Peer 更新的 ConfigUpdateEnvelope，并存储到指定路径。
-
+生成更新锚节点的 CONFIG_UPDATE 交易，写入指定路径。组织由 `-asOrg` 参数指定。由于读写集中的版本号是固定的，该交易只适用于以默认方式创建的通道，且只能用于首次更新。

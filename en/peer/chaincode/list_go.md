@@ -2,20 +2,19 @@
 
 > Source version: Fabric 1.4 and earlier
 
-Handles the `peer chaincode list` command by executing an operation in the specified chaincode.
+Handles the `peer chaincode list` command, which lists the chaincodes installed on a peer or instantiated on a channel.
 
 For example,
 
 ```bash
-peer chaincode list --installed -C mychannel
+peer chaincode list --installed
+peer chaincode list --instantiated -C mychannel
 ```
 
-The command calls getChaincodes.
+Exactly one of `--installed` and `--instantiated` must be given.
 
-It first calls InitCmdFactory to initialize Endosermentclient, Signer, and other structures. This step is similar for all chaincode subcommands, though some initialize different structures.
+The handler, `getChaincodes()`, calls `InitCmdFactory()` to initialize EndorserClient, Signer, and other structures. The main steps that follow are listed below.
 
-The supplied arguments determine which proposal to create. To list installed chaincode, the function calls CreateGetInstalledChaincodesProposal. To list chaincode instantiated on a channel, it calls CreateGetChaincodesProposal.
-
-After signing the proposal, the function uses endorserClient to send it to the specified peer.
-
-It then receives and prints the result.
+* It creates a proposal that calls lscc, with `CreateGetInstalledChaincodesProposal()` for installed chaincodes or `CreateGetChaincodesProposal()` for instantiated ones.
+* It signs the proposal and sends it to the peer through EndorserClient.
+* It decodes the response into a ChaincodeQueryResponse structure and prints the chaincode information in it.

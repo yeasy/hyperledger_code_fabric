@@ -1,47 +1,72 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="574" viewBox="0 0 1100 574" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif' role="img" aria-labelledby="title">
-  <title id="title">通过 Gateway 调用链码</title>
-  <rect width="1100" height="574" fill="#fff"/>
-  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">客户端与 Gateway · 调用过程</text>
-  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   签署提案</text>
-  <text x="41" y="152" font-size="21" fill="#162f49">客户端生成交易提案，</text>
-  <text x="41" y="178" font-size="21" fill="#162f49">用自己的私钥签名。</text>
-  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="219" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="20" y="219" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="41" y="255" font-size="22" font-weight="700" fill="#984f0e">2   收集背书</text>
-  <text x="41" y="291" font-size="21" fill="#162f49">Gateway 执行提案，再根据</text>
-  <text x="41" y="317" font-size="21" fill="#162f49">结果选择其他背书节点。</text>
-  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="20" y="358" width="510" height="113" rx="11" fill="#edf4ff"/>
-  <rect x="20" y="358" width="5" height="113" rx="2" fill="#245aa5"/>
-  <text x="41" y="394" font-size="22" font-weight="700" fill="#245aa5">3   签署交易</text>
-  <text x="41" y="430" font-size="21" fill="#162f49">客户端检查执行结果，</text>
-  <text x="41" y="456" font-size="21" fill="#162f49">对组装好的交易签名。</text>
-  <rect x="570" y="80" width="510" height="113" rx="11" fill="#fff4df"/>
-  <rect x="570" y="80" width="5" height="113" rx="2" fill="#984f0e"/>
-  <text x="591" y="116" font-size="22" font-weight="700" fill="#984f0e">4   提交排序</text>
-  <text x="591" y="152" font-size="21" fill="#162f49">Gateway 把交易发给</text>
-  <text x="591" y="178" font-size="21" fill="#162f49">排序节点。</text>
-  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="219" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="219" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="255" font-size="22" font-weight="700" fill="#08786f">5   等待提交</text>
-  <text x="591" y="291" font-size="21" fill="#162f49">客户端查询提交状态，</text>
-  <text x="591" y="317" font-size="21" fill="#162f49">Gateway 等待区块提交。</text>
-  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
-  <rect x="570" y="358" width="510" height="113" rx="11" fill="#e7f7f3"/>
-  <rect x="570" y="358" width="5" height="113" rx="2" fill="#08786f"/>
-  <text x="591" y="394" font-size="22" font-weight="700" fill="#08786f">6   检查验证码</text>
-  <text x="591" y="430" font-size="21" fill="#162f49">只有 VALID 表示</text>
-  <text x="591" y="456" font-size="21" fill="#162f49">世界状态已经更新。</text>
-  <path d="M532 414.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
-  <path d="M20 504 H1080" stroke="#ccc"/>
-  <text x="550" y="541" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">Gateway 不持有客户端私钥，不能代替客户端签名。</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 887" width="720" height="887" role="img" aria-labelledby="gateway-invoke-t gateway-invoke-d" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" fill="#161616">
+<title id="gateway-invoke-t">Gateway 完成背书、提交和状态查询</title>
+<desc id="gateway-invoke-d">四条泳道：客户端、Gateway 所在的 Peer、其他背书 Peer、排序服务。背书：客户端签名提案，Gateway 先把提案交给本组织的 Peer 执行，从结果得知还需要哪些组织，再并行请求其余 Peer，各节点结果一致后返回未签名的交易。提交：客户端签名交易，Gateway 发给排序服务，对方接受后立即返回，此时交易尚未写入账本。等待提交：Gateway 所在的 Peer 验证并提交区块后，返回验证码。验证码为 VALID 时世界状态才更新。</desc>
+<defs><marker id="gateway-invoke-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#6F6F6F"/></marker><marker id="gateway-invoke-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#FA4D56"/></marker><marker id="gateway-invoke-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.5L10 5L0 9.5z" fill="#0F62FE"/></marker></defs>
+<rect width="720" height="887" fill="#FFFFFF"/>
+<rect x="8" y="76" width="704" height="301" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="8" y="387" width="704" height="207" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<rect x="8" y="604" width="704" height="267" rx="8" fill="#F7F8FA" stroke="#DDE1E6" stroke-width="1"/>
+<path d="M84 62V877" stroke="#C6C6C6" stroke-width="1.2"/>
+<path d="M272 62V877" stroke="#C6C6C6" stroke-width="1.2"/>
+<path d="M478 62V877" stroke="#C6C6C6" stroke-width="1.2"/>
+<path d="M637 62V877" stroke="#C6C6C6" stroke-width="1.2"/>
+<rect x="16" y="12" width="136" height="50" rx="6" fill="#F7F8FA" stroke="#8D8D8D" stroke-width="1"/>
+<text x="84" y="32" font-weight="600" text-anchor="middle">客户端</text>
+<text x="84" y="51" font-size="12.5" text-anchor="middle" fill="#525252">持有私钥</text>
+<rect x="169" y="12" width="206" height="50" rx="6" fill="#F7F8FA" stroke="#8D8D8D" stroke-width="1"/>
+<text x="272" y="32" font-weight="600" text-anchor="middle">Gateway</text>
+<text x="272" y="51" font-size="12.5" text-anchor="middle" fill="#525252">在 Peer 进程中运行</text>
+<rect x="403" y="12" width="150" height="50" rx="6" fill="#F7F8FA" stroke="#8D8D8D" stroke-width="1"/>
+<text x="478" y="32" font-weight="600" text-anchor="middle">其他背书 Peer</text>
+<text x="478" y="51" font-size="12.5" text-anchor="middle" fill="#525252">由服务发现选出</text>
+<rect x="569" y="12" width="136" height="50" rx="6" fill="#F7F8FA" stroke="#8D8D8D" stroke-width="1"/>
+<text x="637" y="32" font-weight="600" text-anchor="middle">排序服务</text>
+<text x="637" y="51" font-size="12.5" text-anchor="middle" fill="#525252">Raft 或 SmartBFT</text>
+<rect x="12" y="80" width="696" height="24" fill="#F7F8FA"/>
+<text x="20" y="97"><tspan font-weight="600">背书</tspan><tspan font-size="12.5" fill="#525252" dx="8">Endorse()</tspan></text>
+<text x="178" y="124" font-size="13" text-anchor="middle">签名的提案</text>
+<path d="M84 135H272" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#gateway-invoke-a)"/>
+<rect x="169" y="142" width="206" height="48" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="272" y="161.5" text-anchor="middle">转交本组织的 Peer 执行</text>
+<text x="272" y="179.5" font-size="12.5" text-anchor="middle" fill="#525252">从结果得知还需要哪些组织</text>
+<text x="375" y="209" font-size="13" text-anchor="middle">并行发送提案</text>
+<path d="M272 220H478" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#gateway-invoke-a)"/>
+<rect x="403" y="227" width="150" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="478" y="246.5" text-anchor="middle">执行并签名</text>
+<text x="375" y="276" font-size="13" text-anchor="middle">结果和背书签名</text>
+<path d="M478 287H272" fill="none" stroke="#6F6F6F" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#gateway-invoke-a)"/>
+<rect x="169" y="294" width="206" height="48" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="272" y="313.5" text-anchor="middle">比较各 Peer 的结果</text>
+<text x="272" y="331.5" font-size="12.5" text-anchor="middle" fill="#525252">一致才能组成交易</text>
+<text x="178" y="361" font-size="13" text-anchor="middle">未签名的交易</text>
+<path d="M272 372H84" fill="none" stroke="#6F6F6F" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#gateway-invoke-a)"/>
+<rect x="12" y="391" width="696" height="24" fill="#F7F8FA"/>
+<text x="20" y="408"><tspan font-weight="600">提交</tspan><tspan font-size="12.5" fill="#525252" dx="8">Submit()</tspan></text>
+<rect x="16" y="423" width="136" height="30" rx="6" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
+<text x="84" y="442.5" text-anchor="middle">签名交易</text>
+<text x="178" y="472" font-size="13" text-anchor="middle">签名的交易</text>
+<path d="M84 483H272" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#gateway-invoke-a)"/>
+<text x="375" y="502" font-size="13" text-anchor="middle">广播交易</text>
+<path d="M272 513H637" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#gateway-invoke-a)"/>
+<text x="375" y="532" font-size="13" text-anchor="middle">已接收</text>
+<path d="M637 543H272" fill="none" stroke="#6F6F6F" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#gateway-invoke-a)"/>
+<text x="178" y="562" font-size="13" text-anchor="middle">立即返回</text>
+<text x="178" y="578" font-size="12.5" text-anchor="middle" fill="#525252">此时尚未写入账本</text>
+<path d="M272 589H84" fill="none" stroke="#6F6F6F" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#gateway-invoke-a)"/>
+<rect x="12" y="608" width="696" height="24" fill="#F7F8FA"/>
+<text x="20" y="625"><tspan font-weight="600">等待提交</tspan><tspan font-size="12.5" fill="#525252" dx="8">CommitStatus()</tspan></text>
+<text x="178" y="652" font-size="13" text-anchor="middle">交易 ID</text>
+<path d="M84 663H272" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#gateway-invoke-a)"/>
+<text x="375" y="682" font-size="13" text-anchor="middle">区块</text>
+<path d="M637 693H272" fill="none" stroke="#6F6F6F" stroke-width="1.3" marker-end="url(#gateway-invoke-a)"/>
+<rect x="169" y="700" width="206" height="30" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="272" y="719.5" text-anchor="middle">验证并提交区块</text>
+<text x="178" y="749" font-size="13" text-anchor="middle">验证码、区块编号</text>
+<path d="M272 760H84" fill="none" stroke="#6F6F6F" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#gateway-invoke-a)"/>
+<path d="M22 767H146Q152 767 152 773V815H16V773Q16 767 22 767Z" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<text x="84" y="786.5" text-anchor="middle">VALID</text>
+<text x="84" y="804.5" font-size="12.5" text-anchor="middle" fill="#525252">世界状态已更新</text>
+<path d="M16 818H152V860Q152 866 146 866H22Q16 866 16 860V818Z" fill="#FFF1F1" stroke="#FA4D56" stroke-width="1"/>
+<text x="84" y="837.5" text-anchor="middle">其他验证码</text>
+<text x="84" y="855.5" font-size="12.5" text-anchor="middle" fill="#525252">世界状态不变</text>
 </svg>
