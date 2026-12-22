@@ -18,6 +18,8 @@
 
 `common/policies/policy.go#PolicyLogger.EvaluateSignedData()` 是检查签名的常用入口。
 
+配置更新和策略检查的完整过程见[通道配置更新和策略检查](../process/config_update.md)。
+
 ### 区块
 
 * **`ledger/blkstorage`** 把区块追加到文件，并建立索引，由 `common/ledger/blkstorage/blockstore.go#BlockStore` 提供读写接口。Peer 和排序节点都使用它。

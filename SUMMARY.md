@@ -17,6 +17,7 @@
     * [Orderer 节点对排序后消息的处理](process/orderer_consume_msg.md)
     * [客户端执行创建通道](process/channel_create.md)
     * [客户端执行加入通道](process/channel_join.md)
+    * [通道配置更新和策略检查](process/config_update.md)
     * [打包和安装链码](process/cc_install.md)
     * [批准和提交链码定义](process/cc_instantiate.md)
     * [调用链码](process/cc_invoke.md)

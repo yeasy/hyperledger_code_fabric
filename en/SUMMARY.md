@@ -17,6 +17,7 @@
     * [Processing Ordered Messages](process/orderer_consume_msg.md)
     * [Creating a Channel](process/channel_create.md)
     * [Joining a Channel](process/channel_join.md)
+    * [Channel Configuration Updates and Policies](process/config_update.md)
     * [Packaging and Installing Chaincode](process/cc_install.md)
     * [Approving and Committing a Chaincode Definition](process/cc_instantiate.md)
     * [Invoking Chaincode](process/cc_invoke.md)

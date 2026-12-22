@@ -9,6 +9,7 @@
   * Rewrote the six chaincode chapters for Fabric v3.1.5, covering the new chaincode lifecycle, external chaincode services and the Gateway.
   * Rewrote the source tree overview and the package chapters for Fabric v3.1.5, and moved the notes on 1.4 and earlier to an appendix.
   * Added a chapter on ledger storage and recovery, covering the state database, private data and snapshots.
+  * Added a chapter on channel configuration updates and policies.
   * Kept the analysis of Fabric 0.6 through 1.4 on the `v1.4` branch.
 
 * 0.7.0: 2019-XX-YY

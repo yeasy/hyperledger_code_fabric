@@ -18,6 +18,8 @@ The `common` directory contains code shared by peers and orderers. Channel confi
 
 `common/policies/policy.go#PolicyLogger.EvaluateSignedData()` is a common entry point for checking signatures.
 
+For the full process, see [Channel Configuration Updates and Policies](../process/config_update.md).
+
 ### Blocks
 
 * **`ledger/blkstorage`** appends blocks to files and indexes them. `common/ledger/blkstorage/blockstore.go#BlockStore` provides the read and write interface. Both peers and orderers use it.
