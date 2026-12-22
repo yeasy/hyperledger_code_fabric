@@ -25,7 +25,7 @@
   <rect x="570" y="80" width="5" height="113" rx="2" fill="#984f0e"/>
   <text x="591" y="116" font-size="22" font-weight="700" fill="#984f0e">4   Restore the channels</text>
   <text x="591" y="152" font-size="21" fill="#162f49">Open each ledger, bring its databases</text>
-  <text x="591" y="178" font-size="21" fill="#162f49">up to date and start receiving blocks.</text>
+  <text x="591" y="178" font-size="21" fill="#162f49">up to date and start gossip.</text>
   <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
   <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
   <rect x="570" y="219" width="510" height="113" rx="11" fill="#fff4df"/>
@@ -43,5 +43,5 @@
   <path d="M532 414.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
   <path d="M20 504 H1080" stroke="#ccc"/>
-  <text x="550" y="541" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">Requests wait until every channel is restored. Blocks are already received before that.</text>
+  <text x="550" y="541" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">Requests wait until every channel is restored. Blocks may already arrive before that.</text>
 </svg>

@@ -15,7 +15,7 @@
 | 通道配置 | `configQuery()` | 各组织的 MSP 信息和排序节点地址 |
 | 通道成员 | `channelMembershipResponse()` | 通道内在线的 Peer |
 | 背书节点 | `chaincodeQuery()` | 满足背书策略的节点组合 |
-| 本地成员 | `localMembershipResponse()` | 本节点认识的全部 Peer，不限于某个通道 |
+| 本地成员 | `localMembershipResponse()` | 本节点认识的全部在线 Peer，不限于某个通道 |
 
 节点信息来自 Gossip，因此 [Gossip 配置](gossip.md)直接影响查询结果。没有设置 `externalEndpoint` 的节点，不会出现在其他组织的查询结果中。
 
@@ -26,7 +26,7 @@
 * **通道查询：** 须满足 `/Channel/Application/Writers` 策略；
 * **本地查询：** 默认只允许本组织的管理员。`peer.discovery.orgMembersAllowedAccess` 设为 true 时，本组织的成员也可以查询。
 
-启用 TLS 时，请求还必须包含客户端 TLS 证书的哈希，并与当前连接一致，防止请求被他人截取后重复使用。因此，**客户端必须使用双向 TLS 连接**。
+`validateStructure()` 还可以核对请求中的客户端 TLS 证书哈希，防止请求被他人截取后重复使用。但在 v3.1.5 中，`NewService()` 没有保存 TLS 配置，**这项检查实际上不会执行**。是否要求客户端提供 TLS 证书，只取决于 `peer.tls.clientAuthRequired`。
 
 验证签名的开销较大，`discovery/authcache.go` 缓存检查结果。通道配置更新后，该通道的缓存全部失效。
 
@@ -67,7 +67,14 @@
 
 Gateway 直接调用上述函数，不经过 gRPC 接口。`internal/pkg/gateway/registry.go#registry.endorsementPlan()` 取得方案后，优先选择区块高度较高的节点。某个节点背书失败时，换用同组的其他节点；该组没有可用节点时，换用其他方案。
 
-客户端不必预先说明会访问哪些链码和集合。Gateway 先在一个节点上模拟执行交易，从结果中得到调用信息，再计算方案。直接调用服务发现的客户端则必须自己提供完整信息，否则得到的方案可能不满足背书策略。
+以上是提交交易时的处理，只查询数据时，Gateway 选择一个节点执行即可。
+
+客户端一般不必预先说明会访问哪些链码和集合。Gateway 先在一个节点上模拟执行交易，从结果中得到调用信息，再计算方案。以下情况需要由客户端指定背书组织，此时 Gateway 不使用服务发现计算的方案：
+
+* 交易包含 transient 数据，而 Gateway 所在组织没有可用的背书节点；
+* 交易包含 transient 数据，而背书策略需要集合成员以外的组织。
+
+直接调用服务发现的客户端则必须自己提供完整信息，否则得到的方案可能不满足背书策略。
 
 ### 使用命令行查询
 
@@ -87,9 +94,10 @@ discover --configFile conf.yaml endorsers --channel mychannel \
 | `access denied` | 签名者不满足策略，或通道名称错误 |
 | `no peer combination can satisfy the endorsement policy` | 策略所需组织的节点不在线，或因 Gossip 配置错误而不可见 |
 | `required chaincodes are not installed on sufficient peers` | 节点在线，但没有安装或批准链码 |
-| `client didn't send a TLS certificate` | 客户端没有使用双向 TLS |
 
-前三种错误大多不是服务发现本身的问题。应先用 `discover peers` 确认能看到哪些节点，以及节点上有哪些链码。
+后两条信息只出现在 Peer 日志中。直接调用服务发现的客户端收到的是 `failed constructing descriptor for ...`，通过 Gateway 提交交易时，错误信息以 `no combination of peers can be derived which satisfy the endorsement policy` 开头。
+
+这些错误大多不是服务发现本身的问题。应先用 `discover peers` 确认能看到哪些节点，以及节点上有哪些链码。
 
 ### 与早期版本的差异
 

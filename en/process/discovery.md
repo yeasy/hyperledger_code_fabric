@@ -15,7 +15,7 @@ Applications that use the [Gateway](cc_invoke.md) do not need to call service di
 | Channel configuration | `configQuery()` | The MSPs of the organizations and the orderer addresses |
 | Channel members | `channelMembershipResponse()` | Online peers on the channel |
 | Endorsing peers | `chaincodeQuery()` | Combinations of peers that satisfy the endorsement policy |
-| Local members | `localMembershipResponse()` | All peers known to this peer, on any channel |
+| Local members | `localMembershipResponse()` | All online peers known to this peer, on any channel |
 
 Information about peers comes from gossip, so the [gossip configuration](gossip.md) directly affects the results. A peer without an `externalEndpoint` does not appear in results for other organizations.
 
@@ -26,7 +26,7 @@ Information about peers comes from gossip, so the [gossip configuration](gossip.
 * **Channel queries** must satisfy the `/Channel/Application/Writers` policy.
 * **Local queries** are open only to administrators of the peer's organization by default. If `peer.discovery.orgMembersAllowedAccess` is true, members of the organization can use them too.
 
-With TLS on, the request must also contain the hash of the client's TLS certificate, and it must match the connection. This prevents someone else from reusing an intercepted request. **Clients must therefore connect with mutual TLS.**
+`validateStructure()` can also check the hash of the client's TLS certificate in the request, to prevent someone else from reusing an intercepted request. In v3.1.5, however, `NewService()` does not keep the TLS setting, so **this check never runs**. Only `peer.tls.clientAuthRequired` decides whether clients need a TLS certificate.
 
 Checking signatures is expensive, so `discovery/authcache.go` caches the results. A channel configuration update clears the cache of that channel.
 
@@ -67,7 +67,14 @@ Finally, `filterOutUnsatisfiedLayouts()` removes the layouts without enough peer
 
 The Gateway calls these functions directly rather than through the gRPC interface. `internal/pkg/gateway/registry.go#registry.endorsementPlan()` gets the plan and prefers peers with a higher block height. If a peer fails to endorse, another one from the same group is used. If the group has no more peers, another layout is used.
 
-A client does not have to say in advance which chaincodes and collections it will use. The Gateway first simulates the transaction on one peer and takes this information from the result. A client that calls service discovery directly must provide all of it, or the plan may not satisfy the endorsement policies.
+This applies to submitting transactions. For queries, the Gateway simply chooses one peer.
+
+A client normally does not have to say in advance which chaincodes and collections it will use. The Gateway first simulates the transaction on one peer and takes this information from the result. In the following cases, the client must specify the endorsing organizations, and the Gateway does not use a plan from service discovery:
+
+* The transaction has transient data, and the organization of the Gateway has no available endorser.
+* The transaction has transient data, and the endorsement policy needs organizations that are not members of the collection.
+
+A client that calls service discovery directly must provide all of it, or the plan may not satisfy the endorsement policies.
 
 ### Querying from the Command Line
 
@@ -87,9 +94,10 @@ Replace `endorsers` with `peers` or `config` to query the members or the configu
 | `access denied` | The signer does not satisfy the policy, or the channel name is wrong |
 | `no peer combination can satisfy the endorsement policy` | Peers of the required organizations are offline, or are not visible because of the gossip configuration |
 | `required chaincodes are not installed on sufficient peers` | The peers are online, but the chaincode is not installed or approved |
-| `client didn't send a TLS certificate` | The client did not use mutual TLS |
 
-The first three are usually not caused by service discovery itself. Start with `discover peers` to see which peers are visible and which chaincodes they have.
+The last two texts appear only in the peer log. A client that calls service discovery directly receives `failed constructing descriptor for ...`. When a transaction is submitted through the Gateway, the error starts with `no combination of peers can be derived which satisfy the endorsement policy`.
+
+These errors are usually not caused by service discovery itself. Start with `discover peers` to see which peers are visible and which chaincodes they have.
 
 ### Differences from Earlier Versions
 

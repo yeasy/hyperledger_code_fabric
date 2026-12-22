@@ -53,7 +53,7 @@ configtxlator compute_update --channel_id mychannel \
 4. `verifyDeltaSet()` 逐项检查：版本必须刚好加 1，签名必须满足该项**当前的** `mod_policy`。新增的项版本为 0，权限由上级组的检查保证。
 5. 把修改合并到当前配置，生成完整的新配置，序号加 1。
 
-`orderer/common/multichannel/chainsupport.go#ChainSupport.ProposeConfigUpdate()` 随后根据新配置创建 `Bundle`，并调用 `common/channelconfig/bundle.go#Bundle.ValidateNew()`，拒绝不允许的变化，例如修改组织的 MSP ID。
+`orderer/common/multichannel/chainsupport.go#ChainSupport.ProposeConfigUpdate()` 随后根据新配置创建 `Bundle`，并调用 `common/channelconfig/bundle.go#Bundle.ValidateNew()`，拒绝不允许的变化，例如修改组织的 MSP ID。它还会检查排序节点是否支持新配置要求的能力，以及共识元数据是否有效。因此，签名足够的更新仍可能被拒绝。
 
 一次更新涉及多个配置项时，签名必须满足每一项的策略。因此，互不相关的修改应当分开提交，减少需要参与的组织。
 
@@ -66,7 +66,7 @@ configtxlator compute_update --channel_id mychannel \
 
 替换后，`common/channelconfig/bundlesource.go#BundleSource.Update()` 依次调用已注册的回调函数，更新 Gossip 成员、TLS 根证书和 MSP 等信息，不需要重启。
 
-如果新配置要求的能力（capability）当前版本不支持，节点会停止运行。因此，**应先升级所有节点，再启用新的能力**。
+新配置可能要求当前版本不支持的能力（capability）。接收更新的排序节点会检查通道能力和排序能力，不支持时拒绝更新。更新一旦写入区块，不支持相应能力的节点在应用配置时就会停止运行：排序节点检查通道能力和排序能力，Peer 检查通道能力和应用能力。因此，**应先升级所有节点，再启用新的能力**。
 
 ### 策略的类型
 
@@ -77,7 +77,7 @@ configtxlator compute_update --channel_id mychannel \
 | 签名策略（Signature） | `OR('Org1MSP.admin')` | 直接指定需要哪些身份签名 |
 | 隐式元策略（ImplicitMeta） | `MAJORITY Admins` | 汇总下一级各组的同名策略 |
 
-隐式元策略支持三种规则：`ANY` 满足任意一个，`ALL` 满足全部，`MAJORITY` 满足过半数。示例配置中，常用策略如下：
+隐式元策略支持三种规则：`ANY` 满足任意一个，`ALL` 满足全部，`MAJORITY` 满足过半数。没有下级组时，三种规则都直接通过。示例配置中，常用策略如下：
 
 | 策略 | 规则 | 主要用途 |
 |---|---|---|
@@ -92,7 +92,7 @@ configtxlator compute_update --channel_id mychannel \
 `common/policies/policy.go#NewManagerImpl()` 按配置的层次创建策略管理器。引用策略有两种方式：
 
 * **绝对路径**，以 `/` 开头，例如 `/Channel/Application/Admins`；
-* **相对路径**，例如 `Admins`，从配置项所在的组开始查找。
+* **相对路径**，例如 `Admins`，对于值和策略，从所在的组开始查找；对于配置组，从该组自身开始查找。
 
 因此，同样是 `Admins`，含义取决于所在位置：
 
@@ -126,7 +126,7 @@ configtxlator compute_update --channel_id mychannel \
 
 ### 与早期版本的差异
 
-* **v2.5：** 更新和检查过程基本相同，但没有 SmartBFT 的共识节点列表和相应的区块验证策略。
+* **v2.5：** 更新和检查过程基本相同，但没有 SmartBFT 的共识节点列表和相应的区块验证策略。仍支持系统通道，也可以不使用系统通道，直接管理各通道。
 * **v1.4：** 检查过程基本相同，同时通过系统通道管理联盟和创建通道，v3.x 已移除系统通道。
 
 ### 相关章节

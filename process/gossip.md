@@ -11,7 +11,7 @@ Peer 通过两种方式认识其他节点：
 * **本组织的节点：** 启动时连接 `peer.gossip.bootstrap` 中的地址。对方必须属于同一组织，否则拒绝连接。
 * **其他组织的节点：** 加入通道后，由 `gossip/gossip/gossip_impl.go#Node.learnAnchorPeers()` 连接通道配置中的锚节点（anchor peer）。
 
-双方建立连接时，`gossip/comm/comm_impl.go#commImpl.authenticateRemotePeer()` 交换并验证身份：检查对方的证书和签名，并确认消息中的 TLS 证书哈希与当前连接一致，防止身份被冒用。
+双方建立连接时，`gossip/comm/comm_impl.go#commImpl.authenticateRemotePeer()` 交换并验证身份：检查对方的证书和签名；启用 TLS 时，还要确认消息中的 TLS 证书哈希与当前连接一致，防止身份被冒用。
 
 ### 发现成员
 
@@ -21,17 +21,17 @@ Peer 通过两种方式认识其他节点：
 * `periodicalCheckAlive()` 把超过 25 秒没有心跳的节点标记为离线；
 * `periodicalReconnectToDead()` 定期尝试重新连接离线的节点。
 
-节点还会在通道内广播自己的状态，包括账本高度和已安装的链码。服务发现根据这些信息选择背书节点。
+节点还会在通道内广播自己的状态，包括账本高度，以及已安装且本组织已批准的链码。服务发现根据这些信息选择背书节点。
 
 #### 跨组织通信
 
 `peer.gossip.externalEndpoint` 是向其他组织公开的地址。**没有设置时，其他组织不会知道该节点**，也就无法向它请求私有数据，服务发现的结果中也没有它。
 
-跨组织通信还要求每个组织至少有一个可以访问的锚节点。`Node.disclosurePolicy()` 控制成员信息的转发范围：向其他组织只转发本组织和对方组织的成员，不包括第三方组织，并去除内部地址。
+跨组织通信还要求通道中至少配置一个可以访问的锚节点，建议每个组织都配置一个以上。`Node.disclosurePolicy()` 控制成员信息的转发范围：向其他组织只转发本组织和对方组织的成员，不包括第三方组织，并去除内部地址。
 
 ### 分发私有数据
 
-私有数据集合（private data collection）规定哪些组织可以保存数据的原文。原文不进入交易，而是在成员节点之间直接传输。
+私有数据集合（private data collection）规定哪些组织可以保存数据的原文。原文不进入交易，而是在成员节点之间直接传输。例外的情况是，非成员组织的节点也可以为只写入、不读取私有数据的交易背书，这时它会得到原文。因此，应只选择可信的组织背书。
 
 ![私有数据的分发](_images/private_data.svg)
 
@@ -39,12 +39,12 @@ Peer 通过两种方式认识其他节点：
 
 背书节点执行完交易后，由 `gossip/service/gossip_service.go#GossipService.DistributePrivateData()` 把原文推送给其他节点，再存入本地的临时存储（transient store）。集合配置中的两个参数控制推送的数量：
 
-* `requiredPeerCount`：至少要有这么多节点确认收到，否则背书失败；
+* `requiredPeerCount`：必须确认收到的节点数。这些节点在发送前就已选定，其中任何一个没有确认，背书就会失败，即使其他节点已经收到；
 * `maxPeerCount`：最多推送给这么多节点。
 
 `gossip/privdata/distributor.go#distributorImpl.disseminationPlanForMsg()` 选择节点：先从每个有权访问的组织随机选一个，仍有名额时，再从剩余节点中随机选择。
 
-`requiredPeerCount` 为 0 时，如果推送失败，而背书节点又在提交前发生故障，**数据可能永久丢失**，链上只留下哈希。因此，生产环境应至少设为 1。
+`requiredPeerCount` 为 0 时，推送失败只记录警告日志，背书仍然成功。如果背书节点又在提交前发生故障，**数据可能永久丢失**，链上只留下哈希。因此，生产环境应至少设为 1。
 
 #### 提交时获取
 
@@ -52,7 +52,7 @@ Peer 提交区块前，`gossip/privdata/pvtdataprovider.go#PvtdataProvider.Retri
 
 向其他节点请求时，由 `gossip/privdata/pull.go#puller` 处理：
 
-* 请求方根据集合策略选择节点，并跳过数据即将到期的节点；
+* 请求方根据集合策略选择节点。集合设置了 `blockToLive` 时，只要有一个候选节点已经清除或即将清除该数据，就不再请求，区块在缺少该数据的情况下提交；
 * 响应方的 `filterNotEligible()` 检查请求方是否属于集合成员，不符合时不返回数据；
 * 请求方计算收到数据的哈希，与区块中的哈希比较，不一致时不使用，留待后台补齐。
 
@@ -62,7 +62,7 @@ Peer 提交区块前，`gossip/privdata/pvtdataprovider.go#PvtdataProvider.Retri
 
 `gossip/privdata/reconcile.go#Reconciler` 定期从账本取得缺失数据的列表，向其他成员请求，核对哈希后补写到私有数据库和状态数据库。默认每分钟运行一次，每批最多处理 10 个区块，优先处理最新的区块。
 
-一次没有取得的数据会移到低优先级列表，默认每 60 分钟重试一次。
+一次没有取得的数据会移到低优先级列表，默认每 60 分钟重试一次。如果当时没有任何符合条件的节点在线，数据留在原列表中，下一分钟继续重试。
 
 以下情况也由该机制处理：
 

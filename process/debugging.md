@@ -6,7 +6,7 @@
 
 ### 编译和测试
 
-`make native` 编译全部程序，结果位于 `build/bin`。只编译一个程序时，指定名称即可：
+`make native` 编译全部主要程序，结果位于 `build/bin`。只编译一个程序时，指定名称即可：
 
 ```bash
 make peer
@@ -47,6 +47,8 @@ make integration-test INTEGRATION_TEST_SUITE=raft
 go build -gcflags="all=-N -l" -o build/bin/peer ./cmd/peer
 ```
 
+这样编译的程序没有版本号。以 Docker 方式构建链码时，它会使用标签为 `latest` 的 `fabric-ccenv` 镜像，需要事先准备。
+
 再用 `dlv exec` 启动程序，`--` 之后是程序自己的参数：
 
 ```bash
@@ -60,7 +62,7 @@ dlv exec build/bin/peer -- node start
 | 接收提案 | `core/endorser/endorser.go#Endorser.ProcessProposal()` | [背书](peer_endorse.md) |
 | 执行链码 | `core/chaincode/handler.go#Handler.Execute()` | [链码执行](peer_callChaincode.md) |
 | 接收交易 | `orderer/common/broadcast/broadcast.go#Handler.ProcessMessage()` | [Broadcast](orderer_broadcast.md) |
-| 写入区块 | `orderer/common/multichannel/blockwriter.go#BlockWriter.WriteBlock()` | [排序后的处理](orderer_consume_msg.md) |
+| 写入普通区块 | `orderer/common/multichannel/blockwriter.go#BlockWriter.WriteBlock()` | [排序后的处理](orderer_consume_msg.md) |
 | 验证和提交区块 | `gossip/privdata/coordinator.go#coordinator.StoreBlock()` | [提交区块](peer_commit.md) |
 | 更新通道配置 | `common/configtx/validator.go#ValidatorImpl.ProposeConfigUpdate()` | [配置更新](config_update.md) |
 
@@ -93,7 +95,7 @@ export FABRIC_LOGGING_SPEC=info:endorser,chaincode=debug
 curl -X PUT -d '{"spec":"info:gossip.privdata=debug"}' http://127.0.0.1:9443/logspec
 ```
 
-这样修改的级别在重启后失效。运维服务启用 TLS 时，修改级别需要提供客户端证书。
+这样修改的级别在重启后失效。运维服务启用 TLS 时，访问 `/logspec` 和 `/metrics` 必须提供由 `clientRootCAs` 签发的客户端证书。
 
 ### 运维服务
 
@@ -102,7 +104,7 @@ curl -X PUT -d '{"spec":"info:gossip.privdata=debug"}' http://127.0.0.1:9443/log
 | 接口 | 用途 |
 |---|---|
 | `/logspec` | 查询和修改日志级别 |
-| `/healthz` | 检查依赖的 Docker 和 CouchDB 是否可用 |
+| `/healthz` | Peer 检查所用的 Docker 和 CouchDB 是否可用，排序节点没有检查项 |
 | `/metrics` | Prometheus 格式的指标，要求 `metrics.provider` 设为 `prometheus` |
 | `/version` | 查询版本 |
 
@@ -111,13 +113,15 @@ curl -X PUT -d '{"spec":"info:gossip.privdata=debug"}' http://127.0.0.1:9443/log
 | 指标 | 含义 |
 |---|---|
 | `endorser_proposal_duration` | 处理提案的时间 |
-| `broadcast_enqueue_duration` | 排序节点接收一笔交易的时间 |
-| `ledger_block_processing_time` | 提交一个区块的总时间 |
+| `broadcast_validate_duration` | 排序节点检查一笔交易的时间 |
+| `broadcast_enqueue_duration` | 通过检查后，把交易提交给共识模块的时间 |
+| `ledger_block_processing_time` | 检查读写冲突并准备更新的时间，不是提交区块的总时间 |
+| `ledger_blockstorage_and_pvtdata_commit_time` | 写入区块和私有数据的时间 |
 | `ledger_statedb_commit_time` | 更新状态数据库的时间 |
 | `gossip_privdata_fetch_duration` | 获取缺少的私有数据的时间 |
 | `ledger_transaction_count` | 交易数量，按验证码分类 |
 
-Peer 每提交一个区块，也会在日志中记录各阶段的耗时：
+Peer 每提交一个区块，也会在日志中记录总时间和各阶段的耗时：
 
 ```
 [mychannel] Committed block [12] with 10 transaction(s) in 35ms
@@ -134,7 +138,7 @@ go tool pprof http://127.0.0.1:6060/debug/pprof/profile?seconds=30
 
 排序节点对应的配置是 `General.Profile.Enabled`。**该接口没有访问控制，示例配置又监听所有网络地址**，在生产环境启用时应改为只监听本机。
 
-节点没有响应时，可以发送 `SIGUSR1` 信号。节点会把所有 goroutine 的调用栈写入日志，然后继续运行。
+节点没有响应时，可以发送 `SIGUSR1` 信号。节点会把所有 goroutine 的调用栈写入日志，然后继续运行。Peer 在恢复全部通道后才响应该信号。
 
 ### 按阶段定位问题
 
@@ -149,9 +153,11 @@ go tool pprof http://127.0.0.1:6060/debug/pprof/profile?seconds=30
 | 区块高度不再增长 | 接收或提交区块 | 比较各 Peer 与排序节点的高度，查看是否在等待私有数据 |
 | 各 Peer 的数据不同 | 账本 | 比较同一区块的 `commitHash` |
 
-如果提交哈希不同，说明状态已经不一致。可以在各 Peer 上对同一区块生成 [快照](ledger.md)，用 `ledgerutil compare` 找出不同的键，再用 `ledgerutil identifytxs` 查找写入这些键的交易。
+提交哈希由前一个区块的提交哈希、验证结果和状态更新计算得出。因此，哈希不同时，应找到第一个不同的区块。哈希相同只说明处理结果一致，不能排除状态数据库后来损坏或被修改。
+
+要直接比较状态，可以在各 Peer 上对同一区块生成 [快照](ledger.md)，应选择各 Peer 都还没有提交的区块编号。再用 `ledgerutil compare` 找出不同的键，用 `ledgerutil identifytxs` 查找写入这些键的交易。
 
 ### 与早期版本的差异
 
-* **v2.5：** 方法基本相同，没有 `integration/smartbft`。`ledgerutil verify` 从 v2.5 开始提供。
+* **v2.5：** 方法基本相同，没有 `integration/smartbft`。`ledgerutil` 的 `compare` 从 v2.4 开始提供，`identifytxs` 和 `verify` 从 v2.5 开始提供。
 * **v1.4：** 从 v1.4 起提供运维服务和 `FABRIC_LOGGING_SPEC`，没有 `ledgerutil`。

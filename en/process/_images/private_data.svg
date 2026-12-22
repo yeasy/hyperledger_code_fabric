@@ -43,5 +43,5 @@
   <path d="M532 414.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
   <path d="M20 504 H1080" stroke="#ccc"/>
-  <text x="550" y="541" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">The data travels only between members. Orderers and other organizations see only hashes.</text>
+  <text x="550" y="541" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">Transactions and blocks contain only hashes. Orderers never see the data.</text>
 </svg>

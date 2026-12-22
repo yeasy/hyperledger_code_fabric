@@ -32,7 +32,7 @@ Ledgers that were only partly created are also cleaned up in this step.
 5. Prepare the Docker client and the external builders. The peer cannot start if neither is configured.
 6. Deploy the system chaincodes `cscc`, `qscc` and `_lifecycle`. They run inside the peer process and can be disabled in `chaincode.system`.
 
-Installed user chaincodes are built in the background. Those with a definition are started once the channels are restored. See [Chaincode Startup](chaincode_start.md). Some chaincodes may not be ready when the peer starts serving requests.
+Installed user chaincodes are built in the background. As the ledger of each channel opens, those whose definition is committed and approved by the organization are started in the background. See [Chaincode Startup](chaincode_start.md). Some chaincodes may not be ready when the peer starts serving requests.
 
 ### Restoring the Channels
 
@@ -41,10 +41,10 @@ Installed user chaincodes are built in the background. Those with a definition a
 1. Open the ledger. If the state or history database is behind, bring it up to date from the block files. See [Ledger Storage and Recovery](ledger.md).
 2. Read the latest channel configuration and create the channel resources, such as the MSP and policy managers. The peer stops if the configuration requires a capability that this version does not support.
 3. Create the transaction validator and the transient store.
-4. `gossip/service/gossip_service.go#GossipService.InitializeChannel()` starts gossip for the channel and begins receiving blocks from the ordering service.
+4. `gossip/service/gossip_service.go#GossipService.InitializeChannel()` starts gossip for the channel. `orgLeader` is true in the sample configuration, so the peer also begins receiving blocks from the ordering service.
 5. Load the chaincode definitions of the channel.
 
-**If a channel cannot be restored, the peer only logs an error and moves on to the next one.** A successful start does not mean that every channel is available. After a restart, check the channels with `peer channel list`, or look for `Failed to load` in the log.
+**If the ledger of a channel cannot be opened or its resources cannot be created, the peer usually just logs an error and moves on to the next channel.** A successful start does not mean that every channel is available. After a restart, check the channels with `peer channel list`, or look for `Failed to load` in the log.
 
 ### Starting to Serve
 
@@ -54,19 +54,19 @@ Installed user chaincodes are built in the background. Those with a definition a
 4. Register the snapshot service.
 5. Start the gRPC server and process requests.
 
-After `peer node rollback` or `peer node reset`, the peer has to receive and process the removed blocks again. Until the ledger is back at its previous height, `resetLoop()` keeps endorsement requests blocked, so that nothing is endorsed against old state.
+After `peer node rollback` or `peer node reset`, the peer has to receive and process the removed blocks again. Until the ledger is back at its previous height, `resetLoop()` keeps endorsement requests blocked on all channels, so that nothing is endorsed against old state. `peer channel list` also goes through the endorsement service and is not available during this time.
 
 ### Stopping the Node
 
-On `SIGINT` or `SIGTERM`, the peer stops its chaincodes and exits. On `SIGUSR1`, it writes the stack traces of all goroutines to the log and keeps running. This helps when a peer does not respond.
+On `SIGINT` or `SIGTERM`, the peer stops the chaincodes that it started, waiting at most 5 seconds, and exits. On `SIGUSR1`, it writes the stack traces of all goroutines to the log and keeps running. This helps when a peer does not respond. The signal handlers are only registered after the channels are restored, so they cannot be used to analyze a peer that hangs during startup.
 
 ### Checking That a Peer Is Ready
 
 `/healthz` on the operations service only checks that Docker and CouchDB are available, and may report success before the channels are restored. Also check that:
 
-* The log contains `Started peer with ID`.
-* `peer channel list` shows the expected channels.
-* The block height of each channel keeps growing and is close to that of other peers.
+* The log contains `Started peer with ID`, which means that the peer has finished restoring channels.
+* `peer channel list` succeeds and shows the expected channels, which means that the peer is processing requests.
+* The block height of each channel is close to that of other peers and grows when there are new transactions.
 
 ### Differences from Earlier Versions
 

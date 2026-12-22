@@ -53,7 +53,7 @@ On the orderer, `common/configtx/validator.go#ValidatorImpl.ProposeConfigUpdate(
 4. `verifyDeltaSet()` checks each of them. The version must be exactly one higher, and the signatures must satisfy the **current** `mod_policy`. A new element has version 0, and the check on its parent group covers it.
 5. The changes are merged into the current configuration to produce the new one, and the sequence number goes up by 1.
 
-`orderer/common/multichannel/chainsupport.go#ChainSupport.ProposeConfigUpdate()` then creates a `Bundle` from the new configuration and calls `common/channelconfig/bundle.go#Bundle.ValidateNew()` to reject changes that are never allowed, such as changing the MSP ID of an organization.
+`orderer/common/multichannel/chainsupport.go#ChainSupport.ProposeConfigUpdate()` then creates a `Bundle` from the new configuration and calls `common/channelconfig/bundle.go#Bundle.ValidateNew()` to reject changes that are never allowed, such as changing the MSP ID of an organization. It also checks that the orderer supports the required capabilities and that the consensus metadata is valid. An update with enough signatures can therefore still be rejected.
 
 If an update changes several elements, the signatures must satisfy the policy of each one. Submit unrelated changes separately, so that fewer organizations need to sign.
 
@@ -66,7 +66,7 @@ A configuration that passes the checks gets its own block, which goes through co
 
 `common/channelconfig/bundlesource.go#BundleSource.Update()` then calls the registered callbacks, which update gossip membership, TLS root certificates and MSPs. No restart is needed.
 
-If the new configuration requires a capability that the running version does not support, the node stops. **Upgrade every node before enabling a new capability.**
+A new configuration may require a capability that the running version does not support. The orderer that receives the update checks the channel and orderer capabilities and rejects the update if it does not support them. Once the update is in a block, any node without the required support stops when it applies the configuration. Orderers check the channel and orderer capabilities, and peers check the channel and application capabilities. Therefore, **upgrade every node before enabling a new capability.**
 
 ### Policy Types
 
@@ -77,7 +77,7 @@ A policy decides whether a set of signatures is sufficient. Channel configuratio
 | Signature | `OR('Org1MSP.admin')` | Lists the identities that must sign |
 | ImplicitMeta | `MAJORITY Admins` | Combines the policies with the same name one level down |
 
-ImplicitMeta policies support three rules: `ANY` needs one of the policies, `ALL` needs all of them, and `MAJORITY` needs more than half. In the sample configuration, the most common policies are:
+ImplicitMeta policies support three rules: `ANY` needs one of the policies, `ALL` needs all of them, and `MAJORITY` needs more than half. If there are no groups one level down, all three rules pass. In the sample configuration, the most common policies are:
 
 | Policy | Rule | Main use |
 |---|---|---|
@@ -92,7 +92,7 @@ ImplicitMeta policies support three rules: `ANY` needs one of the policies, `ALL
 `common/policies/policy.go#NewManagerImpl()` creates policy managers that follow the structure of the configuration. There are two ways to refer to a policy:
 
 * **An absolute path**, which starts with `/`, such as `/Channel/Application/Admins`
-* **A relative path**, such as `Admins`, which is resolved from the group that contains the element
+* **A relative path**, such as `Admins`, which is resolved from the containing group for a value or policy, and from the group itself for a group
 
 The meaning of `Admins` therefore depends on where it is used:
 
@@ -126,7 +126,7 @@ For the first error, the orderer log has a warning with the element, the policy 
 
 ### Differences from Earlier Versions
 
-* **v2.5:** The update and the checks are essentially the same, but there is no SmartBFT consenter list or matching block validation policy.
+* **v2.5:** The update and the checks are essentially the same, but there is no SmartBFT consenter list or matching block validation policy. The system channel is still supported, but channels can also be managed without it.
 * **v1.4:** The checks are essentially the same. Consortiums and channel creation are managed through the system channel, which v3.x has removed.
 
 ### Related Chapters

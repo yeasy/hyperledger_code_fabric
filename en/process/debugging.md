@@ -6,7 +6,7 @@ When reading the source, it helps to follow a real transaction. When something g
 
 ### Building and Testing
 
-`make native` builds every program into `build/bin`. To build only one, give its name:
+`make native` builds all the main programs into `build/bin`. To build only one, give its name:
 
 ```bash
 make peer
@@ -47,6 +47,8 @@ The first run builds images and takes a long time.
 go build -gcflags="all=-N -l" -o build/bin/peer ./cmd/peer
 ```
 
+A program built this way has no version number. When it builds chaincode with Docker, it uses the `fabric-ccenv` image with the `latest` tag, which must be available.
+
 Then start the program with `dlv exec`. The arguments after `--` go to the program itself:
 
 ```bash
@@ -60,7 +62,7 @@ The `FABRIC_CFG_PATH` environment variable sets the directory of the configurati
 | Receiving a proposal | `core/endorser/endorser.go#Endorser.ProcessProposal()` | [Endorsement](peer_endorse.md) |
 | Running chaincode | `core/chaincode/handler.go#Handler.Execute()` | [Chaincode execution](peer_callChaincode.md) |
 | Receiving a transaction | `orderer/common/broadcast/broadcast.go#Handler.ProcessMessage()` | [Broadcast](orderer_broadcast.md) |
-| Writing a block | `orderer/common/multichannel/blockwriter.go#BlockWriter.WriteBlock()` | [After ordering](orderer_consume_msg.md) |
+| Writing a normal block | `orderer/common/multichannel/blockwriter.go#BlockWriter.WriteBlock()` | [After ordering](orderer_consume_msg.md) |
 | Validating and committing a block | `gossip/privdata/coordinator.go#coordinator.StoreBlock()` | [Block commit](peer_commit.md) |
 | Updating a channel configuration | `common/configtx/validator.go#ValidatorImpl.ProposeConfigUpdate()` | [Configuration updates](config_update.md) |
 
@@ -93,7 +95,7 @@ You can change the levels of a running node through the operations service, with
 curl -X PUT -d '{"spec":"info:gossip.privdata=debug"}' http://127.0.0.1:9443/logspec
 ```
 
-Levels changed this way are lost after a restart. If the operations service uses TLS, changing the levels requires a client certificate.
+Levels changed this way are lost after a restart. If the operations service uses TLS, `/logspec` and `/metrics` require a client certificate issued by one of the `clientRootCAs`.
 
 ### The Operations Service
 
@@ -102,7 +104,7 @@ Levels changed this way are lost after a restart. If the operations service uses
 | Endpoint | Purpose |
 |---|---|
 | `/logspec` | Query and change log levels |
-| `/healthz` | Check that Docker and CouchDB are available |
+| `/healthz` | On a peer, check that Docker and CouchDB are available if they are used. Orderers have no checks. |
 | `/metrics` | Metrics in Prometheus format. Requires `metrics.provider` to be `prometheus`. |
 | `/version` | Query the version |
 
@@ -111,13 +113,15 @@ For performance problems, start with these metrics:
 | Metric | Meaning |
 |---|---|
 | `endorser_proposal_duration` | Time to process a proposal |
-| `broadcast_enqueue_duration` | Time for an orderer to accept a transaction |
-| `ledger_block_processing_time` | Total time to commit a block |
+| `broadcast_validate_duration` | Time for an orderer to check a transaction |
+| `broadcast_enqueue_duration` | Time to hand a checked transaction to the consensus module |
+| `ledger_block_processing_time` | Time to check read-write conflicts and prepare the updates, not the total commit time |
+| `ledger_blockstorage_and_pvtdata_commit_time` | Time to write the block and private data |
 | `ledger_statedb_commit_time` | Time to update the state database |
 | `gossip_privdata_fetch_duration` | Time to fetch missing private data |
 | `ledger_transaction_count` | Number of transactions, by validation code |
 
-For each block, the peer also logs how long the stages took:
+For each block, the peer also logs the total time and the time of each stage:
 
 ```
 [mychannel] Committed block [12] with 10 transaction(s) in 35ms
@@ -134,7 +138,7 @@ go tool pprof http://127.0.0.1:6060/debug/pprof/profile?seconds=30
 
 The corresponding orderer setting is `General.Profile.Enabled`. **This interface has no access control, and the sample configuration listens on all addresses.** In production, make it listen on the local machine only.
 
-If a node does not respond, send it `SIGUSR1`. It writes the stack traces of all goroutines to the log and keeps running.
+If a node does not respond, send it `SIGUSR1`. It writes the stack traces of all goroutines to the log and keeps running. A peer only responds to this signal after it has restored its channels.
 
 ### Locating a Problem by Stage
 
@@ -149,9 +153,11 @@ When a transaction does not have the expected result, first find out how far it 
 | The block height stops growing | Receiving or committing blocks | Compare the heights of the peers and the orderers, and check whether the peer is waiting for private data |
 | Peers have different data | Ledger | Compare the `commitHash` of the same block |
 
-Different commit hashes mean that the states have diverged. Generate a [snapshot](ledger.md) for the same block on each peer, find the keys that differ with `ledgerutil compare`, and then find the transactions that wrote them with `ledgerutil identifytxs`.
+The commit hash is computed from the previous commit hash, the validation results and the state updates. If the hashes differ, look for the first block where they do. Equal hashes only mean that the results of processing were the same. They do not rule out a state database that was damaged or changed later.
+
+To compare the states directly, generate a [snapshot](ledger.md) for the same block on each peer. Choose a block number that no peer has committed yet. Find the keys that differ with `ledgerutil compare`, and then the transactions that wrote them with `ledgerutil identifytxs`.
 
 ### Differences from Earlier Versions
 
-* **v2.5:** The methods are essentially the same, without `integration/smartbft`. `ledgerutil verify` was introduced in v2.5.
+* **v2.5:** The methods are essentially the same, without `integration/smartbft`. For `ledgerutil`, `compare` was introduced in v2.4, and `identifytxs` and `verify` in v2.5.
 * **v1.4:** The operations service and `FABRIC_LOGGING_SPEC` were introduced in v1.4. There is no `ledgerutil`.

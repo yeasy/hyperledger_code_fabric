@@ -2,7 +2,7 @@
 
 > 源码版本：Fabric v3.1.5
 
-每个通道在 Peer 上有一个独立的账本，由多种存储组成。**区块文件和私有数据库是数据的来源，其余存储都可以重建。** 写入账本的顺序见 [Peer 提交区块过程](peer_commit.md)，本章说明数据如何保存、查询和恢复。
+每个通道在 Peer 上有一个独立的账本，由多种存储组成。**区块文件和私有数据库是数据的来源，其余存储一般可以由它们重建。** 通过快照加入的通道除外，因为本节点没有快照之前的区块。写入账本的顺序见 [Peer 提交区块过程](peer_commit.md)，本章说明数据如何保存、查询和恢复。
 
 ![账本的存储和恢复关系](_images/ledger_stores.svg)
 
@@ -12,7 +12,7 @@
 
 | 目录 | 内容 |
 |---|---|
-| `chains/chains/<通道>` | 区块文件，每个文件最大为 64 MiB |
+| `chains/chains/<通道>` | 区块文件，达到 64 MiB 时换用新文件 |
 | `chains/index` | 区块索引 |
 | `stateLeveldb` | 状态数据库，使用 CouchDB 时不在这里 |
 | `historyLeveldb` | 历史数据库 |
@@ -53,12 +53,14 @@
 |---|---|---|
 | 运行方式 | 嵌入 Peer 进程 | 独立进程，通过 HTTP 访问 |
 | 富查询 | 不支持 | 支持，值必须是 JSON |
-| 键 | 任意字节 | 必须是有效的 UTF-8 字符串 |
+| 键 | 任意字节 | 必须是有效的 UTF-8 字符串，不能为空或以 `_` 开头 |
 | 适用场景 | 按键或键的范围查询 | 需要按字段查询 |
 
 只需要按键查询时，应选择 GoLevelDB。使用 CouchDB 时，每个命名空间对应一个数据库，Peer 用批量读写和缓存（`cacheSize`）减少访问次数。
 
-富查询应当建立索引。索引文件放在链码包的 `META-INF/statedb/couchdb/indexes` 目录，由 `core/ledger/kvledger/txmgmt/privacyenabledstate/db.go#DB.HandleChaincodeDeploy()` 在链码定义提交后创建。创建失败时只记录日志，不影响链码运行。
+富查询应当建立索引。索引文件放在链码包的 `META-INF/statedb/couchdb/indexes` 目录，由 `core/ledger/kvledger/txmgmt/privacyenabledstate/db.go#DB.HandleChaincodeDeploy()` 创建。创建的条件是链码已在本节点安装、本组织已批准，并且链码定义已提交。创建失败时只记录日志，不影响链码运行。
+
+**富查询不能防止幻读。** 提交时只检查查询返回的键是否变化，不会重新执行查询，因此无法发现新增的符合条件的键。范围查询则会重新检查。如果交易要根据富查询的结果写入数据，应由链码另外保证结果有效。
 
 不能直接修改 CouchDB 中的数据，否则会造成各 Peer 的状态不一致。
 
@@ -95,11 +97,13 @@
 
 ### 快照
 
-快照保存通道在某个区块时的状态，新的 Peer 可以用它加入通道，见 [Peer 加入通道](channel_join.md)。以下命令在指定区块提交后生成快照，区块编号为 0 或不指定时使用最新区块：
+快照保存通道在某个区块时的状态，新的 Peer 可以用它加入通道，见 [Peer 加入通道](channel_join.md)。以下命令在指定区块提交后生成快照，区块编号为 0 或不指定时使用最新区块，小于最新区块编号时会被拒绝：
 
 ```bash
 peer snapshot submitrequest -c mychannel -b 1000 --peerAddress peer0.org1.example.com:7051
 ```
+
+Peer 启用 TLS 时，还需要用 `--tlsRootCertFile` 指定 TLS 根证书。
 
 `core/ledger/kvledger/snapshot_mgmt.go#kvLedger.processSnapshotMgmtEvents()` 协调快照和区块提交。**生成快照期间，该通道暂停提交区块**，但仍可以背书和查询。因此，应在负载较低时生成，或使用专门的 Peer。
 
@@ -113,9 +117,9 @@ peer snapshot submitrequest -c mychannel -b 1000 --peerAddress peer0.org1.exampl
 | `confighistory.data` | 私有数据集合的配置历史 |
 | `_snapshot_signable_metadata.json` | 通道名称、区块信息和各文件的哈希 |
 
-快照不包含区块、历史记录和私有数据原文。各组织对同一区块生成的快照可以相互比较，哈希一致说明状态相同。
+快照不包含区块、历史记录和私有数据原文。各组织对同一区块生成的快照可以相互比较，哈希一致说明状态相同。元数据中包含状态数据库的类型，因此只应比较使用同一种数据库的 Peer。
 
 ### 与早期版本的差异
 
 * **v2.5：** 存储结构基本相同。`PurgePrivateData` 从 v2.5 开始提供。
-* **v1.4：** 没有快照。历史数据库的键格式不同，从 v1.4 升级到 v2.x 时需要重建数据库。
+* **v1.4：** 没有快照。状态数据库、历史数据库和区块索引的格式不同，从 v1.4 升级时，需要执行 `peer node upgrade-dbs`，再由 Peer 重建。
