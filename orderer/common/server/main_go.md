@@ -43,7 +43,7 @@ func Main() {
 
 主要步骤如下：
 
-1. 取得系统通道的创世区块，通常为创世区块。GenesisMethod 为 file 时，从 GenesisFile 指定的文件读取；为 provisional 时，根据 GenesisProfile 现场生成。
+1. 取得引导区块，通常为系统通道的创世区块。GenesisMethod 为 file 时，从 GenesisFile 指定的文件读取；为 provisional 时，根据 GenesisProfile 现场生成。
 2. 启动运维服务，提供监控指标和健康检查等接口。
 3. 调用 [createLedgerFactory()](util_go.md) 创建账本工厂，并创建本地签名者。
 4. 调用 initializeGrpcServer()，监听 ListenAddress 和 ListenPort 指定的地址，创建 gRPC 服务器。

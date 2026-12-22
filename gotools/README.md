@@ -8,7 +8,7 @@
 make gotool.ginkgo
 ```
 
-`make gotools` 用于安装全部工具。但 v3.1.5 的 `gotools.mk` 没有设置 `govulncheck` 的包路径，执行到该工具时会报错，需要另行安装。
+`make gotools` 用于安装全部工具。但 v3.1.5 的 `gotools.mk` 没有设置 `govulncheck` 的包路径，执行到该工具时会报错并停止，后面的工具也不会安装。应先把 `govulncheck` 安装到 `$(go env GOPATH)/bin`，再执行 `make gotools`。
 
 | 工具 | 用途 |
 |---|---|

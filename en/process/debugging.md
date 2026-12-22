@@ -133,7 +133,7 @@ For each block, the peer also logs the total time and the time of each stage:
 If `peer.profile.enabled` is true, the peer serves the Go pprof interface on port 6060. The following command collects CPU data for 30 seconds:
 
 ```bash
-go tool pprof http://127.0.0.1:6060/debug/pprof/profile?seconds=30
+go tool pprof "http://127.0.0.1:6060/debug/pprof/profile?seconds=30"
 ```
 
 The corresponding orderer setting is `General.Profile.Enabled`. **This interface has no access control, and the sample configuration listens on all addresses.** In production, make it listen on the local machine only.

@@ -104,4 +104,4 @@ These errors are usually not caused by service discovery itself. Start with `dis
 ### Differences from Earlier Versions
 
 * **v2.5:** The implementation is essentially the same.
-* **v1.4:** Service discovery exists, but there is no Gateway, so client SDKs call it. Key-level endorsement policies are not supported.
+* **v1.4:** Service discovery exists, but there is no Gateway, so client SDKs call it. Service discovery does not take key-level endorsement policies into account.

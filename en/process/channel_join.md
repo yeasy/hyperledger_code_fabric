@@ -37,7 +37,7 @@ After the checks described in [How a Peer Endorses a Proposal](peer_endorse.md),
 
 1. `core/ledger/ledgermgmt/ledger_mgmt.go#LedgerMgr.CreateLedger()` creates the ledger and commits the genesis block.
 2. `createChannel()` creates the policy manager, MSPs, transaction validator and transient store from the channel configuration. It then calls `gossip/service/gossip_service.go#GossipService.InitializeChannel()`, which starts state synchronization, private data handling and block delivery for the channel. If this peer is responsible for pulling blocks, it connects to the ordering service.
-3. `initChannel()` loads the chaincode definitions of the channel and subscribes to later updates. The system chaincodes were already deployed when the peer started.
+3. `initChannel()` passes information about the chaincodes on the channel to gossip, for use by service discovery. The chaincode definitions were already loaded into the cache when the ledger was opened, and the system chaincodes were deployed when the peer started.
 
 A successful command only means that the channel exists on the peer. The peer still has to pull and [commit the existing blocks](peer_commit.md) before it can endorse normally. Check the current height with `peer channel getinfo -c mychannel`.
 

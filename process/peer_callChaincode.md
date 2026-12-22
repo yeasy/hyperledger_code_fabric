@@ -72,7 +72,7 @@
 
 ### 与早期版本的差异
 
-* **v2.5：** 没有批量读写，这两项功能从 v3.1 开始提供，链码需使用 `fabric-chaincode-go` v2.2.0 或更高版本。
+* **v2.5：** 没有批量读写，这两项功能从 v3.1 开始提供。链码批量写入需使用 `fabric-chaincode-go` v2.1.0 或更高版本，批量读取需使用 v2.2.0 或更高版本。
 * **v1.4：** 不支持清除私有数据。
 
 v1.4 的完整分析见 [`v1.4` 分支](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/process/peer_callChaincode.md)。

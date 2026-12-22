@@ -43,7 +43,7 @@ The functions perform the following tasks:
 
 The main steps are as follows:
 
-1. Get the initial block of the system channel, usually the genesis block. If GenesisMethod is file, the block is read from the file specified by GenesisFile. If it is provisional, the block is generated on the spot from GenesisProfile.
+1. Get the bootstrap block, usually the genesis block of the system channel. If GenesisMethod is file, the block is read from the file specified by GenesisFile. If it is provisional, the block is generated on the spot from GenesisProfile.
 2. Start the operations service, which provides endpoints for metrics and health checks, among others.
 3. Call [createLedgerFactory()](util_go.md) to create a ledger factory, and create a local signer.
 4. Call initializeGrpcServer() to listen on the address specified by ListenAddress and ListenPort and create a gRPC server.
@@ -56,7 +56,7 @@ The main steps are as follows:
 
 This function creates and initializes a [multichannel.Registrar](../multichannel/registrar_go.md) struct, the central point of access and control for the channels.
 
-* If the ledger contains no channels, it writes the initial block to the system channel's ledger.
+* If the ledger contains no channels, it writes the genesis block to the system channel's ledger.
 * It calls multichannel.NewRegistrar() to create the Registrar.
 * It creates the consensus modules (Consenters). It always creates solo and kafka, but creates etcdraft only if the system channel uses that consensus type.
 * It calls the Registrar's Initialize() method to restore the channels that already exist in the ledger.

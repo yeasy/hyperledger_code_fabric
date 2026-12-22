@@ -104,4 +104,4 @@ discover --configFile conf.yaml endorsers --channel mychannel \
 ### 与早期版本的差异
 
 * **v2.5：** 实现基本相同。
-* **v1.4：** 已提供服务发现，但没有 Gateway，由客户端 SDK 调用。不支持键级背书策略。
+* **v1.4：** 已提供服务发现，但没有 Gateway，由客户端 SDK 调用。计算背书方案时不考虑键级背书策略。

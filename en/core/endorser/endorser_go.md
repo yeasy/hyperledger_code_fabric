@@ -25,7 +25,7 @@ Endorsement consists of three main steps.
 
 #### Main Steps in ProcessProposal()
 
-The following figure shows the three stages: check, simulate, and endorse. Red marks the points that return an error or skip endorsement. The last stage decides whether to sign based on the channel ID and the response status.
+The following figure shows the three stages: check, simulate, and endorse. Red marks the points that return an error or skip endorsement. A proposal without a channel is not endorsed either. The last stage decides whether to sign based on the channel ID and the response status.
 
 ![How ProcessProposal() works: check, simulate, endorse, and what is returned when a stage fails](../_images/core_endorser_Endorser_ProcessProposal.svg)
 

@@ -18,13 +18,13 @@ The diagram follows a transaction from endorsement to commit. When `Submit()` re
 
 The client signs a proposal and calls `internal/pkg/gateway/endorse.go#Server.Endorse()`. If the client does not name the endorsing organizations, the Gateway chooses them:
 
-1. `planFromFirstEndorser()` first runs the proposal on a peer of its own organization, or on a peer of another organization if none is available.
+1. `planFromFirstEndorser()` first runs the proposal on a peer of its own organization, or on a peer of another organization if no available peer of its own has the chaincode installed.
 2. The `Interest` field in the response shows which chaincodes, private data collections and key-level endorsement policies are involved.
 3. Service discovery returns combinations of peers that satisfy the policies, and the Gateway asks the remaining peers to endorse. If a peer fails, it tries another peer in the same group or another combination.
 
 All peers must produce the same result. Once the Gateway has enough endorsements, it assembles the transaction and returns it to the client.
 
-If the proposal contains transient data, the Gateway chooses only organizations that are allowed to receive it, so that the data does not leak. If its own organization has no available peer, or if it cannot tell which organizations are allowed, it returns an error and the client must name the organizations.
+If the proposal contains transient data, the Gateway chooses only organizations that are allowed to receive it, so that the data does not leak. If its own organization has no available peer with the chaincode installed, or if endorsements from the allowed organizations alone cannot satisfy the endorsement policy, it returns an error and the client must name the organizations.
 
 #### Submitting
 

@@ -25,7 +25,7 @@ type Endorser struct {
 
 #### ProcessProposal() 方法主要过程
 
-主要过程如下图所示，依次为检查提案、模拟执行、背书。红色处返回错误或不背书；最后一步按通道 ID 和响应状态决定是否签名。
+主要过程如下图所示，依次为检查提案、模拟执行、背书。红色处返回错误或不背书，通道为空时也不背书；最后一步按通道 ID 和响应状态决定是否签名。
 
 ![ProcessProposal() 的处理过程：检查提案、模拟执行、背书，以及各步失败时的返回](../_images/core_endorser_Endorser_ProcessProposal.svg)
 

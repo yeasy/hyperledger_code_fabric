@@ -72,7 +72,7 @@ By default, the peer starts a chaincode container and the chaincode connects to 
 1. `DockerVM.Start()` creates the container and passes the peer address and package ID through arguments and environment variables. With TLS enabled, it also copies in a client certificate issued for this chaincode.
 2. The `shim.Start` function in the chaincode reads this configuration and connects to the chaincode service on the peer.
 
-If an external builder provides a `run` program, that program starts the chaincode instead of Docker.
+If an external builder built the chaincode and did not write `connection.json`, its `run` program starts the chaincode instead of Docker.
 
 #### Chaincode as an External Service
 

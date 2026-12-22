@@ -37,7 +37,7 @@ peer channel fetch 0 mychannel.block -c mychannel -o orderer.example.com:7050
 
 1. `core/ledger/ledgermgmt/ledger_mgmt.go#LedgerMgr.CreateLedger()` 创建账本，提交创世区块。
 2. `createChannel()` 根据通道配置创建策略管理器、MSP、交易验证器和临时存储，最后调用 `gossip/service/gossip_service.go#GossipService.InitializeChannel()`，启动该通道的状态同步、私有数据处理和区块接收。本节点负责拉取区块时，开始连接排序服务。
-3. `initChannel()` 载入该通道的链码定义，并订阅后续更新。系统链码在 Peer 启动时已统一部署。
+3. `initChannel()` 把该通道的链码信息交给 Gossip，供服务发现使用。链码定义在打开账本时已载入缓存，系统链码在 Peer 启动时已统一部署。
 
 命令返回成功，只表示通道已创建。Peer 还要拉取并[提交已有的区块](peer_commit.md)，追上最新高度后才能正常背书。可以用 `peer channel getinfo -c mychannel` 查看当前高度。
 

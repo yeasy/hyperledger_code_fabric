@@ -23,7 +23,7 @@
 <text x="58" y="282.5" font-size="13">Epoch<tspan dx="8" font-size="12.5" fill="#525252">0</tspan></text>
 <rect x="48" y="300" width="274.88" height="66" rx="6" fill="#F7F8FA" stroke="#A8A8A8"/>
 <text x="58" y="319"><tspan font-size="12.5" fill="#525252">Extension</tspan><tspan font-weight="600" dx="8">ChaincodeHeaderExtension</tspan></text>
-<rect x="58" y="328" width="254.88" height="28" rx="4" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1"/>
+<rect x="58" y="328" width="254.88" height="28" rx="4" fill="#EDF5FF" stroke="#4589FF" stroke-width="1.5"/>
 <text x="68" y="346.5" font-size="13">ChaincodeId.Name<tspan dx="8" font-size="12.5" fill="#525252">cscc</tspan></text>
 <rect x="38" y="384" width="294.88" height="176" rx="6" fill="#FFFFFF" stroke="#A8A8A8"/>
 <text x="48" y="403"><tspan font-weight="600">SignatureHeader</tspan></text>

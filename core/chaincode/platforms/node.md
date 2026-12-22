@@ -8,7 +8,7 @@
 
 ##### GetDeploymentPayload
 
-将链码路径下除 `node_modules` 之外的所有文件打包为 .tar.gz 数据。
+将链码路径下的文件打包为 .tar.gz 数据，`node_modules` 和路径含 `.git` 的文件除外。
 
 ##### GenerateDockerfile
 

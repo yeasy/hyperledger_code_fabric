@@ -8,7 +8,7 @@ Fabric development needs several Go tools. `gotools.mk` in the root of the repos
 make gotool.ginkgo
 ```
 
-`make gotools` installs all of them. However, `gotools.mk` in v3.1.5 has no package path for `govulncheck`, so the command fails at that tool. Install it separately.
+`make gotools` installs all of them. However, `gotools.mk` in v3.1.5 has no package path for `govulncheck`, so the command stops there and does not install the remaining tools. Install `govulncheck` into `$(go env GOPATH)/bin` first, then run `make gotools`.
 
 | Tool | Purpose |
 |---|---|

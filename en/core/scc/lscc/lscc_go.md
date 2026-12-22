@@ -24,7 +24,7 @@ The `Invoke()` method performs different operations depending on the first argum
 
 #### deploy
 
-Instantiates a chaincode. There are two permission checks: the channel's Writers policy, which is checked when the proposal is submitted (see [endorser.go](../../endorser/endorser_go.md)), and the instantiation policy described below.
+Instantiates a chaincode. lscc is a system chaincode, so the endorser does not check the channel's Writers policy for these proposals (see [endorser.go](../../endorser/endorser_go.md)). At endorsement, the instantiation policy described below controls who may instantiate.
 
 * Uses defaults for arguments that are left out. The default endorsement policy requires a signature from a member of any organization in the channel. The defaults for escc and vscc are `escc` and `vscc`. These two arguments are the names of the endorsement and validation plugins, which are configured by endorsers and validators under `peer.handlers` in core.yaml.
 * Checks that the chaincode name and version are valid, and reads the package of the chaincode from the peer's file system. The chaincode must therefore already be installed on the endorsing peer.

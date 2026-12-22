@@ -69,7 +69,7 @@
 | `SUCCESS` | 共识模块已接收消息 |
 | `BAD_REQUEST` | 通道不存在、消息类型不受支持、消息过大、证书过期或配置更新无效 |
 | `FORBIDDEN` | 签名者没有通道的写权限 |
-| `SERVICE_UNAVAILABLE` | 通道处于维护模式、没有 Raft 领导者、共识模块已停止，或者 SmartBFT 请求池已满或已有该请求 |
+| `SERVICE_UNAVAILABLE` | 通道处于维护模式、没有 Raft 领导者、共识模块已停止，SmartBFT 请求池已满或已有该请求，或者配置更新未通过 SmartBFT 的检查 |
 
 返回 `SUCCESS` 以外的状态码后，排序节点会结束这个流，客户端需要重新建立连接。
 

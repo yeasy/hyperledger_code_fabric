@@ -69,7 +69,7 @@ The orderer then calls `Order()` for a normal message or `Configure()` for a con
 | `SUCCESS` | The consensus module accepted the message |
 | `BAD_REQUEST` | The channel does not exist, the message type is not supported, the message is too large, the certificate has expired, or the config update is invalid |
 | `FORBIDDEN` | The signer does not have write access to the channel |
-| `SERVICE_UNAVAILABLE` | The channel is in maintenance mode, there is no Raft leader, the consensus module has stopped, or the SmartBFT request pool is full or already contains the request |
+| `SERVICE_UNAVAILABLE` | The channel is in maintenance mode, there is no Raft leader, the consensus module has stopped, the SmartBFT request pool is full or already contains the request, or a config update fails the SmartBFT checks |
 
 After any status other than `SUCCESS`, the orderer closes the stream and the client must connect again.
 

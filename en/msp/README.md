@@ -20,15 +20,16 @@ A Membership Service Provider (MSP) decides whether an identity is valid, which 
 * **bccsp:** based on X.509 certificates. This is the default type, implemented in `msp/mspimpl.go`.
 * **idemix:** based on zero-knowledge proofs, which can hide the identity of a transactor. `msp/idemix.go` wraps an external idemix library.
 
-The channel capabilities determine the MSP version. With the `V3_0` capability, Ed25519 certificates are supported, but the channel can no longer use MSPs of the idemix type.
+The channel capabilities determine the version of a channel MSP. With the `V3_0` capability, Ed25519 certificates are supported, but the channel can no longer use MSPs of the idemix type.
 
 ### Validating an Identity
 
 `msp/mspimpl.go#bccspmsp.Validate()` checks the following in order:
 
-1. The certificate was issued by a root or intermediate CA of the organization.
-2. The certificate is not in the revocation list (CRL).
-3. The organizational units (OUs) in the certificate match the configuration.
+1. The public key algorithm is supported: only ECDSA by default, plus Ed25519 with `V3_0`.
+2. The certificate was issued by a root or intermediate CA of the organization.
+3. The certificate is not in the revocation list (CRL).
+4. The organizational units (OUs) in the certificate match the configuration.
 
 This method does not check whether the certificate has expired. Callers check that separately, for example with the `ExpirationCheck` filter on the peer.
 

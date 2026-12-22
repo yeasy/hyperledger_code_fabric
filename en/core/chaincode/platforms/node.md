@@ -8,7 +8,7 @@ Checks the packaged code. It skips the check if the package is empty. Files may 
 
 ##### GetDeploymentPayload
 
-Packages all files under the chaincode path, except `node_modules`, as .tar.gz data.
+Packages the files under the chaincode path as .tar.gz data, except `node_modules` and paths containing `.git`.
 
 ##### GenerateDockerfile
 

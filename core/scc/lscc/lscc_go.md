@@ -24,7 +24,7 @@ LSCC（Lifecycle System Chaincode）负责管理链码的整个生命周期。
 
 #### deploy
 
-实例化链码。权限检查包括两步：提交提案时的通道 Writers 策略（见 [endorser.go](../../endorser/endorser_go.md)）和下面的实例化策略。
+实例化链码。lscc 是系统链码，endorser 不对这类提案检查通道的 Writers 策略（见 [endorser.go](../../endorser/endorser_go.md)），背书时的权限由下面的实例化策略控制。
 
 * 对省略的参数使用默认值：背书策略为通道中任意一个组织的成员签名，escc 和 vscc 分别为 `escc` 和 `vscc`。这两个参数是背书插件和验证插件的名称，对应 core.yaml 中 `peer.handlers` 的 endorsers 和 validators 配置。
 * 检查链码名称和版本是否合法，并从 Peer 的文件系统读取该链码的安装包。因此，执行背书的 Peer 必须已经安装该链码。

@@ -133,7 +133,7 @@ Peer 每提交一个区块，也会在日志中记录总时间和各阶段的耗
 把 `peer.profile.enabled` 设为 true 后，Peer 在 6060 端口提供 Go 的 pprof 接口。以下命令采集 30 秒的 CPU 数据：
 
 ```bash
-go tool pprof http://127.0.0.1:6060/debug/pprof/profile?seconds=30
+go tool pprof "http://127.0.0.1:6060/debug/pprof/profile?seconds=30"
 ```
 
 排序节点对应的配置是 `General.Profile.Enabled`。**该接口没有访问控制，示例配置又监听所有网络地址**，在生产环境启用时应改为只监听本机。

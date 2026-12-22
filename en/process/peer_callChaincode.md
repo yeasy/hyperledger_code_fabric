@@ -72,7 +72,7 @@ A timeout only makes the peer stop waiting. **It does not stop the function that
 
 ### Differences from Earlier Versions
 
-* **v2.5:** It has no batch reads or writes. Both were added in v3.1 and require `fabric-chaincode-go` v2.2.0 or later in the chaincode.
+* **v2.5:** It has no batch reads or writes. Both were added in v3.1. In the chaincode, batch writes require `fabric-chaincode-go` v2.1.0 or later, and batch reads require v2.2.0 or later.
 * **v1.4:** It cannot purge private data.
 
 For the full v1.4 analysis, see the [`v1.4` branch](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/en/process/peer_callChaincode.md).

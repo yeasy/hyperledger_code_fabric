@@ -75,7 +75,7 @@ To index a block, the caller passes a blockIdxInfo object containing the block's
 | Transaction ID | Location of the containing block |
 | Transaction ID | Transaction validation code |
 
-A location consists of the block file number, the offset within the file, and the content length. If a transaction ID is repeated, the indexes keyed by transaction ID keep only the first record.
+A location consists of the block file number and the offset within the file. The location of a transaction also includes the content length. If a transaction ID is repeated, the indexes keyed by transaction ID keep only the first record.
 
 ###### Checkpoint
 
