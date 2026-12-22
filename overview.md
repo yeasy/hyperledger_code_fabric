@@ -14,7 +14,7 @@ Fabric 主仓库包含 Peer、排序节点和配套工具的代码。不计测�
 | [orderer](orderer/README.md) | 排序节点，包括 Raft 和 SmartBFT |
 | [common](common/README.md) | Peer 和排序节点共用的功能：通道配置、策略和区块存储 |
 | [msp](msp/README.md) | 成员身份的验证 |
-| `gossip` | 节点间通信：成员发现、状态同步和私有数据分发 |
+| `gossip` | 节点间通信：成员发现、状态同步和[私有数据分发](process/gossip.md) |
 | `discovery` | 服务发现，查询节点、通道配置和背书节点组合 |
 | [protoutil](protos/README.md) | 构造和解析消息的辅助函数 |
 | `ccaas_builder` | 外部链码服务的构建器 |

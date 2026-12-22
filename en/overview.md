@@ -14,7 +14,7 @@ The main Fabric repository contains the peer, the orderer and their tools. Exclu
 | [orderer](orderer/README.md) | The orderer, including Raft and SmartBFT |
 | [common](common/README.md) | Code shared by peers and orderers: channel configuration, policies and block storage |
 | [msp](msp/README.md) | Verification of member identities |
-| `gossip` | Communication between peers: membership, state synchronization and private data |
+| `gossip` | Communication between peers: membership, state synchronization and [private data](process/gossip.md) |
 | `discovery` | Service discovery for peers, channel configuration and endorser combinations |
 | [protoutil](protos/README.md) | Helpers that build and parse messages |
 | `ccaas_builder` | The builder for external chaincode services |

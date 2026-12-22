@@ -10,6 +10,7 @@
     * [Chaincode Execution](process/peer_callChaincode.md)
     * [Committing Transactions on a Peer](process/peer_commit.md)
     * [Ledger Storage and Recovery](process/ledger.md)
+    * [Gossip and Private Data Distribution](process/gossip.md)
     * [How the Ordering Service Works](process/orderer_workflow.md)
     * [Orderer Startup](process/orderer_start.md)
     * [How Orderers Handle Broadcast RPCs](process/orderer_broadcast.md)

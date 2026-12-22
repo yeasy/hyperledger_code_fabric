@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="574" viewBox="0 0 1100 574" font-family='Arial, Helvetica, sans-serif' role="img" aria-labelledby="title">
+  <title id="title">How private data is distributed</title>
+  <rect width="1100" height="574" fill="#fff"/>
+  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">From endorsement to reconciliation</text>
+  <rect x="20" y="80" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="20" y="80" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="41" y="116" font-size="22" font-weight="700" fill="#245aa5">1   Run the transaction</text>
+  <text x="41" y="152" font-size="21" fill="#162f49">The endorsing peer has the private</text>
+  <text x="41" y="178" font-size="21" fill="#162f49">data and its hashes.</text>
+  <path d="M275 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M275 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="20" y="219" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="20" y="219" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="41" y="255" font-size="22" font-weight="700" fill="#245aa5">2   Push the data</text>
+  <text x="41" y="291" font-size="21" fill="#162f49">The endorsing peer sends the data</text>
+  <text x="41" y="317" font-size="21" fill="#162f49">directly to some of the members.</text>
+  <path d="M275 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M275 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="20" y="358" width="510" height="113" rx="11" fill="#edf4ff"/>
+  <rect x="20" y="358" width="5" height="113" rx="2" fill="#245aa5"/>
+  <text x="41" y="394" font-size="22" font-weight="700" fill="#245aa5">3   Submit the hashes</text>
+  <text x="41" y="430" font-size="21" fill="#162f49">The transaction has only the hashes</text>
+  <text x="41" y="456" font-size="21" fill="#162f49">and is ordered into a block.</text>
+  <rect x="570" y="80" width="510" height="113" rx="11" fill="#fff4df"/>
+  <rect x="570" y="80" width="5" height="113" rx="2" fill="#984f0e"/>
+  <text x="591" y="116" font-size="22" font-weight="700" fill="#984f0e">4   Find the data</text>
+  <text x="591" y="152" font-size="21" fill="#162f49">Member peers look locally first and</text>
+  <text x="591" y="178" font-size="21" fill="#162f49">then ask other members.</text>
+  <path d="M825 195 V208" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M825 217 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="570" y="219" width="510" height="113" rx="11" fill="#fff4df"/>
+  <rect x="570" y="219" width="5" height="113" rx="2" fill="#984f0e"/>
+  <text x="591" y="255" font-size="22" font-weight="700" fill="#984f0e">5   Commit the block</text>
+  <text x="591" y="291" font-size="21" fill="#162f49">Check the hashes and store the data.</text>
+  <text x="591" y="317" font-size="21" fill="#162f49">Record what is still missing.</text>
+  <path d="M825 334 V347" stroke="#475e76" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M825 356 l-5.6 -12.5 h11.2 Z" fill="#475e76"/>
+  <rect x="570" y="358" width="510" height="113" rx="11" fill="#e7f7f3"/>
+  <rect x="570" y="358" width="5" height="113" rx="2" fill="#08786f"/>
+  <text x="591" y="394" font-size="22" font-weight="700" fill="#08786f">6   Reconcile</text>
+  <text x="591" y="430" font-size="21" fill="#162f49">Ask other members for the missing</text>
+  <text x="591" y="456" font-size="21" fill="#162f49">data at regular intervals.</text>
+  <path d="M532 414.5 H550 V136.5 H556" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M568 136.5 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
+  <path d="M20 504 H1080" stroke="#ccc"/>
+  <text x="550" y="541" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">The data travels only between members. Orderers and other organizations see only hashes.</text>
+</svg>
