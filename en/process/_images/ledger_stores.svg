@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="572" viewBox="0 0 1100 572" font-family='Arial, Helvetica, sans-serif' role="img" aria-labelledby="title">
+  <title id="title">Ledger stores and recovery</title>
+  <rect width="1100" height="572" fill="#fff"/>
+  <text x="550" y="47" font-size="27" font-weight="700" fill="#162f49" text-anchor="middle">The stores that make up a ledger</text>
+  <text x="235" y="104" font-size="22" font-weight="700" fill="#475e76" text-anchor="middle">Cannot be rebuilt locally</text>
+  <text x="865" y="104" font-size="22" font-weight="700" fill="#475e76" text-anchor="middle">Can be rebuilt</text>
+  <rect x="20" y="128" width="430" height="100" rx="11" fill="#edf4ff"/>
+  <rect x="20" y="128" width="5" height="100" rx="2" fill="#245aa5"/>
+  <text x="41" y="163" font-size="22" font-weight="700" fill="#245aa5">Block files</text>
+  <text x="41" y="191" font-size="19" fill="#162f49">Every block. Append only.</text>
+  <rect x="20" y="372" width="430" height="100" rx="11" fill="#fff4df"/>
+  <rect x="20" y="372" width="5" height="100" rx="2" fill="#984f0e"/>
+  <text x="41" y="407" font-size="22" font-weight="700" fill="#984f0e">Private data store</text>
+  <text x="41" y="435" font-size="19" fill="#162f49">Private data this organization may keep</text>
+  <rect x="650" y="128" width="430" height="100" rx="11" fill="#e7f7f3"/>
+  <rect x="650" y="128" width="5" height="100" rx="2" fill="#08786f"/>
+  <text x="671" y="163" font-size="22" font-weight="700" fill="#08786f">Block index</text>
+  <text x="671" y="191" font-size="19" fill="#162f49">Finds blocks by number, hash or tx ID</text>
+  <rect x="650" y="250" width="430" height="100" rx="11" fill="#e7f7f3"/>
+  <rect x="650" y="250" width="5" height="100" rx="2" fill="#08786f"/>
+  <text x="671" y="285" font-size="22" font-weight="700" fill="#08786f">State database</text>
+  <text x="671" y="313" font-size="19" fill="#162f49">Latest value and version of each key</text>
+  <rect x="650" y="372" width="430" height="100" rx="11" fill="#e7f7f3"/>
+  <rect x="650" y="372" width="5" height="100" rx="2" fill="#08786f"/>
+  <text x="671" y="407" font-size="22" font-weight="700" fill="#08786f">History database</text>
+  <text x="671" y="435" font-size="19" fill="#162f49">Which transactions changed a key</text>
+  <path d="M452 178 C540 178 548 178 636 178" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M648 178 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
+  <path d="M452 178 C540 178 548 300 636 300" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M648 300 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
+  <path d="M452 178 C540 178 548 422 636 422" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M648 422 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
+  <path d="M452 422 C540 422 548 300 636 300" stroke="#475e76" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M648 300 l-12.5 -5.6 v11.2 Z" fill="#475e76"/>
+  <path d="M20 504 H1080" stroke="#ccc"/>
+  <text x="550" y="541" font-size="21" font-weight="500" fill="#475e76" text-anchor="middle">Private data in the state database comes from the private data store. The rest comes from block files.</text>
+</svg>

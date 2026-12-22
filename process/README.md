@@ -7,4 +7,6 @@
 3. [排序](orderer_workflow.md)。客户端把带有背书的交易发给排序服务。排序服务按通道对交易排序，打包成区块。
 4. [验证与提交](peer_commit.md)。Peer 节点把区块追加到账本，只有通过验证的交易才会更新世界状态。
 
+各种数据如何保存、查询和恢复，见[账本的存储和恢复](ledger.md)。
+
 阅读源码时，可对照 Fabric 文档中[最新版](https://hyperledger-fabric.readthedocs.io/en/latest/txflow.html)和 [1.4 版](https://hyperledger-fabric.readthedocs.io/en/release-1.4/txflow.html)的交易流程。

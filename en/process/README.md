@@ -7,4 +7,6 @@ A client submits a transaction. When does the ledger state change? Follow a tran
 3. [Order transactions](orderer_workflow.md). The client submits the endorsed transaction to the ordering service, which orders transactions on the channel and groups them into blocks.
 4. [Validate and commit](peer_commit.md). Peers append the block to the ledger. Only valid transactions update the world state.
 
+To learn how data is stored, queried and recovered, see [Ledger Storage and Recovery](ledger.md).
+
 Compare the calls with the transaction flow in the [latest](https://hyperledger-fabric.readthedocs.io/en/latest/txflow.html) and [1.4](https://hyperledger-fabric.readthedocs.io/en/release-1.4/txflow.html) Fabric documentation.
