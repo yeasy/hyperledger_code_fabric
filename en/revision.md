@@ -12,6 +12,7 @@
   * Added a chapter on channel configuration updates and policies.
   * Added a chapter on gossip and private data distribution.
   * Added chapters on peer startup and service discovery.
+  * Added a chapter on debugging and troubleshooting.
   * Kept the analysis of Fabric 0.6 through 1.4 on the `v1.4` branch.
 
 * 0.7.0: 2019-XX-YY

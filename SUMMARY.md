@@ -13,6 +13,7 @@
     * [账本的存储和恢复](process/ledger.md)
     * [Gossip 和私有数据分发](process/gossip.md)
     * [服务发现](process/discovery.md)
+    * [调试和排查](process/debugging.md)
     * [排序服务核心原理和工作过程](process/orderer_workflow.md)
     * [Orderer 节点启动过程](process/orderer_start.md)
     * [Orderer 节点 Broadcast gRPC 调用处理](process/orderer_broadcast.md)

@@ -13,6 +13,7 @@
     * [Ledger Storage and Recovery](process/ledger.md)
     * [Gossip and Private Data Distribution](process/gossip.md)
     * [Service Discovery](process/discovery.md)
+    * [Debugging and Troubleshooting](process/debugging.md)
     * [How the Ordering Service Works](process/orderer_workflow.md)
     * [Orderer Startup](process/orderer_start.md)
     * [How Orderers Handle Broadcast RPCs](process/orderer_broadcast.md)
