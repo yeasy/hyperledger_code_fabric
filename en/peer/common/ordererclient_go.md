@@ -1,5 +1,7 @@
 ### ordererclient.go
 
+> Source version: Fabric 1.4 and earlier
+
 OrdererClient implements the operations used to communicate with an orderer.
 
 #### NewOrdererClientFromEnv

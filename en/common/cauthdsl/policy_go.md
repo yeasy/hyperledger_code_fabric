@@ -1,5 +1,7 @@
 ### policy.go
 
+> Source version: Fabric 1.4 and earlier
+
 Each policy structure contains an evaluator function.
 
 ```go

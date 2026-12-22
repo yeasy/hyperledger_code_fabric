@@ -1,5 +1,7 @@
 ## cauthdsl
 
+> Source version: Fabric 1.4 and earlier
+
 This package implements Policy data structures and methods, including those for validation and construction.
 
 Fabric has two main types of policies: signature policies (SignaturePolicy) and implicit meta policies (ImplicitMetaPolicy).

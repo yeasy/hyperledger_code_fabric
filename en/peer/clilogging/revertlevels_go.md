@@ -1,5 +1,7 @@
 ### revertlevels.go
 
+> Source version: Fabric 1.4 and earlier
+
 The entry point for the `peer logging` revertlevels command.
 
 The command handler, revertLevels, first calls InitCmdFactory for initialization and then calls the peer over gRPC.

@@ -1,5 +1,7 @@
 ### committer.go
 
+> Source version: Fabric 1.4 and earlier
+
 This file defines the Committer interface. Every committer must implement this interface.
 
 ```go

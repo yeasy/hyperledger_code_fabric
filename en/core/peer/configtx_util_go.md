@@ -1,5 +1,7 @@
 ### configtx\_util.go
 
+> Source version: Fabric 1.4 and earlier
+
 Provides common functions for configuration transactions.
 
 #### validateAndApplyResourceConfig

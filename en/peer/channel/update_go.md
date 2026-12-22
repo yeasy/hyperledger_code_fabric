@@ -1,5 +1,7 @@
 ### update.go
 
+> Source version: Fabric 1.4 and earlier
+
 The entry point for the `peer channel update` command.
 
 The command handler, update, first calls InitCmdFactory for initialization. It then performs the following steps.

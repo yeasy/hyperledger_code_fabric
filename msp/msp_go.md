@@ -1,5 +1,7 @@
 ## msp.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 定义了一些基础功能接口，包括 
 
 * MSPManager：管理 MSP

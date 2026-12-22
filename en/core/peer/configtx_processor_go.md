@@ -1,5 +1,7 @@
 ### configtx\_processor.go
 
+> Source version: Fabric 1.4 and earlier
+
 Implements a transaction processor that satisfies the `github.com/hyperledger/fabric/core/ledger/customtx/Processor` interface.
 
 #### GenerateSimulationResults

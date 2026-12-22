@@ -1,18 +1,36 @@
 # orderer
 
-> 源码版本：Fabric 1.4 及更早版本，待更新
+> 源码版本：Fabric v3.1.5
 
-在 fabric 1.x 架构中，共识功能被抽取出来，作为单独的 fabric-orderer 模块来实现，完成核心的排序功能。最核心的功能是实现从客户端过来的 broadcast 请求，和从 orderer 发送到 peer 节点的 deliver 接口。同时，orderer 需要支持多 channel 的维护。
+`orderer` 目录实现排序节点：接收交易，确定顺序，生成区块，再分发给 Peer。**排序节点不执行交易，也不检查背书。** 整体过程见 [排序服务的核心原理和工作过程](../process/orderer_workflow.md)。
 
-目前，orderer 模块支持三种排序类型：
+### 公共部分
 
-* Solo：单节点的排序功能，试验性质，不具备可扩展性和容错；
-* Kafka：基于 Kafka 集群的排序实现，支持可持久化和可扩展性；
-* BFT：支持 BFT 容错的排序实现，尚未完成。
+| 包 | 功能 | 详细分析 |
+|---|---|---|
+| `orderer/common/server` | 启动节点 | [启动过程](../process/orderer_start.md) |
+| `orderer/common/broadcast` | 接收交易 | [Broadcast 调用](../process/orderer_broadcast.md) |
+| `orderer/common/msgprocessor` | 检查交易的大小、签名和权限 | [Broadcast 调用](../process/orderer_broadcast.md) |
+| `orderer/common/multichannel` | 管理多个通道，写入区块 | [处理排序后的消息](../process/orderer_consume_msg.md) |
+| `orderer/common/blockcutter` | 按数量和大小切分区块 | [处理排序后的消息](../process/orderer_consume_msg.md) |
+| `orderer/common/channelparticipation` | 加入和移除通道的 HTTP 接口 | [创建通道](../process/channel_create.md) |
+| `orderer/common/follower` | 跟随者，只同步区块，不参与共识 | [创建通道](../process/channel_create.md) |
+| `orderer/common/cluster` | 排序节点之间的通信 | [启动过程](../process/orderer_start.md) |
+| `orderer/common/throttle` | 限制客户端的请求速率 | [Broadcast 调用](../process/orderer_broadcast.md) |
 
-账本记录上支持两种类型：
+### 共识
 
-* Ram：存放近期若干（默认为 1000 个）区块到内存中。
-* File：存放区块记录到文件系统，默认是临时目录下的 `hyperledger-fabric-ordererledger` 文件。
+`orderer/consensus/consensus.go` 定义共识插件的接口：
 
-[sampleconfig](../sampleconfig/README.md) 目录下有示例的配置文件 `orderer.yaml`。
+* `Consenter`：为通道创建 `Chain`；
+* `Chain`：一个通道的共识实例。`Order()` 接收普通交易，`Configure()` 接收配置交易；
+* `ConsenterSupport`：供共识插件使用的功能，例如切分、签名和写入区块。
+
+目前有两种实现：
+
+* **`etcdraft`：** 采用 Raft 协议，容忍少于半数的节点停机，不防范恶意节点；
+* **`smartbft`：** 采用 SmartBFT 协议，容忍少于三分之一的节点作恶，从 v3.0 开始提供，要求通道启用 `V3_0` 能力。
+
+Solo 和 Kafka 已在 v3.0 中移除。
+
+1.4 及更早版本的说明见 [附录](../legacy/README.md)。

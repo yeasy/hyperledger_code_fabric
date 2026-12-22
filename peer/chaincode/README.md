@@ -1,5 +1,7 @@
 ## chaincode
 
+> 源码版本：Fabric 1.4 及更早版本
+
 包括 install、instantiate、invoke、query 等命令，大家的过程都是类似的，创建 Proposal，发给 peer，获取 Response。
 
 instantiate、upgrade、invoke 等子命令还需要根据 Response 创建 SignedTX，发送给 Orderer。

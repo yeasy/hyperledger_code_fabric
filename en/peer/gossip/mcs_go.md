@@ -1,5 +1,7 @@
 ### mcs.go
 
+> Source version: Fabric 1.4 and earlier
+
 mspMessageCryptoService provides cryptographic services for gossip messages and implements the MessageCryptoService interface.
 
 #### NewMCS

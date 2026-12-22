@@ -1,5 +1,7 @@
 ### revertlevels.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 `peer logging`revertlevels命令的入口。
 
 命令处理函数是revertLevels，首先通过 InitCmdFactory 进行初始化，然后使用grpc调用peer功能。

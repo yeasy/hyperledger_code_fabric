@@ -1,4 +1,7 @@
 ### connection.go
+
+> 源码版本：Fabric 1.4 及更早版本
+
 跟 GRPC 连接相关的一些方法。
 
 ```go

@@ -1,5 +1,7 @@
 ### committer\_impl.go
 
+> Source version: Fabric 1.4 and earlier
+
 The LedgerCommitter struct implements the Committer interface.
 
 ```go

@@ -1,5 +1,7 @@
 ### invoke.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 响应 `peer chaincode invoke` 命令，执行某个 chaincode 中操作。
 
 例如

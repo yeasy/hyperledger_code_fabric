@@ -1,5 +1,7 @@
 ### policy.go
 
+> Source version: Fabric 1.4 and earlier
+
 This file defines three policy interfaces and a struct that implements all three.
 
 * ChannelPolicyManagerGetter retrieves the policy manager for a specified channel.

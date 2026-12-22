@@ -1,5 +1,6 @@
 ### txutils.go
 
+> Source version: Fabric 1.4 and earlier
 
 #### CreateSignedTx(proposal, signer, resps)
 

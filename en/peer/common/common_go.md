@@ -1,5 +1,7 @@
 ### common.go
 
+> Source version: Fabric 1.4 and earlier
+
 Defines shared variables and utility functions for the peer.
 
 #### init

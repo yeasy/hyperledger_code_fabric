@@ -1,5 +1,7 @@
 ### ordererclient.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 OrdererClient，描述了跟orderer通信的各种功能实现。
 
 #### NewOrdererClientFromEnv

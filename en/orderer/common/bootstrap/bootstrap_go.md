@@ -1,5 +1,7 @@
 #### bootstrap.go
 
+> Source version: Fabric 1.4 and earlier
+
 ```go
 type Helper interface {
 	// GenesisBlock should return the genesis block required to bootstrap

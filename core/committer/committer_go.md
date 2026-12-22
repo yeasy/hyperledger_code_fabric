@@ -1,5 +1,7 @@
 ### committer.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 定义 Committer 接口。Committer 角色必须实现这一接口。
 
 ```go

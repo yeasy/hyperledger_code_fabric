@@ -1,5 +1,7 @@
 ## keystore.go
 
+> Source version: Fabric 1.4 and earlier
+
 This file defines the KeyStore interface for storing keys.
 
 ```golang

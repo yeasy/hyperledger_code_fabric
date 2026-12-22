@@ -1,4 +1,7 @@
 ### query.go
+
+> Source version: Fabric 1.4 and earlier
+
 Handles the `peer chaincode query` command by querying a variable in the specified chaincode.
 
 For example,

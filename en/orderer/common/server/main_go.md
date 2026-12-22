@@ -1,5 +1,7 @@
 #### main.go
 
+> Source version: Fabric 1.4 and earlier
+
 When the orderer starts, its main function calls the `Main()` function defined here.
 
 The core code is straightforward.

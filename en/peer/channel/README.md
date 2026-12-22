@@ -1,5 +1,7 @@
 ## channel
 
+> Source version: Fabric 1.4 and earlier
+
 Includes commands such as create, fetch, join, and list.
 
 All commands first call InitCmdFactory to initialize the required EndorserClient or OrdererClient.

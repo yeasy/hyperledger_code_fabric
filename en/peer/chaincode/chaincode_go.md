@@ -1,5 +1,7 @@
 ### chaincode.go
 
+> Source version: Fabric 1.4 and earlier
+
 Initializes and registers chaincode subcommands.
 
 #### Cmd\(cf \_ChaincodeCmdFactory\) \_cobra.Command

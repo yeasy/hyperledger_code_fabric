@@ -1,5 +1,7 @@
 #### sigfilter.go
 
+> Source version: Fabric 1.4 and earlier
+
 Implements the signature filter.
 
 ```go

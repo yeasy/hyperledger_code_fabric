@@ -1,5 +1,7 @@
 ### chaincode\_support.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 主要实现 ChaincodeSupport 结构，这是 peer 侧对链码支持的主要数据结构。peer 启动后，会初始化一个该结构体。
 
 ```go

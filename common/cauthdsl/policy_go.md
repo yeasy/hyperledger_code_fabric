@@ -1,5 +1,7 @@
 ### policy.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 实现上，一条 policy 结构实现一个 evalutor 方法。
 
 ```go

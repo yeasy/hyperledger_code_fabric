@@ -1,5 +1,7 @@
 ### channel.go
 
+> Source version: Fabric 1.4 and earlier
+
 The entry point for `peer channel` commands.
 
 Supports subcommands such as create\|fetch\|join\|list\|update\|signconfigtx\|getinfo.

@@ -1,5 +1,7 @@
 ### platforms
 
+> 源码版本：Fabric 1.4 及更早版本
+
 这里面主要是生成 chaincode 容器镜像时候，进行打包的一些方法类。
 
 Fabric v1.1支持以下几种类型：car、golang、node、java。

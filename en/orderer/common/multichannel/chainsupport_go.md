@@ -1,5 +1,7 @@
 #### chainsupport.go
 
+> Source version: Fabric 1.4 and earlier
+
 The ChainSupport struct provides a handle for managing a single channel.
 
 ```go

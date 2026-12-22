@@ -1,5 +1,7 @@
 #### lccc.go
 
+> Source version: Fabric 1.4 and earlier
+
 LSCC (Lifecycle System Chaincode) manages the entire chaincode lifecycle.
 
 Invoke supports INSTALL, DEPLOY (which means instantiation), UPGRADE, GETCCINFO, GETDEPSPEC, GETCCDATA, GETCHAINCODES, and GETINSTALLEDCHAINCODES.

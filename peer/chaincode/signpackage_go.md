@@ -1,5 +1,7 @@
 ### signpackage.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 响应 `peer chaincode signpackage` 命令，将某个 chaincode 打包后的package进行签名。
 
 例如

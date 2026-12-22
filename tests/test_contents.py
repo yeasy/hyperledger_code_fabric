@@ -27,8 +27,7 @@ class ContentsTest(unittest.TestCase):
     def test_chapters_state_their_source_version(self):
         for root, label in ((ROOT, "> 源码版本：Fabric "), (ROOT / "en", "> Source version: Fabric ")):
             summary = (root / "SUMMARY.md").read_text(encoding="utf-8")
-            chapters = re.findall(r"(?m)^\* \[[^\]]+\]\(([\w-]+/README\.md|overview\.md)\)", summary)
-            chapters += re.findall(r"\]\((process/[^)]+\.md)\)", summary)
+            chapters = re.findall(r"\]\(([\w-]+/[^)]+\.md|overview\.md)\)", summary)
             self.assertIn("process/peer_endorse.md", chapters)
             for page in set(chapters) - {"process/README.md"}:
                 opening = (root / page).read_text(encoding="utf-8").strip().split("\n")[:3]

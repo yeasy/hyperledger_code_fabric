@@ -1,5 +1,7 @@
 #### dockercontroller.go
 
+> Source version: Fabric 1.4 and earlier
+
 This file defines an abstraction for a Docker host.
 
 The main struct is:

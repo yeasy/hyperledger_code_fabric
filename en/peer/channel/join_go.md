@@ -1,5 +1,7 @@
 ### join.go
 
+> Source version: Fabric 1.4 and earlier
+
 The join process is straightforward. The peer does most of the work.
 
 As with the other commands, initialization begins with a call to InitCmdFactory.

@@ -1,5 +1,7 @@
 #### sizefilter.go
 
+> Source version: Fabric 1.4 and earlier
+
 Implements the message size filter.
 
 ```go

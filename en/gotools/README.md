@@ -1,15 +1,19 @@
 # gotools
 
-> Source version: Fabric 1.4 and earlier, update pending
+> Source version: Fabric v3.1.5
 
-Installation scripts for Go development tools, including golint, govendor, goimports, protoc-gen-go, ginkgo, gocov, and gocov-xml.
+Fabric development needs several Go tools. `gotools.mk` in the root of the repository installs them, and `tools/go.mod` records their versions. Install all of them with:
 
-* golint performs static checks on Go syntax and formatting.
-* govendor manages third-party packages.
-* goimports formats Go import declarations.
-* protoc-gen-go provides Protocol Buffers support for Go.
-* ginkgo is a framework for behavior-driven development (BDD).
-* gocov measures unit test coverage for Go code.
-* gocov-xml generates XML reports from gocov output.
+```bash
+make gotools
+```
 
-Running `make` in this package directory or make gotools in the parent directory automatically installs these tools.
+| Tool | Purpose |
+|---|---|
+| `protoc-gen-go`, `protoc-gen-go-grpc` | Generate Go code from proto files |
+| `counterfeiter`, `mockery` | Generate mocks for tests |
+| `ginkgo` | Runs the integration tests |
+| `gofumpt`, `goimports` | Format code |
+| `staticcheck`, `govulncheck` | Static analysis and known vulnerabilities |
+| `gocov`, `gocov-xml` | Measure test coverage |
+| `gendoc`, `swagger` | Generate documentation for metrics and HTTP interfaces |

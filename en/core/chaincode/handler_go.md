@@ -1,5 +1,7 @@
 ### handler.go
 
+> Source version: Fabric 1.4 and earlier
+
 This file provides two main components:
 
 * The Handler struct responds to messages from its associated chaincode container and contains a state machine.

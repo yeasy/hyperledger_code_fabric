@@ -1,5 +1,7 @@
 #### chainsupport.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 ChainSupport 结构是单个通道的管理句柄。
 
 ```go

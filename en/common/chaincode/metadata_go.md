@@ -1,5 +1,7 @@
 ### metadata.go
 
+> Source version: Fabric 1.4 and earlier
+
 This file defines two key structures and their associated methods.
 
 

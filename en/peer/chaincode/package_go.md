@@ -1,5 +1,7 @@
 ### package.go
 
+> Source version: Fabric 1.4 and earlier
+
 Handles the `peer chaincode package` command by packaging the specified chaincode as a deployment specification.
 
 For example,

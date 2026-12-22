@@ -1,18 +1,20 @@
 # images
 
-> 源码版本：Fabric 1.4 及更早版本，待更新
+> 源码版本：Fabric v3.1.5
 
-一些跟 Docker 镜像生成相关的配置和脚本。主要包括各个镜像的 Dockerfile.in 文件。这些文件是生成 Dockerfile 的模板。
+`images` 目录包含各 Docker 镜像的 Dockerfile。执行 `make docker` 构建以下镜像：
 
-主要包括如下镜像的 Dockerfile 的模板和生成相关脚本：
+| 镜像 | 用途 |
+|---|---|
+| `fabric-peer` | Peer 节点，内置 `ccaas_builder` |
+| `fabric-orderer` | 排序节点 |
+| `fabric-ccenv` | 编译 Go 链码 |
+| `fabric-baseos` | 运行 Go 链码 |
 
-* ccenv：golang chaincode 运行的基础环境，包括 chaintool、protoc-gen-go 和 goshim 包。
-* javaenv：运行 java chaincode 的基础环境，包括 javashim、protos、maven、java 环境等。
-* kafka：kafka 镜像。
-* order：fabric-orderer 镜像，包括 orderer 二进制文件、orderer.yaml 配置文件、msp-sampleconfig 包等。
-* peer：fabric-peer 镜像，包括 peer 二进制文件、core.yaml 配置文件、msp-sampleconfig、genesis-sampleconfig 包等。
-* tetenv：测试环境镜像，包括 gotools、peer、orderer 等二进制和配置文件、msp-sampleconfig、softhsm2。
-* zookeeper：zookeeper 镜像。
+`fabric-peer` 和 `fabric-orderer` 采用多阶段构建，先编译程序，再复制到只含运行环境的镜像中。配置文件位于 `/etc/hyperledger/fabric`，数据位于 `/var/hyperledger`。
 
+Java 和 Node.js 链码使用的 `fabric-javaenv` 和 `fabric-nodeenv` 镜像，分别由 [fabric-chaincode-java](https://github.com/hyperledger/fabric-chaincode-java) 和 [fabric-chaincode-node](https://github.com/hyperledger/fabric-chaincode-node) 仓库构建。
 
+从 v3.0 起，不再发布 `fabric-tools` 镜像，应直接使用发布包中的命令行程序。`images/tools` 目录仍然保留，但不在 `make docker` 的构建范围内。
 
+1.4 及更早版本的说明见 [附录](../legacy/README.md)。

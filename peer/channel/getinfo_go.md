@@ -1,5 +1,7 @@
 ### getinfo.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 `peer channel`getinfo命令的入口。
 
 命令处理函数是getinfo，首先通过 InitCmdFactory 进行初始化，然后再调用getBlockChainInfo获取信息，流程如下。

@@ -1,5 +1,7 @@
 #### systemchannel.go
 
+> Source version: Fabric 1.4 and earlier
+
 Implements the message processor for the system channel.
 
 ```go

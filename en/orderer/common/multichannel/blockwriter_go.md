@@ -1,5 +1,7 @@
 #### blockwriter.go
 
+> Source version: Fabric 1.4 and earlier
+
 Creates block files and writes them to the local ledger.
 
 ```go

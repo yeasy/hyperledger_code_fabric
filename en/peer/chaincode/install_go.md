@@ -1,5 +1,7 @@
 ### install.go
 
+> Source version: Fabric 1.4 and earlier
+
 Handles the `peer chaincode install` command. It transfers the smart contract source code and environment to the specified peer and generates a deployment package (name.version) in the default directory, `/var/hyperledger/production/chaincodes/`.
 
 For example,

@@ -1,5 +1,7 @@
 #### util.go
 
+> Source version: Fabric 1.4 and earlier
+
 Several general-purpose utility functions.
 
 #### createLedgerFactory

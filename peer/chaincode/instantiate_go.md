@@ -1,5 +1,7 @@
 ### instantiate.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 响应 `peer chaincode instantiate` 命令，生成智能合约容器，在 peer 节点上启动。
 
 例如

@@ -8,13 +8,13 @@
 
 本书适用于对区块链技术和超级账本 Fabric 项目有一定实践经验，并对其实现感兴趣的读者。
 
-本书正在按 Fabric v3.1.5 逐章更新，目前已完成[核心过程](process/README.md)各章。其余章节分析的是 1.4 及更早版本，各章开头注明了所依据的源码版本。建议先跟着[一笔交易](process/README.md)读懂核心流程，再按包名查阅实现。
+本书分析 Fabric v3.1.5 的源码，各章开头注明了所依据的版本。建议先跟着[一笔交易](process/README.md)读懂核心流程，再按包名查阅实现。1.4 及更早版本的笔记收录在[附录](legacy/README.md)中。
 
 各分支对应的 Fabric 版本如下：
 
 | 分支 | Fabric 版本 | 维护方式 |
 |---|---|---|
-| [`master`](https://github.com/yeasy/hyperledger_code_fabric/tree/master) | v3.1.5，逐章更新中 | 跟踪 Fabric 最新正式版 |
+| [`master`](https://github.com/yeasy/hyperledger_code_fabric/tree/master) | v3.1.5 | 跟踪 Fabric 最新正式版 |
 | [`v1.4`](https://github.com/yeasy/hyperledger_code_fabric/tree/v1.4) | 0.6 至 1.4 | 只修正错误 |
 | [`v0.6`](https://github.com/yeasy/hyperledger_code_fabric/tree/v0.6) | 0.6 | 不再更新 |
 

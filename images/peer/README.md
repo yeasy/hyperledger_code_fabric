@@ -1,4 +1,7 @@
 ## peer
+
+> 源码版本：Fabric 1.4 及更早版本
+
 生成 fabric-peer 镜像。
 
 包括 Dockerfile.in 文件，内容为：

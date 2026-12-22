@@ -1,5 +1,7 @@
 #### handler.go
 
+> Source version: Fabric 1.4 and earlier
+
 This file primarily implements the Handler struct. Its handleXXX methods implement the ledger operations defined in the Chaincode interface.
 
 ```go

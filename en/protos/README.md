@@ -1,51 +1,41 @@
 # protos
 
-> Source version: Fabric 1.4 and earlier, update pending
+> Source version: Fabric v3.1.5
 
-The protos package contains all Protocol Buffers data structures and message protocols.
+Fabric defines its messages and gRPC services with Protocol Buffers. **The definitions have moved out of the main repository:**
 
-It defines all the basic data structures (message) and declares the gRPC service interfaces (service).
+| Location | Contents |
+|---|---|
+| [fabric-protos](https://github.com/hyperledger/fabric-protos) | The proto source files |
+| [fabric-protos-go-apiv2](https://github.com/hyperledger/fabric-protos-go-apiv2) | Generated Go code, used by v3.x |
+| [fabric-protos-go](https://github.com/hyperledger/fabric-protos-go) | Generated Go code with the older API, used by v2.5 |
+| The `protoutil` package in the main repository | Helpers that build and parse messages, formerly `protos/utils` |
 
-The `.proto` files contain Protocol Buffers declarations. The `.pb.go` files contain Go code generated from the `.proto` files.
+Messages used only internally are still in the main repository, such as `common/ledger/blkstorage/storage.proto`. `make protos` generates their code.
 
-Download the Protocol Buffers tools [here](https://developers.google.com/protocol-buffers/docs/downloads). The 3.0 release series is recommended.
+### Main Messages
 
-After downloading and installing the tools, install the compiler plugin for the target language. For example, to generate Go code, install `protoc-gen-go`.
+| Package | Message | Purpose |
+|---|---|---|
+| `common` | `Envelope`, `Block` | A signed message, a block |
+| `common` | `ConfigUpdate` | A channel config update |
+| `peer` | `SignedProposal`, `ProposalResponse` | A transaction proposal and its endorsement |
+| `peer` | `Transaction` | An endorsed transaction |
+| `peer` | `ChaincodeMessage` | A message between the peer and chaincode |
+| `ledger/rwset` | `TxReadWriteSet` | A read-write set |
+| `orderer` | `BroadcastResponse`, `DeliverResponse` | Responses of the ordering service |
 
-```sh
-$ go get github.com/golang/protobuf/protoc-gen-go
-```
+A transaction is nested in layers. `Envelope` contains a signature and a `Payload`. `Payload` contains the channel header, the signature header and a `Transaction`. `Transaction` contains the chaincode proposal, the result and the endorsements. Each layer is stored as bytes and has to be parsed in turn.
 
-The Protocol Buffers compiler can generate source files in several languages from Protocol Buffers definition files.
+### protoutil
 
-```sh
-$ protoc \
---proto_path=IMPORT_PATH \
---cpp_out=DST_DIR \
---java_out=DST_DIR \
---python_out=DST_DIR \
---go_out=DST_DIR \
---ruby_out=DST_DIR \
---javanano_out=DST_DIR \
---objc_out=DST_DIR \
---csharp_out=DST_DIR \
-path/to/file.proto
-```
+Commonly used functions include:
 
-The `--proto_path=IMPORT_PATH` option specifies where to look for files imported by a proto file. It is equivalent to `-I=IMPORT_PATH`. Repeat the option to specify multiple import paths.
+* `protoutil/proputils.go#CreateChaincodeProposal()` creates a transaction proposal.
+* `protoutil/txutils.go#CreateSignedTx()` checks that the endorsed results match, then assembles and signs a transaction.
+* `protoutil/proputils.go#ComputeTxID()` computes the transaction ID from the nonce and the creator.
+* `protoutil/blockutils.go#BlockHeaderHash()` computes the hash of a block header.
 
-To generate code with gRPC support, add the `plugins=grpc` option, as in the following example.
+Protocol Buffers does not guarantee that a message always encodes to the same bytes. Signatures and hashes therefore cover bytes that have already been encoded. Do not encode a message again to compute them.
 
-```sh
-$ protoc \
---proto_path=IMPORT_PATH \
---go_out=plugins=grpc:DST_DIR \
-path/to/file.proto
-```
-
-By default, generated structs generally provide at least four methods.
-
-* Reset() resets the struct.
-* String() string returns a string representation of the object.
-* ProtoMessage() identifies the struct as a protocol message.
-* Descriptor([]byte, []int) provides descriptor information.
+For Fabric 1.4 and earlier, see the [appendix](../legacy/README.md).

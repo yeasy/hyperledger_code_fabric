@@ -1,5 +1,7 @@
 #### registrar.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 Registrar 结构是网络中所有channel的管理句柄。
 
 ```go

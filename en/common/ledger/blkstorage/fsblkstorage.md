@@ -1,5 +1,7 @@
 #### fsblkstorage Package
 
+> Source version: Fabric 1.4 and earlier
+
 The fsblkstorage package implements two public interfaces, BlockStoreProvider and BlockStore,
 and one internal object, blockfileMgr.
 

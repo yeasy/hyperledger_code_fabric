@@ -1,5 +1,7 @@
 #### registrar.go
 
+> Source version: Fabric 1.4 and earlier
+
 The Registrar struct provides a handle for managing all channels in the network.
 
 ```go

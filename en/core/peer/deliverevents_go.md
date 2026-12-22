@@ -1,5 +1,7 @@
 ### deliverevents.go
 
+> Source version: Fabric 1.4 and earlier
+
 Handles ledger-related deliver events.
 
 ```go

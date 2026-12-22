@@ -1,5 +1,7 @@
 #### store_impl.go
 
+> Source version: Fabric 1.4 and earlier
+
 `store` implements `Store`.
 
 #### Prepare

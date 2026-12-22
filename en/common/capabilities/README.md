@@ -1,4 +1,7 @@
 ## capabilities Package
+
+> Source version: Fabric 1.4 and earlier
+
 This package supports new channel features.
 
 It primarily covers features introduced in version 1.1 and later, including:

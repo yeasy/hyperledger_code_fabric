@@ -1,5 +1,7 @@
 #### kv_ledger.go
 
+> Source version: Fabric 1.4 and earlier
+
 Implements a peer ledger struct that supports key-value pairs.
 
 ```go

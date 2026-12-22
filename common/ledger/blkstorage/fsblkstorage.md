@@ -1,5 +1,7 @@
 #### fsblkstorage 包
 
+> 源码版本：Fabric 1.4 及更早版本
+
 fsblkstorage包下主要实现了两个对外接口：BlockStoreProvider和BlockStore，
 一个内部对象：blockfileMgr。
 

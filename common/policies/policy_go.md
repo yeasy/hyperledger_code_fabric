@@ -1,5 +1,7 @@
 ### policy.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 主要定义了三个策略相关接口和实现了这三个接口的结构。
 
 * ChannelPolicyManagerGetter：获取指定通道的策略管理器。

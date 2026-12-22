@@ -1,5 +1,7 @@
 ### ledger_interface.go
 
+> Source version: Fabric 1.4 and earlier
+
 Defines interfaces for ledger data structures.
 
 The main interfaces are:

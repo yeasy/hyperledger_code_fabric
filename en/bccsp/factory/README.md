@@ -1,4 +1,7 @@
 ## factory
+
+> Source version: Fabric 1.4 and earlier
+
 This package supports the factory pattern and provides several BCCSP factory implementations.
 
 The common factory interface is:

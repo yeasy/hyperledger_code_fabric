@@ -1,5 +1,7 @@
 #### chaincode.go
 
+> Source version: Fabric 1.4 and earlier
+
 This file defines the ChaincodeStub struct, which provides ledger operations such as GetState, PutState, and DelState. Users can call these methods directly from chaincode.
 
 ```go

@@ -1,23 +1,53 @@
 # peer
 
-> 源码版本：Fabric 1.4 及更早版本，待更新
+> 源码版本：Fabric v3.1.5
 
-主命令模块。
+`peer` 程序既是 Peer 节点，也是管理命令行工具。入口为 `cmd/peer/main.go`，**实现位于 `internal/peer`**，旧版本中位于 `peer` 目录。
 
-作为服务端时候，支持 node 子命令；作为命令行时候，支持 chaincode、channel 等子命令。
+### 子命令
 
-作为命令行时候，会维持一个 ChaincodeCmdFactory 结构。
+| 子命令 | 用途 |
+|---|---|
+| `peer node` | 启动和维护节点 |
+| `peer channel` | 加入通道、获取区块和更新通道配置，见 [Peer 加入通道](../process/channel_join.md) |
+| `peer lifecycle chaincode` | 管理链码，见 [打包和安装链码](../process/cc_install.md) |
+| `peer chaincode` | [调用](../process/cc_invoke.md)和[查询](../process/cc_query.md)链码 |
+| `peer snapshot` | 请求生成账本快照 |
+| `peer version` | 显示版本 |
 
-```golang
-type ChaincodeCmdFactory struct {
-	EndorserClient  pb.EndorserClient
-	Signer          msp.SigningIdentity
-	BroadcastClient common.BroadcastClient
-}
-```
+客户端命令通过 `InitCmdFactory()` 创建到 Peer 和排序节点的连接，并读取本地 MSP 作为签名身份。因此，**命令以哪个身份执行，由 `core.yaml` 或环境变量中的 MSP 目录决定。**
 
-其中：
+### 启动节点
 
-* EndorserClient 是跟 `peer.address` 指定地址通信的 grpc 通道；
-* Signer 为 LocalMSP 中的默认签名实体；
-* BroadcastClient 是连接到通过 `-o` 指定的 orderer 服务的 grpc 通道。
+`peer node start` 由 `internal/peer/node/start.go#serve()` 实现，主要步骤如下：
+
+1. 读取配置，启动日志和运维服务。
+2. 创建账本管理器和 gRPC 服务。
+3. 创建链码运行环境，部署系统链码。
+4. `core/peer/peer.go#Peer.Initialize()` 打开已加入通道的账本，恢复各个通道，开始接收区块。
+5. 注册并启动对外服务。
+
+节点对外提供以下 gRPC 服务：
+
+| 服务 | 用途 |
+|---|---|
+| `Endorser` | 处理交易提案 |
+| `Gateway` | 供应用程序提交交易 |
+| `Deliver` | 分发区块和事件 |
+| `Discovery` | 服务发现 |
+| `Gossip` | 与其他 Peer 通信 |
+| `Snapshot` | 生成账本快照 |
+
+供链码连接的 `ChaincodeSupport` 服务使用单独的监听地址。
+
+### 维护账本
+
+以下命令必须在节点停止后执行：
+
+* `peer node rebuild-dbs`：删除状态数据库等，下次启动时根据区块文件重建；
+* `peer node rollback`：把一个通道回退到指定的区块；
+* `peer node reset`：把所有通道回退到创世区块；
+* `peer node unjoin`：退出通道，删除其数据；
+* `peer node upgrade-dbs`：升级数据库格式。
+
+1.4 及更早版本的说明见 [附录](../legacy/README.md)。

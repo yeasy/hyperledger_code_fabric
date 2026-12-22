@@ -1,5 +1,7 @@
 #### systemchannel.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 系统通道消息处理器实现。
 
 ```go

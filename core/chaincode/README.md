@@ -1,5 +1,7 @@
 ## chaincode
 
+> 源码版本：Fabric 1.4 及更早版本
+
 chaincode 相关，包括生成 chaincode 镜像，支持对 chaincode 的调用、查询等。
 
 包内代码分两部分，根目录下是 Peer 侧代码，比较核心的结构包括：

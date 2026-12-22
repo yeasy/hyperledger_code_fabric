@@ -1,5 +1,7 @@
 #### ccintf.go
 
+> Source version: Fabric 1.4 and earlier
+
 The key definition is:
 
 ```go

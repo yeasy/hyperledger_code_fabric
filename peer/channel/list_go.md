@@ -1,5 +1,7 @@
 ### list.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 同样的，首先通过 InitCmdFactory 进行初始化。
 
 

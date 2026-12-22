@@ -10,13 +10,13 @@ Blockchain technology draws on computer science and finance to provide a foundat
 
 Hyperledger is an open source initiative hosted by the Linux Foundation. Many companies contribute to its projects and use them in production. This book examines the Fabric source code for readers who have worked with blockchains and Fabric and want to understand how the software works.
 
-The book is being updated to Fabric v3.1.5 one chapter at a time. The chapters on [core workflows](process/README.md) are complete. The other chapters cover Fabric 1.4 and earlier, and each chapter states its source version at the top. Start with the [transaction walkthrough](process/README.md), then use the package notes to follow individual calls.
+This book covers the source code of Fabric v3.1.5, and each chapter states its source version at the top. Start with the [transaction walkthrough](process/README.md), then use the package chapters to find implementations. Notes on Fabric 1.4 and earlier are in the [appendix](legacy/README.md).
 
 Each branch covers a different range of Fabric versions:
 
 | Branch | Fabric version | Maintenance |
 |---|---|---|
-| [`master`](https://github.com/yeasy/hyperledger_code_fabric/tree/master/en) | v3.1.5, update in progress | Follows the latest Fabric release |
+| [`master`](https://github.com/yeasy/hyperledger_code_fabric/tree/master/en) | v3.1.5 | Follows the latest Fabric release |
 | [`v1.4`](https://github.com/yeasy/hyperledger_code_fabric/tree/v1.4/en) | 0.6 through 1.4 | Corrections only |
 | [`v0.6`](https://github.com/yeasy/hyperledger_code_fabric/tree/v0.6) (in Chinese) | 0.6 | No further updates |
 

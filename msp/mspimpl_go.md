@@ -1,5 +1,7 @@
 ## mspimpl.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 对 MSP 接口的实现，实现了 bccspmsp 结构，可以通过 NewBccspMsp() 方法生成。
 
 bccspmsp 提供一个默认的 MSP 实现，成员包括：

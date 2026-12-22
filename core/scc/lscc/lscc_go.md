@@ -1,5 +1,7 @@
 #### lccc.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 LSCC---Lifecycle System Chaincode, 负责chaincode的全生命周期管理。
 
 Invoke操作有INSTALL、DEPLOY(语义上的实例化)、UPGRADE、GETCCINFO、GETDEPSPEC、GETCCDATA、GETCHAINCODES、GETINSTALLEDCHAINCODES。

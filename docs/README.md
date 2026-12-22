@@ -1,5 +1,14 @@
 # docs
 
-> 源码版本：Fabric 1.4 及更早版本，待更新
+> 源码版本：Fabric v3.1.5
 
-项目相关的所有文档。
+`docs/source` 目录是 [Fabric 官方文档](https://hyperledger-fabric.readthedocs.io/)的源文件，每个发布分支对应一个文档版本。
+
+阅读源码时，以下内容较有帮助：
+
+* `whatsnew.rst` 和仓库根目录下的 `release_notes`：各版本的变化；
+* `upgrade_to_newest_version.md`：升级步骤和不兼容的改动；
+* `commands` 目录：命令行参考，由 `scripts/help_docs.sh` 根据程序的帮助信息生成；
+* `metrics_reference.rst`：监控指标，根据源码生成。
+
+在仓库根目录执行 `make docs`，可以在本地生成 HTML 文档。

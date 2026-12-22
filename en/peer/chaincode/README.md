@@ -1,5 +1,7 @@
 ## chaincode
 
+> Source version: Fabric 1.4 and earlier
+
 The install, instantiate, invoke, query, and related commands follow a similar sequence. They create a Proposal, send it to a peer, and receive a Response.
 
 Subcommands such as instantiate, upgrade, and invoke also use the Response to create a SignedTX and send it to the orderer.

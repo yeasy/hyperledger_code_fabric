@@ -1,5 +1,7 @@
 ### configtx\_processor.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 交易处理器实现，实现github.com/hyperledger/fabric/core/ledger/customtx/Processor接口。
 
 #### GenerateSimulationResults

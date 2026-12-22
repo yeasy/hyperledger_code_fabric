@@ -1,5 +1,7 @@
 ### commonutils.go
 
+> Source version: Fabric 1.4 and earlier
+
 Main functions:
 
 Decode a byte slice into a Payload: UnmarshalPayload([]byte)

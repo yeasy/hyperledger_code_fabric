@@ -1,5 +1,7 @@
 #### broadcast.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 对 orderer 服务的 Broadcast 请求，会交给 `orderer.common.server` 包中 server 结构体的 `Broadcast(srv ab.AtomicBroadcast_BroadcastServer) error` 方法处理。该方法主要会调用到 `orderer.common.broadcast` 包中的 handlerImpl 结构的 `func (bh *handlerImpl) Handle(srv ab.AtomicBroadcast_BroadcastServer) error` 方法。
 
 handlerImpl 结构体十分重要，完成对 Broadcast 请求的核心处理过程。

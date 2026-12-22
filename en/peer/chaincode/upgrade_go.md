@@ -1,5 +1,7 @@
 ### upgrade.go
 
+> Source version: Fabric 1.4 and earlier
+
 Handles the `peer chaincode upgrade` command by upgrading the specified chaincode to a new version.
 
 For example,

@@ -1,5 +1,7 @@
 #### server.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 orderer提供的服务实现，包含broadcast和deliver接口。
 
 ### NewServer

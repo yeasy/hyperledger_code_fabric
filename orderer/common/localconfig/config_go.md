@@ -1,5 +1,7 @@
 #### config.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 ```go
 // Load parses the orderer.yaml file and environment, producing a struct suitable for config use
 func Load() *TopLevel {

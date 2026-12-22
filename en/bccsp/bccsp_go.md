@@ -1,5 +1,7 @@
 ## bccsp.go
 
+> Source version: Fabric 1.4 and earlier
+
 * The BCCSP interface defines methods for cryptographic operations, including encryption, decryption, signing, signature verification, hashing, and key lifecycle management.
 
 ```golang

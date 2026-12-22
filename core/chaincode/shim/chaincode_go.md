@@ -1,5 +1,7 @@
 #### chaincode.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 提供 ChaincodeStub 结构，支持一系列对账本进行操作的方法（如 GetState、PutState、DelState 等），这些方法用户可以直接在链码中进行调用。
 
 ```go

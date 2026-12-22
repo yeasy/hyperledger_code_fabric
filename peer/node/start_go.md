@@ -1,5 +1,7 @@
 ### start.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 负责 `peer node start` 命令。
 
 最重要的是 `func serve(args []string) error` 函数，启动一个节点服务，主要是启动各个 GRPC 的服务端。包括 EventsServer 服务、chaincodesupport 服务、admin 服务、endorser 服务、gossip 服务。

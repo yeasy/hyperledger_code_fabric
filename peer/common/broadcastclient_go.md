@@ -1,5 +1,7 @@
 ### broadcastclient.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 endorser向orderer发送交易的BroadcastClient接口和功能实现。
 
 ```go

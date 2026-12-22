@@ -1,5 +1,7 @@
 ## main.go
 
+> Source version: Fabric 1.4 and earlier
+
 The main service and entry point for all peer commands.
 
 Each subpackage handles its corresponding subcommands. Examples include

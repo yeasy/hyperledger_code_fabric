@@ -1,5 +1,7 @@
 ### signconfigtx.go
 
+> Source version: Fabric 1.4 and earlier
+
 The entry point for the `peer channel` signconfigtx command.
 
 The command handler, sign, first calls InitCmdFactory for initialization. It then signs the supplied configtx file in the following steps.

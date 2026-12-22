@@ -1,5 +1,7 @@
 ### status.go
 
+> Source version: Fabric 1.4 and earlier
+
 Handles the `peer node status` command.
 
 The main function, status, retrieves the peer's status through the admin service.

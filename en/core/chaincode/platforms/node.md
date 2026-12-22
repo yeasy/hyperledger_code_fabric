@@ -1,5 +1,7 @@
 #### Node Chaincode Platform
 
+> Source version: Fabric 1.4 and earlier
+
 ##### ValidateDeploymentSpec
 Node.js chaincode must have a `package.json` file in its root directory. Starting the chaincode requires the `npm install` and `npm start` commands, so deployment through the SDK includes a validation step that checks for `package.json` in the root directory.
 

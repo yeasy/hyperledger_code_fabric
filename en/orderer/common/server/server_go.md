@@ -1,5 +1,7 @@
 #### server.go
 
+> Source version: Fabric 1.4 and earlier
+
 Implements the services the orderer provides through the broadcast and deliver interfaces.
 
 ### NewServer

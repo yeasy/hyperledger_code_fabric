@@ -1,5 +1,7 @@
 ### peer.go
 
+> Source version: Fabric 1.4 and earlier
+
 #### Peer Components
 
 A key data structure is `chainSupport`.

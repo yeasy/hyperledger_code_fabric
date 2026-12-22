@@ -1,4 +1,7 @@
 ### cauthdsl_builder.go
+
+> Source version: Fabric 1.4 and earlier
+
 This file defines several common policies.
 
 These include:

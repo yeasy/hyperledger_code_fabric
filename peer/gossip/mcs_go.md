@@ -1,5 +1,7 @@
 ### mcs.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 mspMessageCryptoService：gossip消息加密服务相关实现，其实现了MessageCryptoService接口。
 
 #### NewMCS

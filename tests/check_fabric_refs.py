@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = re.compile(r"^> (?:源码版本：|Source version: )Fabric (v\d+\.\d+\.\d+)$", re.M)
 FILE_REF = re.compile(r"([\w./-]+\.go)(?:#([\w.]+)(?:\(\))?)?")
 CALL_REF = re.compile(r"([A-Za-z_][\w.]*)\(\)")
+PATH_REF = re.compile(r"([\w.-]+)(?:/[\w.-]+)+")
 
 
 def git(fabric, *args):
@@ -44,6 +45,7 @@ def check_page(text, fabric):
     errors = []
     prose = re.sub(r"^```.*?^```", "", text, flags=re.M | re.S)
     refs = list(dict.fromkeys(re.findall(r"`([^`\n]+)`", prose)))
+    top_level = git(fabric, "ls-tree", "--name-only", tag).stdout.split("\n")
     checked = 0
     for ref in refs:
         if file_ref := FILE_REF.fullmatch(ref):
@@ -56,6 +58,11 @@ def check_page(text, fabric):
         elif call_ref := CALL_REF.fullmatch(ref):
             symbol = call_ref[1]
             paths = ["*.go", ":!vendor", ":!*_test.go"]
+        elif (path_ref := PATH_REF.fullmatch(ref)) and path_ref[1] in top_level:
+            checked += 1
+            if git(fabric, "cat-file", "-e", f"{tag}:{ref}").returncode:
+                errors.append(f"{ref}: no such path in {tag}")
+            continue
         else:
             continue
         checked += 1

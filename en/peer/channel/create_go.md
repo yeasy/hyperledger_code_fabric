@@ -1,5 +1,7 @@
 ### create.go
 
+> Source version: Fabric 1.4 and earlier
+
 The entry point for the `peer channel create` command.
 
 ![peer channel create](../_images/channel_create.png)

@@ -1,5 +1,7 @@
 ### chaincode\_support.go
 
+> Source version: Fabric 1.4 and earlier
+
 This file primarily implements ChaincodeSupport, the main peer-side data structure for chaincode support. The peer initializes an instance of this struct at startup.
 
 ```go

@@ -1,5 +1,7 @@
 ### instantiate.go
 
+> Source version: Fabric 1.4 and earlier
+
 Handles the `peer chaincode instantiate` command by creating a smart contract container and starting it on the peer.
 
 For example,

@@ -1,5 +1,7 @@
 ## orderer
 
+> Source version: Fabric 1.4 and earlier
+
 Builds the fabric-order image.
 
 The Dockerfile.in file contains the following:

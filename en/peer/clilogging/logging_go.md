@@ -1,5 +1,7 @@
 ### logging.go
 
+> Source version: Fabric 1.4 and earlier
+
 The entry point for `peer `logging commands.
 
 Supports subcommands such as getlevel\|setlevel\|revertlevels.

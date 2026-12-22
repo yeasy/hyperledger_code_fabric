@@ -1,5 +1,7 @@
 ### signpackage.go
 
+> Source version: Fabric 1.4 and earlier
+
 Handles the `peer chaincode signpackage` command by signing an existing chaincode package.
 
 For example,

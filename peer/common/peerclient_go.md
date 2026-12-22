@@ -1,5 +1,7 @@
 ### peerclient.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 PeerClient，描述了跟peer通信的各种功能实现。
 
 #### NewPeerClientFromEnv

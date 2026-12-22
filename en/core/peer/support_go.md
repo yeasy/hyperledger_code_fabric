@@ -1,5 +1,7 @@
 ### support.go
 
+> Source version: Fabric 1.4 and earlier
+
 Implements the peer support interface and its factory, providing methods for accessing peer resources.
 
 ```go

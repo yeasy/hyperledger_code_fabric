@@ -1,5 +1,7 @@
 #### msgprocessor.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 定义消息处理接口
 
     // Processor provides the methods necessary to classify and process any message which

@@ -1,5 +1,7 @@
 ### config.go
 
+> Source version: Fabric 1.4 and earlier
+
 Provides configuration methods.
 
 Some configuration options require computation and validation. These methods can cache the results.

@@ -1,5 +1,7 @@
 ## mspimpl.go
 
+> Source version: Fabric 1.4 and earlier
+
 The bccspmsp struct implements the MSP interface. NewBccspMsp() creates an instance of this struct.
 
 bccspmsp provides a default MSP implementation with the following settings:

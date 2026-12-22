@@ -1,53 +1,41 @@
 # protos
 
-> 源码版本：Fabric 1.4 及更早版本，待更新
+> 源码版本：Fabric v3.1.5
 
-Protobuf 格式的数据结构和消息协议。都在同一个 protos 包内。
+Fabric 用 Protocol Buffers 定义消息和 gRPC 服务。**这些定义已从主仓库拆出：**
 
-这里面是所有基本的数据结构（message）定义和 GRPC 的服务（service）接口声明。
+| 位置 | 内容 |
+|---|---|
+| [fabric-protos](https://github.com/hyperledger/fabric-protos) | proto 源文件 |
+| [fabric-protos-go-apiv2](https://github.com/hyperledger/fabric-protos-go-apiv2) | 生成的 Go 代码，v3.x 使用 |
+| [fabric-protos-go](https://github.com/hyperledger/fabric-protos-go) | 生成的 Go 代码，使用旧版 API，v2.5 使用 |
+| 主仓库的 `protoutil` 包 | 构造和解析消息的辅助函数，原 `protos/utils` |
 
-所有的 `.proto` 文件是 protobuf 格式的声明文件，`.pb.go` 文件是基于 `.proto` 文件生成的 go 语言的类文件。
+只在内部使用的消息仍保存在主仓库中，例如 `common/ledger/blkstorage/storage.proto`，由 `make protos` 生成代码。
 
-protobuf 工具可以从 [这里](https://developers.google.com/protocol-buffers/docs/downloads) 下载，推荐使用 3.0 版本系列。
+### 主要消息
 
-下载安装后，需要安装对应语言的编译器，例如要生成 go 语言代码，则需要安装 `protoc-gen-go`。
+| 包 | 消息 | 用途 |
+|---|---|---|
+| `common` | `Envelope`、`Block` | 带签名的消息、区块 |
+| `common` | `ConfigUpdate` | 通道配置更新 |
+| `peer` | `SignedProposal`、`ProposalResponse` | 交易提案和背书结果 |
+| `peer` | `Transaction` | 背书后的交易 |
+| `peer` | `ChaincodeMessage` | Peer 与链码之间的消息 |
+| `ledger/rwset` | `TxReadWriteSet` | 读写集 |
+| `orderer` | `BroadcastResponse`、`DeliverResponse` | 排序服务的响应 |
 
-```sh
-$ go get github.com/golang/protobuf/protoc-gen-go
-```
+一笔交易逐层嵌套：`Envelope` 包含签名和 `Payload`；`Payload` 包含通道头、签名头和 `Transaction`；`Transaction` 包含链码提案、执行结果和各组织的背书。各层以字节形式保存，需要逐层解析。
 
-可以使用 protobuf 编译器基于 protobuf 模板文件来生成各种语言的类文件。
+### protoutil
 
-```sh
-$ protoc \
---proto_path=IMPORT_PATH \
---cpp_out=DST_DIR \
---java_out=DST_DIR \
---python_out=DST_DIR \
---go_out=DST_DIR \
---ruby_out=DST_DIR \
---javanano_out=DST_DIR \
---objc_out=DST_DIR \
---csharp_out=DST_DIR \
-path/to/file.proto
-```
+常用函数包括：
 
-其中，`--proto_path=IMPORT_PATH` 是当 proto 文件中存在导入时候，进行查找的路径，等价于 `-I=IMPORT_PATH`，可以多次使用来指定多个导入路径。
+* `protoutil/proputils.go#CreateChaincodeProposal()`：生成交易提案；
+* `protoutil/txutils.go#CreateSignedTx()`：检查各背书结果是否一致，组装并签名交易；
+* `protoutil/proputils.go#ComputeTxID()`：根据随机数和创建者计算交易 ID；
+* `protoutil/blockutils.go#BlockHeaderHash()`：计算区块头的哈希。
 
-为了生成支持 grpc 的代码，还可以提供生成参数 `plugins=grpc`，例如
+Protocol Buffers 不保证同一消息的编码结果始终相同。因此，签名和哈希都针对已经编码的字节，不能重新编码后再计算。
 
-```sh
-$ protoc \
---proto_path=IMPORT_PATH \
---go_out=plugins=grpc:DST_DIR \ 
-path/to/file.proto
-```
-
-另外，生成的结构体，一般都至少默认支持 4 个默认生成的方法。
-
-* Reset()：重置结构体。
-* String() string：返回代表对象的字符串。
-* ProtoMessage()：协议消息。
-* Descriptor([]byte, []int)：描述信息。
-
-
+1.4 及更早版本的说明见 [附录](../legacy/README.md)。

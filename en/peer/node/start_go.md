@@ -1,5 +1,7 @@
 ### start.go
 
+> Source version: Fabric 1.4 and earlier
+
 Handles the `peer node start` command.
 
 The central function, `func serve(args []string) error`, starts the peer, primarily by starting the gRPC servers for EventsServer, chaincodesupport, admin, endorser, and gossip.

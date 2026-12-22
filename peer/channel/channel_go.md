@@ -1,5 +1,7 @@
 ### channel.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 `peer channel` 相关命令的入口。
 
 进一步支持create\|fetch\|join\|list\|update\|signconfigtx\|getinfo.等子命令。

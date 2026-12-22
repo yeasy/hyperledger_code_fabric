@@ -1,5 +1,7 @@
 ### endorser.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 提供 Endorser 结构体定义和Endorser的功能实现。
 
 NewEndorserServer函数创建Endorser服务，由peer node start命令触发调用。

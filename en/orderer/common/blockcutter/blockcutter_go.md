@@ -1,5 +1,7 @@
 #### blockcutter.go
 
+> Source version: Fabric 1.4 and earlier
+
 The block cutter groups incoming messages into blocks based on message size. It implements the Receiver interface.
 
 ```go

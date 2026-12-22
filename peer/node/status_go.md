@@ -1,5 +1,7 @@
 ### status.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 负责 `peer node status` 命令。
 
 主要包括 status 方法，通过 admin 服务获取 peer 状态。

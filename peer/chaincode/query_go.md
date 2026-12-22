@@ -1,4 +1,7 @@
 ### query.go
+
+> 源码版本：Fabric 1.4 及更早版本
+
 响应 `peer chaincode query` 命令，查询某个 chaincode 中变量。
 
 例如

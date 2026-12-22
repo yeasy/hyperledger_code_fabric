@@ -1,5 +1,7 @@
 ## msp.go
 
+> Source version: Fabric 1.4 and earlier
+
 This file defines several core interfaces.
 
 * MSPManager manages MSPs.

@@ -1,5 +1,7 @@
 ## keystore.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 定义 KeyStore 接口，存储秘钥。
 
 ```golang

@@ -1,5 +1,7 @@
 #### broadcast.go
 
+> Source version: Fabric 1.4 and earlier
+
 The `Broadcast(srv ab.AtomicBroadcast_BroadcastServer) error` method of the server struct in the `orderer.common.server` package handles Broadcast requests to the ordering service. It delegates most of the work to the `func (bh *handlerImpl) Handle(srv ab.AtomicBroadcast_BroadcastServer) error` method of the handlerImpl struct in the `orderer.common.broadcast` package.
 
 The handlerImpl struct implements the core logic for processing Broadcast requests.

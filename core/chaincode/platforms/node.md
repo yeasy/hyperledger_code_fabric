@@ -1,5 +1,7 @@
 #### Node Chaincode Platform
 
+> 源码版本：Fabric 1.4 及更早版本
+
 ##### ValidateDeploymentSpec
 对于node.js的cc来说，必须要有一个`package.json`文件在chaincode的根目录下面，在启动这个chaincode的时候，
 会使用`npm install`和`npm start`命令，所以在使用sdk部署chaincode的时候，会对chaincode进行验证，确认是

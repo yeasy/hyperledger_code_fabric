@@ -1,5 +1,7 @@
 ### configtx\_util.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 配置交易的一些通用函数。
 
 #### validateAndApplyResourceConfig

@@ -1,5 +1,7 @@
 ### support.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 peer support接口和工厂的实现，提供访问peer资源的一些方法。
 
 ```go

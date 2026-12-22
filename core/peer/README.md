@@ -1,5 +1,7 @@
 ## peer
 
+> 源码版本：Fabric 1.4 及更早版本
+
 构成一个 fabric peer 的核心实现。
 
 主要包括：

@@ -1,5 +1,7 @@
 ### ccproviderimpl.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 ccProviderImpl 结构封装了对链码操作的上层方法。
 
 ```go

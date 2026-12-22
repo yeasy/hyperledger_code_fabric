@@ -1,5 +1,7 @@
 ### list.go
 
+> Source version: Fabric 1.4 and earlier
+
 As with the other commands, initialization begins with a call to InitCmdFactory.
 
 

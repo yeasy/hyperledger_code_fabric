@@ -1,5 +1,7 @@
 ### broadcastclient.go
 
+> Source version: Fabric 1.4 and earlier
+
 Defines and implements the BroadcastClient interface that endorsers use to send transactions to orderers.
 
 ```go

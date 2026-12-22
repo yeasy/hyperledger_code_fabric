@@ -1,5 +1,7 @@
 #### expiration.go
 
+> Source version: Fabric 1.4 and earlier
+
 This filter checks whether a message has expired.
 
 ```go

@@ -1,5 +1,7 @@
 #### msgprocessor.go
 
+> Source version: Fabric 1.4 and earlier
+
 This file defines the message processing interface.
 
     // Processor provides the methods necessary to classify and process any message which

@@ -1,5 +1,7 @@
 ## identities.go
 
+> Source version: Fabric 1.4 and earlier
+
 This file defines the unexported structs identity and signingidentity.
 
 ```golang

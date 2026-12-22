@@ -1,5 +1,7 @@
 ### sa.go
 
+> Source version: Fabric 1.4 and earlier
+
 mspSecurityAdvisor implements the SecurityAdvisor interface using the peer's MSP.
 
 #### NewSecurityAdvisor

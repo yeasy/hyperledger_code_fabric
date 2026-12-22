@@ -1,5 +1,7 @@
 ## chaincode
 
+> Source version: Fabric 1.4 and earlier
+
 This package handles chaincode operations, including building chaincode images, invoking chaincode, and running queries.
 
 The code has two main parts. The root directory contains the peer-side code. Its key structs include:

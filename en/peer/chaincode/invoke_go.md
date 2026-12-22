@@ -1,5 +1,7 @@
 ### invoke.go
 
+> Source version: Fabric 1.4 and earlier
+
 Handles the `peer chaincode invoke` command by executing an operation in the specified chaincode.
 
 For example,

@@ -1,5 +1,7 @@
 ### peerclient.go
 
+> Source version: Fabric 1.4 and earlier
+
 PeerClient implements the operations used to communicate with a peer.
 
 #### NewPeerClientFromEnv

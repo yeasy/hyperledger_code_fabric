@@ -1,5 +1,7 @@
 #### handler.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 最主要的是实现了 Handler 结构体，通过各种 handleXXX 方法具体实现来自 Chaincode 接口中定义的的各种对账本的操作。
 
 ```go

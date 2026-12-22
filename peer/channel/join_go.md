@@ -1,5 +1,7 @@
 ### join.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 join 过程也十分简单，主要是 peer 完成。
 
 同样的，首先通过 InitCmdFactory 进行初始化。

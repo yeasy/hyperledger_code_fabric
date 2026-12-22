@@ -1,5 +1,7 @@
 ### commonutils.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 主要的函数：
 
 字节数据解码为Payload：UnmarshalPayload([]byte)

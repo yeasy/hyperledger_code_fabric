@@ -1,5 +1,7 @@
 ### endorser.go
 
+> Source version: Fabric 1.4 and earlier
+
 This file defines the Endorser struct and implements its functionality.
 
 The peer node start command triggers a call to NewEndorserServer, which creates the Endorser service.

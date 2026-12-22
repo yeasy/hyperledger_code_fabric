@@ -1,5 +1,7 @@
 ### platforms
 
+> Source version: Fabric 1.4 and earlier
+
 This package primarily provides methods for packaging chaincode when building container images.
 
 Fabric v1.1 supports the following types: car, golang, node, and java.

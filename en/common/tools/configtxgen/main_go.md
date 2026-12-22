@@ -1,4 +1,7 @@
 #### configtxgen
+
+> Source version: Fabric 1.4 and earlier
+
 configtxgen is a key offline utility with three main functions:
 
 * Generate the initial block required to start an orderer and inspect the block contents.

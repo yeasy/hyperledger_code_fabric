@@ -1,4 +1,7 @@
 #### main.go
+
+> Source version: Fabric 1.4 and earlier
+
 The core logic is straightforward.
 
 ```go

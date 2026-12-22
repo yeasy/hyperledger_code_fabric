@@ -1,5 +1,7 @@
 ### create.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 `peer channel create` 命令的入口。
 
 ![peer channel create](../_images/channel_create.png)

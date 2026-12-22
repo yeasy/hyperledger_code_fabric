@@ -1,5 +1,7 @@
 ### support.go
 
+> Source version: Fabric 1.4 and earlier
+
 This file implements the endorser.Support interface and provides common endorser operations.
 
 #### IsSysCCAndNotInvokableExternal

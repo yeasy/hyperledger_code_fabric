@@ -1,5 +1,7 @@
 ### ccproviderimpl.go
 
+> Source version: Fabric 1.4 and earlier
+
 The ccProviderImpl struct encapsulates higher-level methods for chaincode operations.
 
 ```go

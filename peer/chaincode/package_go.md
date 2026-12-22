@@ -1,5 +1,7 @@
 ### package.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 响应 `peer chaincode package` 命令，将某个 chaincode 打包为 deployment 的 spec。
 
 例如

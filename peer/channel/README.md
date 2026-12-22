@@ -1,5 +1,7 @@
 ## channel
 
+> 源码版本：Fabric 1.4 及更早版本
+
 包括 create、fetch、join、list 等命令。
 
 所有命令都会先执行初始化方法 InitCmdFactory，初始化需要的 EndorserClient 或 OrdererClient。

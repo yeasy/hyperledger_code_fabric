@@ -1,5 +1,7 @@
 ### common.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 peer公共变量和通用函数实现。
 
 #### init

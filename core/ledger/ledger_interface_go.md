@@ -1,5 +1,7 @@
 ### ledger_interface.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 定义账本结构相关的接口。
 
 主要包括：

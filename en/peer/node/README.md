@@ -1,4 +1,7 @@
 ## node
+
+> Source version: Fabric 1.4 and earlier
+
 Handles the `peer node` subcommands.
 
 Calls other modules to perform the operations.

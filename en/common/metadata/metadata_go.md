@@ -1,5 +1,6 @@
 ### metadata.go
 
+> Source version: Fabric 1.4 and earlier
 
 ```go
 // Variables defined by the Makefile and passed in with ldflags

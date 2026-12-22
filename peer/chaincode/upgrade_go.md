@@ -1,5 +1,7 @@
 ### upgrade.go
 
+> 源码版本：Fabric 1.4 及更早版本
+
 响应 `peer chaincode upgrade` 命令，升级某个 chaincode 到新的版本。
 
 例如
