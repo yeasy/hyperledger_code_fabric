@@ -8,7 +8,7 @@ Handles the `peer chaincode` subcommands.
 * instantiate, upgrade, and invoke also use the response to create a signed transaction (SignedTX) and send it to the orderer.
 * package and signpackage run locally.
 
-The following table shows the main arguments of each subcommand. Of these options, list supports only `-C`. signpackage takes none of them; its arguments are the input and output package files.
+The following table shows the main arguments of each subcommand. Of these options, list uses only `-C`, which is required with `--instantiated`. signpackage uses none of them; its arguments are the input and output package files.
 
 | Command | -C Channel | -c Chaincode arguments | -E escc | -n Name | -o orderer | -p Path | -P Endorsement policy | -v Version | -V vscc |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

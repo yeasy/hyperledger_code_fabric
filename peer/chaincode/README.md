@@ -8,7 +8,7 @@
 * instantiate、upgrade 和 invoke 还需要根据应答创建签名交易（SignedTX），发送给 orderer。
 * package 和 signpackage 是本地操作。
 
-各子命令支持的主要参数如下。其中 list 只支持 `-C`；signpackage 不使用这些参数，只需依次给出输入和输出的包文件。
+各子命令支持的主要参数如下。其中 list 只使用 `-C`，查询已实例化的链码（`--instantiated`）时必需；signpackage 不使用这些参数，只需依次给出输入和输出的包文件。
 
 | 命令 | -C 通道 | -c 链码参数 | -E escc | -n 名称 | -o orderer | -p 路径 | -P 背书策略 | -v 版本 | -V vscc |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

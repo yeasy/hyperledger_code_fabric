@@ -72,7 +72,7 @@ func main() {
 1. `DockerVM.Start()` 创建容器，通过启动参数和环境变量传入 Peer 地址和链码包 ID。启用 TLS 时，还会放入为该链码签发的客户端证书。
 2. 链码中的 `shim.Start` 函数读取配置，连接 Peer 的链码服务。
 
-由外部构建器构建且没有输出 `connection.json` 时，执行该构建器的 `run` 程序，代替 Docker 启动链码。
+链码由外部构建器构建，且构建器没有输出 `connection.json` 时，由该构建器的 `run` 程序代替 Docker 启动链码。
 
 #### 链码作为外部服务
 

@@ -26,7 +26,7 @@ The channel capabilities determine the version of a channel MSP. With the `V3_0`
 
 `msp/mspimpl.go#bccspmsp.Validate()` checks the following in order:
 
-1. The public key algorithm is supported: only ECDSA by default, plus Ed25519 with `V3_0`.
+1. The public key algorithm is supported. ECDSA always is. Ed25519 is supported only by the local MSP and by channel MSPs with `V3_0`.
 2. The certificate was issued by a root or intermediate CA of the organization.
 3. The certificate is not in the revocation list (CRL).
 4. The organizational units (OUs) in the certificate match the configuration.

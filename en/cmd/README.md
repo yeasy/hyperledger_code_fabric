@@ -11,7 +11,7 @@ The `cmd` directory contains the entry points of the executables, one per subdir
 | `osnadmin` | Manages the channels of an orderer | `internal/osnadmin` |
 | `configtxgen` | Generates the genesis block of a channel | `internal/configtxgen` |
 | `configtxlator` | Converts configuration formats and computes config updates | `internal/configtxlator` |
-| `cryptogen` | Generates certificates and keys for testing | `internal/cryptogen` |
+| `cryptogen` | Generates certificates and keys for testing | `cmd/cryptogen`, `internal/cryptogen` |
 | `discover` | Queries service discovery | `discovery/cmd` |
 | `ledgerutil` | Compares snapshots and checks ledgers | `internal/ledgerutil` |
 

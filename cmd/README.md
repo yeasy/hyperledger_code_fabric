@@ -11,7 +11,7 @@
 | `osnadmin` | 管理排序节点的通道 | `internal/osnadmin` |
 | `configtxgen` | 生成通道的创世区块 | `internal/configtxgen` |
 | `configtxlator` | 转换配置格式，计算配置更新 | `internal/configtxlator` |
-| `cryptogen` | 生成测试用的证书和密钥 | `internal/cryptogen` |
+| `cryptogen` | 生成测试用的证书和密钥 | `cmd/cryptogen`、`internal/cryptogen` |
 | `discover` | 查询服务发现信息 | `discovery/cmd` |
 | `ledgerutil` | 比较快照，检查账本 | `internal/ledgerutil` |
 
