@@ -98,7 +98,7 @@ Peer 启动时，`internal/peer/node/start.go` 用 `core/handlers/auth/auth.go#C
 
 ### 与早期版本的差异
 
-* **v2.5：** 以 v2.5.17 为例，背书主流程与 v3.1.5 相同，但没有 `TimeWindowCheck` 过滤器，仍可通过 `lscc` 部署链码。
+* **v2.5：** 以 v2.5.17 为例，背书主流程与 v3.1.5 相同，但没有 `TimeWindowCheck` 过滤器，未启用 `V2_0` 或更高应用能力的通道仍可通过 `lscc` 部署链码。
 * **v1.4：**
     * 链码定义只来自 `lscc`，没有 `_lifecycle`；
     * 检查提案时，会拒绝不允许外部调用的系统链码；

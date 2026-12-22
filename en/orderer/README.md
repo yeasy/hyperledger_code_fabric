@@ -16,7 +16,7 @@ The `orderer` directory implements the orderer, which receives transactions, det
 | `orderer/common/channelparticipation` | The HTTP interface for joining and removing channels | [Creating a channel](../process/channel_create.md) |
 | `orderer/common/follower` | Followers, which synchronize blocks without taking part in consensus | [Creating a channel](../process/channel_create.md) |
 | `orderer/common/cluster` | Communication between orderers | [Startup](../process/orderer_start.md) |
-| `orderer/common/throttle` | Limits the request rate of clients | [Broadcast calls](../process/orderer_broadcast.md) |
+| `orderer/common/throttle` | Limits the request rate of clients | [Startup](../process/orderer_start.md) |
 
 ### Consensus
 

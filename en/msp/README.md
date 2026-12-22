@@ -20,7 +20,7 @@ A Membership Service Provider (MSP) decides whether an identity is valid, which 
 * **bccsp:** based on X.509 certificates. This is the default type, implemented in `msp/mspimpl.go`.
 * **idemix:** based on zero-knowledge proofs, which can hide the identity of a transactor. `msp/idemix.go` wraps an external idemix library.
 
-The channel capabilities determine the MSP version. With the `V3_0` capability, Ed25519 certificates are supported.
+The channel capabilities determine the MSP version. With the `V3_0` capability, Ed25519 certificates are supported, but the channel can no longer use MSPs of the idemix type.
 
 ### Validating an Identity
 

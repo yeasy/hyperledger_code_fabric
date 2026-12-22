@@ -34,7 +34,7 @@ After the checks described in [How a Peer Endorses a Proposal](peer_endorse.md),
 1. `core/ledger/ledgermgmt/ledger_mgmt.go#LedgerMgr.CreateLedger()` creates the ledger and commits the genesis block.
 2. `createChannel()` creates the policy manager, MSPs, transaction validator and transient store from the channel configuration.
 3. `gossip/service/gossip_service.go#GossipService.InitializeChannel()` starts state synchronization, private data handling and block delivery for the channel. If this peer is responsible for pulling blocks, it connects to the ordering service.
-4. `initChannel()` initializes the system chaincodes for the channel.
+4. `initChannel()` loads the chaincode definitions of the channel and subscribes to later updates. The system chaincodes were already deployed when the peer started.
 
 A successful command only means that the channel exists on the peer. The peer still has to pull and [commit the existing blocks](peer_commit.md) before it can endorse normally. Check the current height with `peer channel getinfo -c mychannel`.
 
@@ -50,7 +50,7 @@ Processing a channel from its genesis block takes a long time if it has many blo
 peer channel joinbysnapshot --snapshotpath <snapshot directory>
 ```
 
-This maps to the `JoinChainBySnapshot` operation of `cscc`, which calls `core/peer/peer.go#Peer.CreateChannelFromSnapshot()`. The command returns at once and the peer imports the snapshot in the background. Check progress with `peer channel joinbysnapshotstatus`.
+This maps to the `JoinChainBySnapshot` operation of `cscc`, which calls `core/peer/peer.go#Peer.CreateChannelFromSnapshot()`. The command returns at once and the peer imports the snapshot in the background. `peer channel joinbysnapshotstatus` shows whether the import is still running, but not its result. When it ends, run `peer channel list` to confirm that the peer has joined. If the import failed, the peer log gives the reason.
 
 This method has some limits:
 

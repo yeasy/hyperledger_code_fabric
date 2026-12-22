@@ -98,6 +98,6 @@ Startup must finish within `chaincode.startuptimeout`, which is 300 seconds in t
 ### Differences from Earlier Versions
 
 * **v2.5:** The startup process is the same, but `READY` carries no batch settings.
-* **v1.4:** The peer can only start application chaincode through Docker. External builders and external chaincode services are not supported.
+* **v1.4:** Except in development mode, application chaincode can only be started by the peer through Docker. External builders and external chaincode services are not supported.
 
 For the full v1.4 analysis, see the [`v1.4` branch](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/en/process/chaincode_start.md).

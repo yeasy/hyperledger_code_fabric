@@ -57,11 +57,11 @@ To add a consenter to an existing channel, update the channel configuration firs
 
 A successful join returns HTTP status 201 and the channel information:
 
-* `consensusRelation` is the role: `consenter` or `follower`.
+* `consensusRelation` is the role: `consenter` or `follower`. A consenter that joins with a later config block is shown as `consenter` even while it is still pulling blocks.
 * `status` is the state: `active` for normal operation, or `onboarding` while the node pulls existing blocks.
 * `height` is the local block height.
 
-`osnadmin channel list` shows the same information later. **`active` does not mean that the cluster can create blocks.** Enough consenters must join first: more than half with Raft, or a quorum with SmartBFT.
+`osnadmin channel list --channelID mychannel` shows the same information later. Without `--channelID`, the command only lists the channels. **`active` does not mean that the cluster can create blocks.** Enough consenters must join first: more than half with Raft, or a quorum with SmartBFT.
 
 `osnadmin channel remove` removes a channel and deletes its ledger from the node. Since v3.1.2, `osnadmin` also supports `update` and `fetch`, which submit config updates and download blocks.
 

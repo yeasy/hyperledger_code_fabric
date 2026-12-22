@@ -8,7 +8,7 @@ Invoking chaincode creates a transaction that is endorsed, ordered and committed
 
 ### Invoking Through the Gateway
 
-The Gateway is a gRPC service on the peer. `peer.gateway.enabled` controls it, and it is enabled by default. Applications use the `fabric-gateway` client library and need to connect to only one trusted peer.
+The Gateway is a gRPC service on the peer. `peer.gateway.enabled` controls it, and it is enabled by default. It also requires service discovery (`peer.discovery.enabled`). Applications use the `fabric-gateway` client library and need to connect to only one trusted peer.
 
 ![Invoking chaincode through the Gateway](_images/gateway_invoke.svg)
 

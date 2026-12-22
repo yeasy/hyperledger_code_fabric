@@ -28,6 +28,6 @@ The `common` directory contains code shared by peers and orderers. Channel confi
 
 `common/crypto` checks certificate expiration and generates random numbers. `common/fabhttp` provides the HTTP server for the operations interface. `common/viperutil` reads configuration files.
 
-Logging (flogging) and metrics have moved to `fabric-lib-go`. The tools that used to be in `common` have moved to [`internal`](../cmd/README.md).
+Logging (flogging) and metrics have moved to `fabric-lib-go`. `configtxgen`, `configtxlator` and `cryptogen`, which used to be in `common`, have moved to [`internal`](../cmd/README.md).
 
 For Fabric 1.4 and earlier, see the [appendix](../legacy/README.md).

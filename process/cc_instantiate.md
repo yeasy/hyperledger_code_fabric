@@ -43,7 +43,7 @@ Peer 上的 `core/chaincode/lifecycle/lifecycle.go#ExternalFunctions.ApproveChai
 peer lifecycle chaincode checkcommitreadiness --channelID mychannel --name basic --version 1.0 --sequence 1
 ```
 
-`ExternalFunctions.CheckCommitReadiness()` 计算给定定义的哈希，与各组织私有数据集合中的哈希比较，返回每个组织是否已批准**相同的定义**。如果某个组织的结果为 false，通常是参数不一致，应逐项核对。
+`ExternalFunctions.CheckCommitReadiness()` 计算给定定义的哈希，与各组织私有数据集合中的哈希比较，返回每个组织是否已批准**相同的定义**。如果某个组织的结果为 false，表示它尚未批准该序号的定义，或者批准的参数不一致。加上 `--inspect` 参数可以查看不一致的项。
 
 ### 提交
 
@@ -67,7 +67,7 @@ peer lifecycle chaincode commit --channelID mychannel --name basic --version 1.0
 
 尚未批准的组织不能为该链码背书，但它的 Peer 仍会验证并提交相关交易。该组织可以在定义提交后补充批准。
 
-要求初始化的链码，还需要执行一次带 `--isInit` 的调用，才能处理其他交易。
+要求初始化的链码，每个新版本都需要先执行一次带 `--isInit` 的调用，才能处理其他交易。
 
 ### 升级
 
@@ -76,12 +76,12 @@ peer lifecycle chaincode commit --channelID mychannel --name basic --version 1.0
 * **修改代码：** 先安装新的链码包，再使用新的版本号；
 * **只修改背书策略或私有数据集合：** 不需要重新安装。
 
-更新后，如果旧链码包不再被任何通道使用，Peer 会将它停止。
+更新后，如果旧链码包不再被任何通道使用，Peer 会将它停止。外部链码服务不由 Peer 启动，需要自行停止。
 
 ### 与早期版本的差异
 
 * **v2.5：** 过程相同。通道没有启用 `V2_0` 应用能力时，仍使用 `peer chaincode instantiate`。
-* **v1.4：** 由一个组织执行实例化，背书满足实例化策略即可，不需要其他组织批准。
+* **v1.4：** 由一个组织执行实例化，提交者的身份满足实例化策略即可，默认为通道内任一组织的管理员，不需要其他组织批准。
 
 **旧生命周期从 v3.0 起已移除。** 把 Peer 升级到 v3.x 之前，应先在所有通道启用 `V2_0` 或 `V2_5` 应用能力，并用新生命周期重新部署全部链码。
 

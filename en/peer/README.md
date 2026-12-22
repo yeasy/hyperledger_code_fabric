@@ -50,4 +50,6 @@ Stop the node before running these commands:
 * `peer node unjoin` leaves a channel and deletes its data.
 * `peer node upgrade-dbs` upgrades the database format.
 
+`rebuild-dbs`, `rollback` and `reset` refuse to run if the peer joined any of its channels from a snapshot.
+
 For Fabric 1.4 and earlier, see the [appendix](../legacy/README.md).

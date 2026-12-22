@@ -98,7 +98,7 @@ A client can assemble a transaction only when the endorsing peers return identic
 
 ### Differences from Earlier Versions
 
-* **v2.5:** In v2.5.17, the main endorsement flow is the same as in v3.1.5, but there is no `TimeWindowCheck` filter, and chaincode can still be deployed through `lscc`.
+* **v2.5:** In v2.5.17, the main endorsement flow is the same as in v3.1.5, but there is no `TimeWindowCheck` filter, and channels without the `V2_0` or a later application capability can still deploy chaincode through `lscc`.
 * **v1.4:**
     * Chaincode definitions come only from `lscc`. There is no `_lifecycle`.
     * The proposal checks reject system chaincodes that do not allow external calls.

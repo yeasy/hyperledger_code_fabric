@@ -15,7 +15,7 @@ Peers and clients pull blocks through `Deliver`. `SeekInfo` in the request sets 
 * The timestamp must be within `General.Authentication.TimeWindow` of the node's clock. The sample value is 15 minutes.
 * With mutual TLS, the certificate hash in the header must match the client's TLS certificate. This stops anyone who intercepts the request from replaying it.
 
-The orderer then finds the channel and decodes `SeekInfo`. It rejects the request if the consensus module has failed, for example when a Raft cluster has no leader. Requests with `ErrorResponse` set to `BEST_EFFORT` are exempt and can still read existing blocks.
+The orderer then finds the channel and decodes `SeekInfo`. It rejects the request if the consensus module has failed, for example when a Raft cluster of three or more nodes has no leader. Requests with `ErrorResponse` set to `BEST_EFFORT` are exempt and can still read existing blocks.
 
 ### Checking Access
 
@@ -29,8 +29,8 @@ The orderer creates a ledger iterator from the start position in `SeekInfo` and 
 
 | Field | Values | Purpose |
 |---|---|---|
-| `Start`, `Stop` | `Oldest`, `Newest`, `Specified` | The range of blocks. Both are required |
-| `Behavior` | `BLOCK_UNTIL_READY`, `FAIL_IF_NOT_READY` | If a block does not exist, wait or return `NOT_FOUND` |
+| `Start`, `Stop` | `Oldest`, `Newest`, `Specified` | The range of blocks. Both are required. `Start` can also be `NextCommit`, which starts from the next block |
+| `Behavior` | `BLOCK_UNTIL_READY`, `FAIL_IF_NOT_READY` | If a block does not exist, wait or return `NOT_FOUND`. A start position beyond the next block always returns `NOT_FOUND` |
 | `ErrorResponse` | `STRICT`, `BEST_EFFORT` | If the consensus module fails, stop or continue |
 | `ContentType` | `BLOCK`, `HEADER_WITH_SIG` | Send full blocks, or only headers and metadata |
 

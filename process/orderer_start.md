@@ -33,7 +33,7 @@
 * `General.Cluster` 没有配置监听参数时，与客户端请求共用监听端口，这时必须启用 TLS；
 * 配置了监听参数时，`configureClusterListener()` 单独创建服务器。监听地址、端口、服务器证书和私钥这四项必须同时配置。
 
-随后，`common/crypto/expiration.go#TrackExpiration()` 检查各证书的有效期，在到期前记录警告日志。
+随后，`common/crypto/expiration.go#TrackExpiration()` 检查节点身份证书的有效期，启用 TLS 时还检查服务端和集群客户端的 TLS 证书，在到期前一周记录警告日志。
 
 ### 恢复通道
 
@@ -46,14 +46,14 @@
 
 1. `loadJoinBlocks()` 读取尚未处理完的加入请求。节点加入通道时，会先保存加入区块（join block），加入完成后再删除。中途停机后，可据此继续。
 2. `discoverLedgers()` 找出已有账本，清理没有加入区块的空账本。
-3. `initAppChannels()` 检查每个通道的配置区块。本节点在共识节点列表中时，创建 `ChainSupport`；否则创建跟随者。
+3. `initAppChannels()` 检查每个通道的配置区块。本节点在共识节点列表中时，创建 `ChainSupport`；否则创建跟随者。使用后续配置区块加入、尚未追上的共识节点，也先创建跟随者，追上后再切换为共识节点。
 4. `startChannels()` 启动全部通道。
 
 **这一步可以没有任何通道。** 首次启动的节点通常如此，之后再通过管理服务加入通道，见 [创建通道](channel_create.md)。
 
 ### 对外提供服务
 
-1. `newAdminServer()` 创建管理服务，注册通道参与 API（`/participation/v1/`），默认监听 `127.0.0.1:9443`。`osnadmin` 命令访问的就是该接口。
+1. `newAdminServer()` 创建管理服务，注册通道参与 API（`/participation/v1/`），示例配置中监听 `127.0.0.1:9443`。`osnadmin` 命令访问的就是该接口。
 2. `NewServer()` 创建处理 `Broadcast` 和 `Deliver` 请求的对象。
 3. 使用单独的集群监听端口时，启动集群服务器。
 4. `General.Throttling.Rate` 大于 0 时，启用 `ThrottlingAtomicBroadcast` 限流，按客户端和组织两个维度控制提交速率。限流依赖客户端证书，因此只对使用双向 TLS 的连接生效。

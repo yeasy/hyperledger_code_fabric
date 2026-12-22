@@ -13,7 +13,7 @@ The most common directories have moved as follows:
 | `bccsp` | `bccsp` in the `fabric-lib-go` repository |
 | `common/flogging`, `common/metrics` | `common` in the `fabric-lib-go` repository |
 | `common/localmsp` | Removed. The `msp` package provides signing identities directly |
-| `common/tools` | `internal` and `cmd` |
+| `common/tools` | `internal` and `cmd`. `protolator` moved to the `fabric-config` repository, and `idemixgen` was removed |
 | `core/chaincode/shim` | The `fabric-chaincode-go` repository |
 | `core/comm` | `internal/pkg/comm` |
 | `orderer/consensus/kafka` | Removed |

@@ -28,7 +28,7 @@ The `core` directory implements the main functions of the peer. With about 60,00
 * The history database, which records which transactions changed a key, but not the values
 * The private data store, which holds the private data that this organization may access
 
-The state and history databases can both be rebuilt from the block files.
+The state and history databases can both be rebuilt from the block files, except for channels joined from a snapshot, which lack the earlier blocks.
 
 ### Access Control
 

@@ -28,6 +28,6 @@
 
 `common/crypto` 检查证书有效期，生成随机数；`common/fabhttp` 提供运维接口使用的 HTTP 服务；`common/viperutil` 读取配置文件。
 
-日志（flogging）和监控（metrics）已移到 `fabric-lib-go`，原先位于 `common` 下的工具已移到 [`internal`](../cmd/README.md)。
+日志（flogging）和监控（metrics）已移到 `fabric-lib-go`，原先位于 `common` 下的 `configtxgen`、`configtxlator` 和 `cryptogen` 已移到 [`internal`](../cmd/README.md)。
 
 1.4 及更早版本的说明见 [附录](../legacy/README.md)。

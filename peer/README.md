@@ -50,4 +50,6 @@
 * `peer node unjoin`：退出通道，删除其数据；
 * `peer node upgrade-dbs`：升级数据库格式。
 
+只要节点上有一个通道是通过快照加入的，`rebuild-dbs`、`rollback` 和 `reset` 就会拒绝执行。
+
 1.4 及更早版本的说明见 [附录](../legacy/README.md)。

@@ -34,7 +34,7 @@ peer channel join -b mychannel.block
 1. `core/ledger/ledgermgmt/ledger_mgmt.go#LedgerMgr.CreateLedger()` 创建账本，提交创世区块。
 2. `createChannel()` 根据通道配置创建策略管理器、MSP、交易验证器和临时存储。
 3. `gossip/service/gossip_service.go#GossipService.InitializeChannel()` 启动该通道的状态同步、私有数据处理和区块接收。本节点负责拉取区块时，开始连接排序服务。
-4. `initChannel()` 初始化该通道的系统链码。
+4. `initChannel()` 载入该通道的链码定义，并订阅后续更新。系统链码在 Peer 启动时已统一部署。
 
 命令返回成功，只表示通道已创建。Peer 还要拉取并[提交已有的区块](peer_commit.md)，追上最新高度后才能正常背书。可以用 `peer channel getinfo -c mychannel` 查看当前高度。
 
@@ -50,7 +50,7 @@ peer channel join -b mychannel.block
 peer channel joinbysnapshot --snapshotpath <快照目录>
 ```
 
-对应 `cscc` 的 `JoinChainBySnapshot` 操作，由 `core/peer/peer.go#Peer.CreateChannelFromSnapshot()` 处理。该命令发出请求后立即返回，Peer 在后台导入，可以用 `peer channel joinbysnapshotstatus` 查看进度。
+对应 `cscc` 的 `JoinChainBySnapshot` 操作，由 `core/peer/peer.go#Peer.CreateChannelFromSnapshot()` 处理。该命令发出请求后立即返回，Peer 在后台导入，可以用 `peer channel joinbysnapshotstatus` 查看导入是否仍在进行。该命令不显示导入结果，结束后应使用 `peer channel list` 确认通道已加入，失败原因见 Peer 日志。
 
 这种方式有以下限制：
 

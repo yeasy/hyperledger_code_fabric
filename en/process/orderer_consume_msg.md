@@ -59,7 +59,7 @@ A log entry is committed once a majority of nodes has stored it. On each node, `
 * `WriteBlock()` writes normal blocks asynchronously. It waits for the previous block to finish, so only one block is being written at a time.
 * `WriteConfigBlock()` handles config blocks. It updates the channel configuration first and then writes the block synchronously.
 
-Before the write, `addBlockSignature()` signs the block with the identity of this node. The same block therefore has the same transactions and header on every node, but a different signature in its metadata.
+Before the write, `addBlockSignature()` signs the block with the identity of this node. Blocks pulled from other nodes already have a signature and are not signed again. The same block therefore has the same transactions and header on every node, but the signature in its metadata may differ.
 
 If a config block adds or removes a consenter, the leader also proposes a Raft membership change. It accepts messages again once the change is complete.
 
@@ -102,7 +102,7 @@ Each quorum includes the node's own message. **Every node verifies the block tha
 
 `BFTChain.Deliver()` stores the collected signatures in the block metadata and writes the block through `BlockWriter`. The block already has signatures, so `BlockWriter` does not add its own.
 
-When a peer receives the block, it checks the signatures against the `/Channel/Orderer/BlockValidation` policy. For SmartBFT channels, `common/policies/bft.go#EncodeBFTBlockVerificationPolicy()` generates this policy, which requires signatures from a quorum of consenters. In the sample configuration for Raft, one orderer signature is enough.
+When a peer receives the block, it checks the signatures against the `/Channel/Orderer/BlockValidation` policy. For SmartBFT channels, this policy requires signatures from a quorum of consenters. `configtxgen` calls `common/policies/bft.go#EncodeBFTBlockVerificationPolicy()` to write it when it generates the genesis block. A later config update that changes the consenters must include the matching new policy, or it is rejected. In the sample configuration for Raft, one orderer signature is enough.
 
 A lagging node pulls blocks through a synchronizer. `General.Cluster.ReplicationPolicy` defaults to `consensus`, which selects `BFTSynchronizer`. It pulls blocks from one node and checks block headers against the others, so that the first node cannot withhold blocks unnoticed.
 

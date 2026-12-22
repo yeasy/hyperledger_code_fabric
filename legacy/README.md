@@ -13,7 +13,7 @@ Fabric 从 2.0 起多次调整目录结构，许多文件已经移动、改名�
 | `bccsp` | `fabric-lib-go` 仓库的 `bccsp` |
 | `common/flogging`、`common/metrics` | `fabric-lib-go` 仓库的 `common` |
 | `common/localmsp` | 已移除，由 `msp` 直接提供签名身份 |
-| `common/tools` | `internal` 和 `cmd` |
+| `common/tools` | `internal` 和 `cmd`；`protolator` 移到 `fabric-config` 仓库，`idemixgen` 已移除 |
 | `core/chaincode/shim` | `fabric-chaincode-go` 仓库 |
 | `core/comm` | `internal/pkg/comm` |
 | `orderer/consensus/kafka` | 已移除 |

@@ -75,7 +75,7 @@ After any status other than `SUCCESS`, the orderer closes the stream and the cli
 
 ### Differences from Earlier Versions
 
-* **v2.5:** An orderer with a system channel forwards a message for an unknown channel to the system channel, which treats it as a request to create a channel.
+* **v2.5:** An orderer with a system channel forwards a message for an unknown channel to the system channel. A config update is treated as a request to create a channel, and a normal message is rejected with `NOT_FOUND`.
 * **v1.4:** Channels can only be created by submitting a transaction to the system channel through `Broadcast`.
 
 For the full v1.4 analysis, see the [`v1.4` branch](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/en/process/orderer_broadcast.md).

@@ -15,7 +15,7 @@ Peer 和客户端通过 `Deliver` 接口拉取区块。请求中的 `SeekInfo` �
 * 时间戳与节点时间的偏差不超过 `General.Authentication.TimeWindow`，示例值为 15 分钟；
 * 启用双向 TLS 时，通道头中的证书哈希与客户端的 TLS 证书一致，防止他人截取请求后重放。
 
-随后，节点查找通道并解析 `SeekInfo`。共识模块异常时拒绝请求，例如 Raft 集群没有领导者；`ErrorResponse` 设为 `BEST_EFFORT` 的请求不受此限制，可以继续读取已有的区块。
+随后，节点查找通道并解析 `SeekInfo`。共识模块异常时拒绝请求，例如 3 个及以上节点的 Raft 集群没有领导者；`ErrorResponse` 设为 `BEST_EFFORT` 的请求不受此限制，可以继续读取已有的区块。
 
 ### 检查权限
 
@@ -29,8 +29,8 @@ Peer 和客户端通过 `Deliver` 接口拉取区块。请求中的 `SeekInfo` �
 
 | 字段 | 可选值 | 作用 |
 |---|---|---|
-| `Start`、`Stop` | `Oldest`、`Newest`、`Specified` | 区块范围，两者都必须指定 |
-| `Behavior` | `BLOCK_UNTIL_READY`、`FAIL_IF_NOT_READY` | 区块不存在时，等待或返回 `NOT_FOUND` |
+| `Start`、`Stop` | `Oldest`、`Newest`、`Specified` | 区块范围，两者都必须指定。`Start` 还可以设为 `NextCommit`，从下一个区块开始 |
+| `Behavior` | `BLOCK_UNTIL_READY`、`FAIL_IF_NOT_READY` | 区块不存在时，等待或返回 `NOT_FOUND`。起始位置超过下一个区块时，始终返回 `NOT_FOUND` |
 | `ErrorResponse` | `STRICT`、`BEST_EFFORT` | 共识模块异常时，中止或继续发送 |
 | `ContentType` | `BLOCK`、`HEADER_WITH_SIG` | 发送完整区块，或只发送区块头和元数据 |
 

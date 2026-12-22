@@ -16,7 +16,7 @@
 | `orderer/common/channelparticipation` | 加入和移除通道的 HTTP 接口 | [创建通道](../process/channel_create.md) |
 | `orderer/common/follower` | 跟随者，只同步区块，不参与共识 | [创建通道](../process/channel_create.md) |
 | `orderer/common/cluster` | 排序节点之间的通信 | [启动过程](../process/orderer_start.md) |
-| `orderer/common/throttle` | 限制客户端的请求速率 | [Broadcast 调用](../process/orderer_broadcast.md) |
+| `orderer/common/throttle` | 限制客户端的请求速率 | [启动过程](../process/orderer_start.md) |
 
 ### 共识
 

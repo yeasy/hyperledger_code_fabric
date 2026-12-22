@@ -43,7 +43,7 @@ An organization that does not intend to run the chaincode can approve without a 
 peer lifecycle chaincode checkcommitreadiness --channelID mychannel --name basic --version 1.0 --sequence 1
 ```
 
-`ExternalFunctions.CheckCommitReadiness()` hashes the given definition, compares it with the hashes in each organization's collection, and reports whether each organization has approved **the same definition**. If the result for an organization is false, the usual cause is a parameter mismatch, so compare the parameters one by one.
+`ExternalFunctions.CheckCommitReadiness()` hashes the given definition, compares it with the hashes in each organization's collection, and reports whether each organization has approved **the same definition**. If the result for an organization is false, it has not approved a definition with this sequence number yet, or it approved different parameters. Add `--inspect` to see which items differ.
 
 ### Committing
 
@@ -67,7 +67,7 @@ After the block is committed, `core/chaincode/lifecycle/cache.go#Cache.HandleSta
 
 An organization that has not approved cannot endorse for the chaincode, but its peers still validate and commit the related transactions. It can approve after the definition has been committed.
 
-If the chaincode requires initialization, call it once with `--isInit` before any other transaction.
+If the chaincode requires initialization, call each new version once with `--isInit` before any other transaction.
 
 ### Upgrading
 
@@ -76,12 +76,12 @@ To update a chaincode, approve and commit again with a new sequence number:
 * **To change the code**, install the new package first and use a new version.
 * **To change only the endorsement policy or the private data collections**, you do not need to install anything.
 
-After the update, a peer stops the old package if no channel uses it any more.
+After the update, a peer stops the old package if no channel uses it any more. The peer does not start external chaincode services, so you have to stop those yourself.
 
 ### Differences from Earlier Versions
 
 * **v2.5:** The process is the same. Channels without the `V2_0` application capability still use `peer chaincode instantiate`.
-* **v1.4:** One organization instantiates the chaincode. The endorsement only has to satisfy the instantiation policy, and other organizations do not need to approve.
+* **v1.4:** One organization instantiates the chaincode. The identity of the submitter only has to satisfy the instantiation policy, which by default allows an admin of any organization on the channel. Other organizations do not need to approve.
 
 **The old lifecycle was removed in v3.0.** Before upgrading peers to v3.x, enable the `V2_0` or `V2_5` application capability on every channel and redeploy all chaincode with the new lifecycle.
 

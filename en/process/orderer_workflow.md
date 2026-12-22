@@ -34,7 +34,7 @@ Consensus modules are plugins that implement the `orderer/consensus/consensus.go
 | Source directory | `orderer/consensus/etcdraft` | `orderer/consensus/smartbft` |
 | Faults tolerated | Crashes | Crashes and malicious behavior |
 | Faulty nodes tolerated | Fewer than half | Fewer than one third |
-| Signatures on a block | The node that wrote the block | A quorum of nodes |
+| Signatures on a block | One orderer | A quorum of nodes |
 | Channel capability | No special requirement | `V3_0` |
 
 ### The Path of a Transaction

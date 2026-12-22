@@ -57,11 +57,11 @@ osnadmin channel join --channelID mychannel --config-block mychannel.block -o or
 
 加入成功后返回 HTTP 状态码 201 和通道信息，其中：
 
-* `consensusRelation` 表示角色：`consenter` 为共识节点，`follower` 为跟随者；
+* `consensusRelation` 表示角色：`consenter` 为共识节点，`follower` 为跟随者。使用后续配置区块加入的共识节点，在拉取区块期间也显示为 `consenter`；
 * `status` 表示状态：`active` 为正常运行，`onboarding` 为正在拉取已有区块；
 * `height` 表示本地区块高度。
 
-之后可以用 `osnadmin channel list` 查询。**`active` 不代表集群已能出块**，还需要加入足够多的共识节点：Raft 要求超过半数，SmartBFT 要求达到法定数量。
+之后可以用 `osnadmin channel list --channelID mychannel` 查询。不指定 `--channelID` 时，只列出通道名称。**`active` 不代表集群已能出块**，还需要加入足够多的共识节点：Raft 要求超过半数，SmartBFT 要求达到法定数量。
 
 `osnadmin channel remove` 用于移除通道，会删除本节点上该通道的账本。从 v3.1.2 起，`osnadmin` 还支持 `update` 和 `fetch`，分别用于提交配置更新和下载区块。
 

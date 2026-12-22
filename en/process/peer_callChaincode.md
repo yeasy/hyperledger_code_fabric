@@ -16,7 +16,7 @@ The call passes through these functions:
 
 The transaction context (`TransactionContext`) holds the transaction simulator, the history query executor and the proposal. It is identified by the channel ID and transaction ID, so one chaincode connection can process several transactions at the same time.
 
-The message type is normally `TRANSACTION`, which calls `Invoke()` in the chaincode. If the chaincode definition requires initialization, the first call must specify `--isInit`. Its message type is `INIT`, which calls `Init()`.
+The message type is normally `TRANSACTION`, which calls `Invoke()` in the chaincode. If the chaincode definition requires initialization, the first call to each new version must specify `--isInit`. Its message type is `INIT`, which calls `Init()`.
 
 ### Handling Chaincode Requests
 
@@ -52,7 +52,7 @@ Keep these points in mind:
 | Writes | Part of the current transaction | **Discarded** |
 | Reads | Versions are checked at commit | Not checked at commit |
 
-On the same channel, if the called chaincode writes data, the transaction must also satisfy the endorsement policy of that chaincode. The endorsing peers must have it installed too.
+On the same channel, if the called chaincode writes data, the transaction must also satisfy the endorsement policy of that chaincode. On the same channel or across channels, the endorsing peers must have the called chaincode installed. For a call to another channel, they must also have joined that channel.
 
 Calls across channels are only suitable for queries.
 

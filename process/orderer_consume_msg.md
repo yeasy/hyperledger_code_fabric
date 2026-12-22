@@ -59,7 +59,7 @@ Raft 模块基于 etcd 的 Raft 库实现。每个通道运行一个独立的 Ra
 * 普通区块由 `WriteBlock()` 异步写入。它会等待上一个区块写完，因此同时最多有一个区块正在写入。
 * 配置区块由 `WriteConfigBlock()` 处理，先更新通道配置，再同步写入。
 
-写入前，`addBlockSignature()` 用本节点的身份对区块签名。因此，各节点账本中同一区块的交易和区块头相同，元数据中的签名不同。
+写入前，`addBlockSignature()` 用本节点的身份对区块签名。从其他节点拉取的区块已有签名，不再重新签名。因此，各节点账本中同一区块的交易和区块头相同，元数据中的签名可能不同。
 
 如果配置区块增加或移除了共识节点，领导者还会提议 Raft 成员变更。变更完成后，才继续接收消息。
 
@@ -102,7 +102,7 @@ SmartBFT 库支持定期轮换领导者，但 Fabric v3.1.5 要求关闭该功�
 
 `BFTChain.Deliver()` 把收集到的签名写入区块元数据，再通过 `BlockWriter` 写入账本。区块已带有签名，`BlockWriter` 不再添加本节点的签名。
 
-Peer 收到区块后，根据 `/Channel/Orderer/BlockValidation` 策略检查签名。SmartBFT 通道的策略由 `common/policies/bft.go#EncodeBFTBlockVerificationPolicy()` 生成，要求法定数量的共识节点签名。在 Raft 通道的示例配置中，只需要一个排序节点签名。
+Peer 收到区块后，根据 `/Channel/Orderer/BlockValidation` 策略检查签名。SmartBFT 通道的策略要求法定数量的共识节点签名，由 `configtxgen` 在生成创世区块时调用 `common/policies/bft.go#EncodeBFTBlockVerificationPolicy()` 写入。以后变更共识节点时，配置更新中必须包含相应的新策略，否则会被拒绝。在 Raft 通道的示例配置中，只需要一个排序节点签名。
 
 落后的节点通过同步器拉取区块。`General.Cluster.ReplicationPolicy` 默认为 `consensus`，使用 `BFTSynchronizer`：从一个节点拉取区块，同时向其他节点核对区块头，防止该节点扣留区块。
 

@@ -63,7 +63,7 @@ If the private data of many transactions is not distributed in time, block commi
 
 The current version includes writes by earlier valid transactions in the same block. Therefore, **if several transactions in a block read and update the same key, only the first is valid**. Spread frequently updated data over different keys.
 
-Rich query results are not checked again, so do not rely on them to detect concurrent changes.
+Rich queries are not executed again. For public state, the versions of the returned keys are still checked, but new keys that match the query are not detected. Results of rich queries on private data are not added to the read set and are not checked at all. A transaction that will be committed should therefore not depend on a rich query result being complete.
 
 #### Writing to Storage
 

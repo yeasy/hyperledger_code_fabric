@@ -75,7 +75,7 @@
 
 ### 与早期版本的差异
 
-* **v2.5：** 有系统通道的节点收到不存在的通道的消息时，会转给系统通道，作为创建通道的请求处理。
+* **v2.5：** 有系统通道的节点收到不存在的通道的消息时，会转给系统通道处理：配置更新视为创建通道的请求，普通消息返回 `NOT_FOUND`。
 * **v1.4：** 创建通道必须通过 `Broadcast` 提交给系统通道。
 
 v1.4 的完整分析见 [`v1.4` 分支](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/process/orderer_broadcast.md)。

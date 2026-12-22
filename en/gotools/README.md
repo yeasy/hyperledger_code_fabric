@@ -2,11 +2,13 @@
 
 > Source version: Fabric v3.1.5
 
-Fabric development needs several Go tools. `gotools.mk` in the root of the repository installs them, and `tools/go.mod` records their versions. Install all of them with:
+Fabric development needs several Go tools. `gotools.mk` in the root of the repository installs them, and `tools/go.mod` records most of their versions. The version of `staticcheck` is set in `gotools.mk`. Install a single tool by name:
 
 ```bash
-make gotools
+make gotool.ginkgo
 ```
+
+`make gotools` installs all of them. However, `gotools.mk` in v3.1.5 has no package path for `govulncheck`, so the command fails at that tool. Install it separately.
 
 | Tool | Purpose |
 |---|---|
@@ -15,5 +17,6 @@ make gotools
 | `ginkgo` | Runs the integration tests |
 | `gofumpt`, `goimports` | Format code |
 | `staticcheck`, `govulncheck` | Static analysis and known vulnerabilities |
+| `golint`, `misspell` | Check style and spelling |
 | `gocov`, `gocov-xml` | Measure test coverage |
 | `gendoc`, `swagger` | Generate documentation for metrics and HTTP interfaces |

@@ -8,7 +8,7 @@
 
 ### 通过 Gateway 调用
 
-Gateway 是 Peer 上的 gRPC 服务，由 `peer.gateway.enabled` 控制，默认启用。应用程序使用 `fabric-gateway` 客户端库，只需要连接一个可信的 Peer。
+Gateway 是 Peer 上的 gRPC 服务，由 `peer.gateway.enabled` 控制，默认启用，同时要求启用服务发现（`peer.discovery.enabled`）。应用程序使用 `fabric-gateway` 客户端库，只需要连接一个可信的 Peer。
 
 ![通过 Gateway 调用链码](_images/gateway_invoke.svg)
 

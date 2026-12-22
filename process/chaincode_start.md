@@ -98,6 +98,6 @@ func main() {
 ### 与早期版本的差异
 
 * **v2.5：** 启动过程相同，`READY` 消息中没有批量读写参数。
-* **v1.4：** 只能由 Peer 通过 Docker 启动用户链码，不支持外部构建器和外部链码服务。
+* **v1.4：** 除开发模式外，只能由 Peer 通过 Docker 启动用户链码，不支持外部构建器和外部链码服务。
 
 v1.4 的完整分析见 [`v1.4` 分支](https://github.com/yeasy/hyperledger_code_fabric/blob/v1.4/process/chaincode_start.md)。
