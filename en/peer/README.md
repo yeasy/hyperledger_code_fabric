@@ -19,7 +19,7 @@ Client commands use `InitCmdFactory()` to connect to peers and orderers, and the
 
 ### Starting the Node
 
-`internal/peer/node/start.go#serve()` implements `peer node start`. The main steps are:
+`internal/peer/node/start.go#serve()` implements `peer node start`. The main steps are listed below. For details, see [Peer Startup](../process/peer_start.md).
 
 1. Read the configuration and start logging and the operations service.
 2. Create the ledger manager and the gRPC server.

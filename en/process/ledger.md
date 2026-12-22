@@ -89,7 +89,7 @@ A block is written to several stores in turn, so a crash can leave them at diffe
 
 1. Compare the heights of the state and history databases with that of the block files.
 2. If a database is behind, read the missing blocks from the files and apply them again. Private data comes from the private data store.
-3. If a database is ahead of the block files, refuse to start and ask the operator to drop it. This usually means that the ledger was rolled back but the old database was not dropped.
+3. If a database is ahead of the block files, refuse to open the ledger and ask the operator to drop the database. This usually means that the ledger was rolled back but the old database was not dropped. The peer still starts, but the channel is not available.
 
 Rebuilding uses the same process. `peer node rebuild-dbs` deletes the stores that can be rebuilt, and the next start processes every block again. With many blocks, this takes a long time. The command refuses to run if any channel was joined from a snapshot, because the peer does not have the earlier blocks.
 

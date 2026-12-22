@@ -15,7 +15,7 @@ The main Fabric repository contains the peer, the orderer and their tools. Exclu
 | [common](common/README.md) | Code shared by peers and orderers: channel configuration, policies and block storage |
 | [msp](msp/README.md) | Verification of member identities |
 | `gossip` | Communication between peers: membership, state synchronization and [private data](process/gossip.md) |
-| `discovery` | Service discovery for peers, channel configuration and endorser combinations |
+| `discovery` | [Service discovery](process/discovery.md) for peers, channel configuration and endorser combinations |
 | [protoutil](protos/README.md) | Helpers that build and parse messages |
 | `ccaas_builder` | The builder for external chaincode services |
 | `integration` | Integration tests |

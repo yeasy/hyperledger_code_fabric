@@ -19,7 +19,7 @@
 
 ### 启动节点
 
-`peer node start` 由 `internal/peer/node/start.go#serve()` 实现，主要步骤如下：
+`peer node start` 由 `internal/peer/node/start.go#serve()` 实现，主要步骤如下，详见 [Peer 节点启动过程](../process/peer_start.md)：
 
 1. 读取配置，启动日志和运维服务。
 2. 创建账本管理器和 gRPC 服务。
