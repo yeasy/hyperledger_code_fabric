@@ -1,1 +1,0 @@
-## essentials.sh

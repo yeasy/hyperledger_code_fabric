@@ -1,1 +1,0 @@
-### setlogspec.go

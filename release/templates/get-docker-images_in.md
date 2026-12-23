@@ -1,1 +1,0 @@
-### get-docker-images.in

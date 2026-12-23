@@ -1,1 +1,0 @@
-### handler_registry.go

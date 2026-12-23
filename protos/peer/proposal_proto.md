@@ -1,1 +1,0 @@
-### proposal.proto

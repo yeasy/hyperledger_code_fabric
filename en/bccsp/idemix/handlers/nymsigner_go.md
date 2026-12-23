@@ -1,1 +1,0 @@
-#### nymsigner.go

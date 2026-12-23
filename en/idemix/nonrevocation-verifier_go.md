@@ -1,1 +1,0 @@
-## nonrevocation-verifier.go

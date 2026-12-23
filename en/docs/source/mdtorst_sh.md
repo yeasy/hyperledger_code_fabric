@@ -1,1 +1,0 @@
-### mdtorst.sh

@@ -1,1 +1,0 @@
-### getlogspec.go

@@ -1,1 +1,0 @@
-### gossip_impl.go

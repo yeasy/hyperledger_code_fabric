@@ -1,1 +1,0 @@
-### attrmgr.go

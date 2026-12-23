@@ -1,1 +1,0 @@
-#### statically_opaque.go

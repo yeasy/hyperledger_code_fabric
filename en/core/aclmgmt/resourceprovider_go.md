@@ -1,1 +1,0 @@
-### resourceprovider.go
