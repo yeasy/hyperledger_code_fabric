@@ -54,3 +54,7 @@ Hyperledger Fabric 是面向企业的开源许可型区块链平台，由 Linux 
 * QQ 群  IV：364824846（可加）
 
 *本书结构由 [gitbook_gen](https://github.com/yeasy/code_snippet/blob/master/python/gitbook_gen.py) 维护*。
+
+## 许可证
+
+本书采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 许可证。书中引用的 Hyperledger Fabric 源码仍适用其原有的 [Apache 2.0](https://github.com/hyperledger/fabric/blob/main/LICENSE) 许可证。

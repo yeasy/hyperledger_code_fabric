@@ -54,3 +54,7 @@ For technical questions, [open an issue](https://github.com/yeasy/hyperledger_co
 * QQ group  IV: 364824846 (open)
 
 *The book uses [gitbook_gen](https://github.com/yeasy/code_snippet/blob/master/python/gitbook_gen.py) to maintain its structure.*
+
+## License
+
+This book is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The Hyperledger Fabric source code quoted in it remains under its original [Apache 2.0](https://github.com/hyperledger/fabric/blob/main/LICENSE) license.

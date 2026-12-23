@@ -25,7 +25,7 @@ $ git commit -am "Fix issue #1: change helo to hello"
 $ git push
 ```
 
-Finally, submit a pull request on GitHub.
+Finally, submit a pull request on GitHub. Contributions are published under the same license as the book, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
 Sync your repository with the upstream project from time to time.
 

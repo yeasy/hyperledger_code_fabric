@@ -25,7 +25,7 @@ $ git commit -am "Fix issue #1: change helo to hello"
 $ git push
 ```
 
-最后，在 GitHub 网站上提交 pull request。
+最后，在 GitHub 网站上提交 pull request。贡献的内容与本书采用同一许可证（[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)）发布。
 
 建议定期从本书仓库同步更新到自己的仓库。
 
