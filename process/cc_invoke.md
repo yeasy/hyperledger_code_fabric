@@ -41,8 +41,10 @@ Gateway 是 Peer 上的 gRPC 服务，由 `peer.gateway.enabled` 控制，默认
 
 ### 使用命令行调用
 
+[Go 示例链码](cc_install.md)的 `CreateAsset` 依次接收资产编号、颜色、尺寸、所有人和估值。资产编号必须尚未使用。
+
 ```bash
-peer chaincode invoke -C mychannel -n basic -c '{"Args":["CreateAsset","asset1"]}' -o orderer.example.com:7050 --peerAddresses peer0.org1.example.com:7051 --peerAddresses peer0.org2.example.com:9051 --waitForEvent
+peer chaincode invoke -C mychannel -n basic -c '{"Args":["CreateAsset","asset7","blue","5","Alice","300"]}' -o orderer.example.com:7050 --peerAddresses peer0.org1.example.com:7051 --peerAddresses peer0.org2.example.com:9051 --waitForEvent
 ```
 
 `internal/peer/chaincode/common.go#ChaincodeInvokeOrQuery()` 完成以下步骤：

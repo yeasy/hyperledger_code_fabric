@@ -62,7 +62,7 @@ The orderer then calls `Order()` for a normal message or `Configure()` for a con
 
 ### Returning the Result
 
-**`SUCCESS` only means that the consensus module accepted the message, not that the transaction is in a block.** A Raft follower returns `SUCCESS` once it has sent the message to the leader, without waiting for the outcome. The message can be lost if the leader fails or changes. Clients should listen for the commit event and submit again after a timeout. If the same transaction is ordered twice, peers mark the later copy as `DUPLICATE_TXID`.
+**`SUCCESS` only means that the consensus module accepted the message, not that the transaction is in a block.** A Raft follower returns `SUCCESS` once it has sent the message to the leader, without waiting for the outcome. The message can be lost if the leader fails or changes. Clients should listen for the commit event and submit again after a timeout. If both copies pass the preliminary checks in one block, peers [mark the second copy](peer_commit.md) as `DUPLICATE_TXID`.
 
 | Status | Cause |
 |---|---|

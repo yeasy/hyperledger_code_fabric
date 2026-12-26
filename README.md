@@ -16,7 +16,7 @@ Hyperledger Fabric 是面向企业的开源许可型区块链平台，由 Linux 
 
 分支按 Fabric 版本命名，标签 `0.3` 至 `0.6` 则是本书的版本号，见[修订记录](revision.md)。
 
-[在线阅读](https://baohua.ai/books/hyperledger_code_fabric/) · [English edition](https://baohua.ai/books/hyperledger_code_fabric/en/) · [全书目录](SUMMARY.md) · [下载全书 Markdown 和插图（ZIP）](https://github.com/yeasy/hyperledger_code_fabric/archive/refs/heads/master.zip)
+[在线阅读](https://baohua.ai/books/hyperledger_code_fabric/) · [English edition](https://baohua.ai/books/hyperledger_code_fabric/en/) · [全书目录（GitHub）](https://github.com/yeasy/hyperledger_code_fabric/blob/master/SUMMARY.md) · [下载全书 Markdown 和插图（ZIP）](https://github.com/yeasy/hyperledger_code_fabric/archive/refs/heads/master.zip)
 
 <img src="_images/cover.png" alt="《Hyperledger 源码分析之 Fabric》封面" width="210">
 

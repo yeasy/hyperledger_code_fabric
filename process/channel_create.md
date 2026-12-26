@@ -53,7 +53,15 @@ osnadmin channel join --channelID mychannel --config-block mychannel.block -o or
 | 后续的配置区块 | 是 | 先作为跟随者拉取已有区块，追上后切换为共识节点 |
 | 后续的配置区块 | 否 | 作为跟随者启动 |
 
-向已有通道增加共识节点时，先更新通道配置，再让新节点用最新的配置区块加入。
+### 增加 Raft 共识节点
+
+已有通道[增加节点](https://hyperledger-fabric.readthedocs.io/en/latest/raft_configuration.html)时，先让新节点追上区块，再把它加入共识节点列表。
+
+1. 确认新节点所属的组织已是通道的排序组织。否则，先把组织加入通道。
+2. 启动新节点，向它的管理地址执行 `osnadmin channel join`，使用最新的配置区块。确认角色为 `follower`，状态为 `active`，区块高度 `height` 已追上其他节点。
+3. 确认原有共识节点都正常，再[更新通道配置](config_update.md)，把新节点加入共识节点列表。检查 `consensusRelation` 是否变为 `consenter`，通道是否继续出块。
+
+共识节点从 3 个增加到 4 个，多数票就从 2 票变为 3 票。如果先改列表，在第 4 个节点追块期间，原有节点再停一个，就只剩 2 票，无法出块。
 
 ### 查看结果
 
@@ -63,7 +71,13 @@ osnadmin channel join --channelID mychannel --config-block mychannel.block -o or
 * `status` 表示状态：`active` 为正常运行，`onboarding` 为正在拉取已有区块；
 * `height` 表示本地区块高度。
 
-之后可以用 `osnadmin channel list --channelID mychannel` 查询。不指定 `--channelID` 时，只列出通道名称。**`active` 不代表集群已能出块**，还需要加入足够多的共识节点：Raft 要求超过半数，SmartBFT 要求达到法定数量。
+逐个查询排序节点，管理地址和 TLS 参数与该节点加入时相同。
+
+```bash
+osnadmin channel list --channelID mychannel -o orderer.example.com:9443 --ca-file ca.pem --client-cert client.pem --client-key client.key
+```
+
+不指定 `--channelID` 时，只列出通道名称。**`active` 不代表集群已能出块**，还需要加入足够多的共识节点。Raft 要求超过半数，SmartBFT 要求达到法定数量。
 
 `osnadmin channel remove` 用于移除通道，会删除本节点上该通道的账本。从 v3.1.2 起，`osnadmin` 还支持 `update` 和 `fetch`，分别用于提交配置更新和下载区块。
 

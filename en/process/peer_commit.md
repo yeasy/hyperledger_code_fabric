@@ -33,7 +33,7 @@ The validator checks the transactions in a block in parallel. `peer.validatorPoo
 
 The validation plugin named in the chaincode definition checks the endorsements. The default is `vscc`, implemented by `core/handlers/validation/builtin/default_validation.go#DefaultValidation.Validate()`. It also checks key-level endorsement policies and the endorsement policies of private data collections.
 
-After all these checks, if several transactions in the block share an ID, only the first is kept as valid. The results go into `TRANSACTIONS_FILTER` in the block metadata, with one validation code per transaction.
+The validator fills `txidArray` only for transactions that passed these checks. For each ID it keeps the first such transaction for further checks and marks later matches `DUPLICATE_TXID`. It writes one validation code per transaction to `TRANSACTIONS_FILTER` in the block metadata.
 
 A config transaction that passes takes effect on the channel immediately.
 
@@ -61,7 +61,7 @@ If the private data of many transactions is not distributed in time, block commi
 * `validateRangeQueries()` runs range queries again. A changed result is marked `PHANTOM_READ_CONFLICT`.
 * `validateNsHashedReadSets()` checks reads of private data.
 
-The current version includes writes by earlier valid transactions in the same block. Therefore, **if several transactions in a block read and update the same key, only the first is valid**. Spread frequently updated data over different keys.
+If several transactions in a block read and update the same key, **at most one can pass**. Only earlier valid writes count. Suppose the current version is 2. The first transaction read version 1, so it fails the check. The second read version 2 and may still pass.
 
 Rich queries are not executed again. The versions of the returned keys are still checked, but new keys that match the query are not detected, so a transaction that will be committed should not depend on a rich query result being complete. The results of range queries and rich queries on private data are not added to the read set. These queries only work in read-only transactions and return an error if the same transaction also writes.
 

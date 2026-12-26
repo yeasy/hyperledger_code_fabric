@@ -2,7 +2,7 @@
 
 This book traces transactions through Hyperledger Fabric, from the client’s first proposal to the peer’s final update to the ledger.
 
-**[Read online](https://baohua.ai/books/hyperledger_code_fabric/en/)** · [Chinese edition](https://baohua.ai/books/hyperledger_code_fabric/) · [Download the Markdown and illustrations (ZIP)](https://github.com/yeasy/hyperledger_code_fabric/archive/refs/heads/master.zip)
+**[Read online](https://baohua.ai/books/hyperledger_code_fabric/en/)** · [Chinese edition](https://baohua.ai/books/hyperledger_code_fabric/) · [Contents on GitHub](https://github.com/yeasy/hyperledger_code_fabric/blob/master/en/SUMMARY.md) · [Download the Markdown and illustrations (ZIP)](https://github.com/yeasy/hyperledger_code_fabric/archive/refs/heads/master.zip)
 
 <img src="cover.png" alt="Cover of Hyperledger Fabric Source Code Analysis" width="210">
 

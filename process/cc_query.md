@@ -15,7 +15,7 @@
 ### 使用命令行查询
 
 ```bash
-peer chaincode query -C mychannel -n basic -c '{"Args":["ReadAsset","asset1"]}'
+peer chaincode query -C mychannel -n basic -c '{"Args":["ReadAsset","asset7"]}'
 ```
 
 `internal/peer/chaincode/query.go` 与调用命令使用同一个函数 `ChaincodeInvokeOrQuery()`，参数 `invoke` 为 false 时，不组装和提交交易。该命令只能连接一个 Peer。

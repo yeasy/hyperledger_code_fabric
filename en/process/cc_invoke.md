@@ -41,8 +41,10 @@ The client calls `internal/pkg/gateway/commitstatus.go#Server.CommitStatus()`, w
 
 ### Invoking from the Command Line
 
+The [Go sample](cc_install.md) takes an asset ID, color, size, owner and appraised value. Use an ID that does not yet exist.
+
 ```bash
-peer chaincode invoke -C mychannel -n basic -c '{"Args":["CreateAsset","asset1"]}' -o orderer.example.com:7050 --peerAddresses peer0.org1.example.com:7051 --peerAddresses peer0.org2.example.com:9051 --waitForEvent
+peer chaincode invoke -C mychannel -n basic -c '{"Args":["CreateAsset","asset7","blue","5","Alice","300"]}' -o orderer.example.com:7050 --peerAddresses peer0.org1.example.com:7051 --peerAddresses peer0.org2.example.com:9051 --waitForEvent
 ```
 
 `internal/peer/chaincode/common.go#ChaincodeInvokeOrQuery()` performs these steps:

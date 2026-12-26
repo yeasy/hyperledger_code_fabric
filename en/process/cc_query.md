@@ -15,7 +15,7 @@ The client signs a proposal and calls `internal/pkg/gateway/evaluate.go#Server.E
 ### Querying from the Command Line
 
 ```bash
-peer chaincode query -C mychannel -n basic -c '{"Args":["ReadAsset","asset1"]}'
+peer chaincode query -C mychannel -n basic -c '{"Args":["ReadAsset","asset7"]}'
 ```
 
 `internal/peer/chaincode/query.go` uses the same function as the invoke command, `ChaincodeInvokeOrQuery()`. When its `invoke` parameter is false, it does not assemble or submit a transaction. The command can connect to only one peer.

@@ -53,7 +53,15 @@ The admin service has its own listener, separate from the gRPC service for trans
 | A later config block | Yes | The node starts as a follower, pulls the existing blocks and then becomes a consenter |
 | A later config block | No | The node starts as a follower |
 
-To add a consenter to an existing channel, update the channel configuration first. Then join the new node with the latest config block.
+### Adding a Raft Consenter
+
+When [adding a node to an existing channel](https://hyperledger-fabric.readthedocs.io/en/latest/raft_configuration.html), keep it out of the consenter list until it has caught up.
+
+1. Check that the new node’s organization is an orderer organization on the channel. If necessary, add the organization first.
+2. Start the node. Run `osnadmin channel join` against its admin endpoint with the latest config block. Check that its role is `follower`, its status is `active` and its `height` has caught up with the other nodes.
+3. Check that all the existing consenters are healthy, then [update the channel configuration](config_update.md) to add the new node to the consenter list. Verify that `consensusRelation` changes to `consenter` and that the channel continues to produce blocks.
+
+Expanding from three to four consenters raises the quorum from two to three. If the fourth node is still catching up when the list changes and one of the original nodes goes offline, only two can vote.
 
 ### Checking the Result
 
@@ -63,7 +71,13 @@ A successful join returns HTTP status 201 and the channel information:
 * `status` is the state: `active` for normal operation, or `onboarding` while the node pulls existing blocks.
 * `height` is the local block height.
 
-`osnadmin channel list --channelID mychannel` shows the same information later. Without `--channelID`, the command only lists the channels. **`active` does not mean that the cluster can create blocks.** Enough consenters must join first: more than half with Raft, or a quorum with SmartBFT.
+Query each node separately. Use the same admin endpoint and TLS options as for `join`.
+
+```bash
+osnadmin channel list --channelID mychannel -o orderer.example.com:9443 --ca-file ca.pem --client-cert client.pem --client-key client.key
+```
+
+Without `--channelID`, the command only lists the channels. **An `active` node alone does not mean the channel can produce blocks.** Raft needs a majority of consenters and SmartBFT needs a quorum.
 
 `osnadmin channel remove` removes a channel and deletes its ledger from the node. Since v3.1.2, `osnadmin` also supports `update` and `fetch`, which submit config updates and download blocks.
 

@@ -12,8 +12,10 @@ This chapter covers the first two steps. For the other two, see [Approving and C
 
 ### Packaging
 
+The examples use [the Go implementation of asset-transfer-basic](https://github.com/hyperledger/fabric-samples/tree/main/asset-transfer-basic/chaincode-go) in `fabric-samples`. Run the command from the root of that repository.
+
 ```bash
-peer lifecycle chaincode package basic.tar.gz --path ./basic --lang golang --label basic_1.0
+peer lifecycle chaincode package basic.tar.gz --path ./asset-transfer-basic/chaincode-go --lang golang --label basic_1.0
 ```
 
 `internal/peer/lifecycle/chaincode/package.go#Packager.Package()` creates the package locally, without connecting to a peer. A package contains two files:
@@ -21,7 +23,7 @@ peer lifecycle chaincode package basic.tar.gz --path ./basic --lang golang --lab
 * `metadata.json`: the path, type and label of the chaincode
 * `code.tar.gz`: the chaincode source code
 
-For chaincode that runs as an external service, the package has no source code. `code.tar.gz` contains only `connection.json`, and the type is `ccaas`. You have to create such a package yourself.
+For an external chaincode service, create a package of type `ccaas` without the source code. With the built-in `ccaas_builder`, the smallest `code.tar.gz` contains just `connection.json`. Include `META-INF/statedb` alongside it when the chaincode needs [CouchDB indexes](ledger.md).
 
 The package ID consists of the label and the SHA-256 hash of the package, in the form `label:hash`. **Organizations can use different packages**, for example with different addresses for an external service.
 

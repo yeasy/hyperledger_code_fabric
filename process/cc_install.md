@@ -12,8 +12,10 @@
 
 ### 打包
 
+以下示例使用 `fabric-samples` 中的 [asset-transfer-basic Go 链码](https://github.com/hyperledger/fabric-samples/tree/main/asset-transfer-basic/chaincode-go)。在该仓库根目录下执行：
+
 ```bash
-peer lifecycle chaincode package basic.tar.gz --path ./basic --lang golang --label basic_1.0
+peer lifecycle chaincode package basic.tar.gz --path ./asset-transfer-basic/chaincode-go --lang golang --label basic_1.0
 ```
 
 `internal/peer/lifecycle/chaincode/package.go#Packager.Package()` 在本地生成链码包，不需要连接 Peer。链码包包含两个文件：
@@ -21,7 +23,7 @@ peer lifecycle chaincode package basic.tar.gz --path ./basic --lang golang --lab
 * `metadata.json`：链码的路径、类型和标签（label）；
 * `code.tar.gz`：链码源码。
 
-链码作为外部服务运行时，链码包中不含源码，`code.tar.gz` 中只有 `connection.json`，类型为 `ccaas`。这种链码包需要自行制作。
+链码作为外部服务运行时，需自行制作类型为 `ccaas` 的链码包，不含源码。使用内置的 `ccaas_builder` 时，最小的 `code.tar.gz` 只需包含 `connection.json`。需要 [CouchDB 索引](ledger.md)时，把 `META-INF/statedb` 目录一同打包。
 
 链码包的 ID 由标签和链码包的 SHA-256 哈希组成，格式为 `标签:哈希`。**各组织的链码包可以不同**，例如使用不同的外部服务地址。
 
