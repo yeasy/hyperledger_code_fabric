@@ -61,7 +61,7 @@ If the private data of many transactions is not distributed in time, block commi
 * `validateRangeQueries()` runs range queries again. A changed result is marked `PHANTOM_READ_CONFLICT`.
 * `validateNsHashedReadSets()` checks reads of private data.
 
-If several transactions in a block read and update the same key, **at most one can pass**. Only earlier valid writes count. Suppose the current version is 2. The first transaction read version 1, so it fails the check. The second read version 2 and may still pass.
+If several transactions in a block read and update the same key, **at most one can pass**. Once one passes, its writes join the pending update batch, and any later transaction that read the key is marked as a conflict, even if it read the current version. Only earlier valid writes count. Suppose the current version is 2. The first transaction read version 1, so it fails the check. The second read version 2 and may still pass.
 
 Rich queries are not executed again. The versions of the returned keys are still checked, but new keys that match the query are not detected, so a transaction that will be committed should not depend on a rich query result being complete. The results of range queries and rich queries on private data are not added to the read set. These queries only work in read-only transactions and return an error if the same transaction also writes.
 
