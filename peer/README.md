@@ -15,7 +15,7 @@
 | `peer snapshot` | 请求生成账本快照 |
 | `peer version` | 显示版本 |
 
-`peer channel` 和 `peer chaincode` 通过 `InitCmdFactory()` 创建到 Peer 和排序节点的连接。需要签名的客户端命令都读取本地 MSP 作为签名身份。因此，**命令以哪个身份执行，由 `core.yaml` 或环境变量中的 MSP 目录决定。**
+`peer channel` 和 `peer chaincode` 通过 `InitCmdFactory()` 建立子命令所需的连接。例如，`peer chaincode query` 只连接 Peer，`peer chaincode invoke` 还要连接排序节点。需要签名的客户端命令都读取本地 MSP 作为签名身份。因此，**命令以哪个身份执行，由 `core.yaml` 或环境变量中的 MSP 目录决定。**
 
 ### 启动节点
 

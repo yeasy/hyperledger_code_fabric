@@ -37,7 +37,9 @@ The client signs the transaction and calls `internal/pkg/gateway/submit.go#Serve
 
 The client calls `internal/pkg/gateway/commitstatus.go#Server.CommitStatus()`, which waits until the block with the transaction is committed. The result contains the validation code and the block number.
 
-`VALID` means that the transaction has updated the world state. Handle other results according to the [validation code](peer_commit.md#common-validation-codes). For `MVCC_READ_CONFLICT`, for example, you can repeat the whole process, which creates a new transaction.
+`VALID` means the transaction passed validation. The peer applies the write set to the world state. A transaction with an empty write set is recorded on the ledger without changing the world state.
+
+Handle other results according to the [validation code](peer_commit.md#common-validation-codes). For `MVCC_READ_CONFLICT`, for example, you can repeat the whole process, which creates a new transaction.
 
 ### Invoking from the Command Line
 

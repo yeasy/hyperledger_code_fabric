@@ -2,7 +2,7 @@
 
 > 源码版本：Fabric v3.1.5
 
-Fabric 用 Protocol Buffers 定义消息和 gRPC 服务。**这些定义已从主仓库拆出：**
+Fabric 用 Protocol Buffers 定义消息和 gRPC 服务。**对外使用的定义已从主仓库拆出。**
 
 | 位置 | 内容 |
 |---|---|

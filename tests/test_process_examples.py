@@ -51,6 +51,15 @@ class Walkthrough(unittest.TestCase):
                 self.assertNotRegex(create[1], r"^asset[1-6]$")  # seeded by InitLedger
                 self.assertEqual(["ReadAsset", create[1]], read)
 
+    def test_valid_transaction_can_have_an_empty_write_set(self):
+        for root in (ROOT, ROOT / "en"):
+            with self.subTest(root=root):
+                folder = root / "process"
+                page = (folder / "cc_invoke.md").read_text()
+                figure = (folder / "_images/gateway_invoke.svg").read_text()
+                self.assertRegex(page, r"(?i)`VALID`[^\n]*(写集为空|empty write set)")
+                self.assertNotRegex(figure, r"世界状态已更新|world state updated")
+
     def test_bundle_and_validation_limits(self):
         for root in (ROOT, ROOT / "en"):
             folder = root / "process"

@@ -23,7 +23,7 @@ The `core` directory implements the main functions of the peer. With about 60,00
 
 `core/ledger/ledger_interface.go#PeerLedger` defines the ledger interface, and `core/ledger/kvledger/kv_ledger.go#kvLedger` implements it. Each channel has its own ledger, which consists of:
 
-* Block files, which hold every block
+* Block files, which store the blocks this peer has committed
 * The state database, which holds the latest value and version of each key in GoLevelDB or CouchDB
 * The history database, which records which transactions changed a key, but not the values
 * The private data store, which holds the private data that this organization may access

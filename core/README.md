@@ -23,7 +23,7 @@
 
 `core/ledger/ledger_interface.go#PeerLedger` 定义账本接口，由 `core/ledger/kvledger/kv_ledger.go#kvLedger` 实现。每个通道有一个独立的账本，包括：
 
-* 区块文件，保存全部区块；
+* 区块文件，保存本节点已提交的区块；
 * 状态数据库，保存每个键的最新值和版本，可选 GoLevelDB 或 CouchDB；
 * 历史数据库，记录哪些交易修改过某个键，不保存具体的值；
 * 私有数据库，保存本组织有权访问的私有数据。

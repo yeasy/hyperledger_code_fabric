@@ -37,7 +37,9 @@ Gateway 是 Peer 上的 gRPC 服务，由 `peer.gateway.enabled` 控制，默认
 
 客户端调用 `internal/pkg/gateway/commitstatus.go#Server.CommitStatus()`，等待交易所在的区块提交。返回结果包含验证码和区块编号。
 
-验证码为 `VALID` 时，交易已更新世界状态。其他情况需要根据[验证码](peer_commit.md#常见验证码)处理。例如，发生 `MVCC_READ_CONFLICT` 时，可以重新执行整个过程，得到一笔新的交易。
+`VALID` 表示交易通过验证。Peer 按写集更新世界状态。写集为空时，交易记入账本，世界状态不变。
+
+其他情况需要根据[验证码](peer_commit.md#常见验证码)处理。例如，发生 `MVCC_READ_CONFLICT` 时，可以重新执行整个过程，得到一笔新的交易。
 
 ### 使用命令行调用
 

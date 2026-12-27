@@ -2,7 +2,7 @@
 
 > 源码版本：Fabric v3.1.5
 
-`docs/source` 目录是 [Fabric 官方文档](https://hyperledger-fabric.readthedocs.io/)的源文件。网站首页默认显示 v2.5 的文档，v3.x 的文档见 [latest 版本](https://hyperledger-fabric.readthedocs.io/en/latest/)。
+[Fabric 官方文档](https://hyperledger-fabric.readthedocs.io/)的源文件存放在 `docs/source` 目录中。网站首页默认显示 v2.5 的文档，v3.x 的文档见 [latest 版本](https://hyperledger-fabric.readthedocs.io/en/latest/)。
 
 阅读源码时，以下内容较有帮助：
 

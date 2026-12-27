@@ -37,7 +37,7 @@
 
 ### 本地 MSP 和通道 MSP
 
-* **本地 MSP** 位于节点的文件系统，包含节点自己的私钥，由 `msp/mgmt/mgmt.go#GetLocalMSP()` 获取，用于签名，以及检查不涉及通道的请求；
+* **本地 MSP** 位于节点的文件系统，由 `msp/mgmt/mgmt.go#GetLocalMSP()` 获取，用于签名，以及检查不涉及通道的请求；
 * **通道 MSP** 保存在通道配置中，不含私钥，用于验证通道中的身份。
 
 本地 MSP 目录的主要内容如下，由 `msp/configbuilder.go#GetLocalMspConfig()` 读取：
@@ -47,7 +47,7 @@
 | `cacerts` | 根证书 |
 | `intermediatecerts` | 中间证书 |
 | `signcerts` | 节点自己的证书 |
-| `keystore` | 节点自己的私钥 |
+| `keystore` | 使用软件实现时，默认存放节点的签名私钥。私钥由硬件安全模块保管时，此目录为空 |
 | `tlscacerts` | TLS 根证书 |
 | `crls` | 证书吊销列表 |
 | `config.yaml` | 节点 OU 等配置 |

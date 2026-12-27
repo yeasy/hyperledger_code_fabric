@@ -2,7 +2,7 @@
 
 > Source version: Fabric v3.1.5
 
-Fabric defines its messages and gRPC services with Protocol Buffers. **The definitions have moved out of the main repository:**
+Fabric defines its messages and gRPC services with Protocol Buffers. **The public interface definitions have moved out of the main repository.**
 
 | Location | Contents |
 |---|---|

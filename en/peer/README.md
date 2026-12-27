@@ -15,7 +15,7 @@ The `peer` program is both the peer node and a command-line management tool. Its
 | `peer snapshot` | Requests ledger snapshots |
 | `peer version` | Shows the version |
 
-`peer channel` and `peer chaincode` use `InitCmdFactory()` to connect to peers and orderers. Client commands that sign requests use the local MSP as the signing identity. Therefore, **the MSP directory in `core.yaml` or the environment variables determines the identity that a command uses.**
+`peer channel` and `peer chaincode` use `InitCmdFactory()` to open the connections each subcommand needs. For example, `peer chaincode query` connects only to a peer, while `peer chaincode invoke` also connects to an orderer. Client commands that sign requests use the local MSP as the signing identity. Therefore, **the MSP directory in `core.yaml` or the environment variables determines the identity that a command uses.**
 
 ### Starting the Node
 

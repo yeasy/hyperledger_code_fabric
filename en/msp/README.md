@@ -37,7 +37,7 @@ With NodeOUs enabled, the OU in the certificate determines the role: client, pee
 
 ### Local MSP and Channel MSP
 
-* **The local MSP** is in the file system of the node and contains its private key. `msp/mgmt/mgmt.go#GetLocalMSP()` returns it. It is used for signing and for checking requests that involve no channel.
+* **The local MSP** resides on the node’s file system. `msp/mgmt/mgmt.go#GetLocalMSP()` returns it. It is used for signing and for checking requests that involve no channel.
 * **A channel MSP** is stored in the channel configuration, contains no private key, and is used to verify identities on the channel.
 
 A local MSP directory has the following main contents, read by `msp/configbuilder.go#GetLocalMspConfig()`:
@@ -47,7 +47,7 @@ A local MSP directory has the following main contents, read by `msp/configbuilde
 | `cacerts` | Root certificates |
 | `intermediatecerts` | Intermediate certificates |
 | `signcerts` | The certificate of the node |
-| `keystore` | The private key of the node |
+| `keystore` | The software provider stores the node’s private signing key here by default. The directory is empty when a hardware security module holds the key |
 | `tlscacerts` | TLS root certificates |
 | `crls` | Certificate revocation lists |
 | `config.yaml` | Settings such as NodeOUs |
