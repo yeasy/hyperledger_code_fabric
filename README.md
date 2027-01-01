@@ -18,7 +18,7 @@ Hyperledger Fabric 是面向企业的开源许可型区块链平台，由 Linux 
 
 [在线阅读](https://baohua.ai/books/hyperledger_code_fabric/) · [English edition](https://baohua.ai/books/hyperledger_code_fabric/en/) · [全书目录（GitHub）](https://github.com/yeasy/hyperledger_code_fabric/blob/master/SUMMARY.md) · [下载全书 Markdown 和插图（ZIP）](https://github.com/yeasy/hyperledger_code_fabric/archive/refs/heads/master.zip)
 
-<img src="cover.png" alt="《Hyperledger 源码分析之 Fabric》封面" width="210">
+<img src="cover.png" alt="《超级账本 Fabric 源码剖析》封面" width="210">
 
 欢迎[参与维护本书](contribute.md)。
 
